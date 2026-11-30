@@ -92,7 +92,10 @@ async function seriousAxeViolations(page: Page, view: string): Promise<unknown[]
     }))
 }
 
-async function completeOnboarding(page: Page, language: 'python' | 'typescript'): Promise<void> {
+async function completeOnboarding(
+  page: Page,
+  language: 'python' | 'typescript' | 'java',
+): Promise<void> {
   await page.getByTestId('onboarding-start').click()
   await page.getByTestId(`onboarding-language-${language}`).click()
   await page.getByTestId('onboarding-language-next').click()
@@ -840,6 +843,57 @@ test('runs a linked-list problem from the expanded content set', async () => {
       timeout: 60_000,
     })
     await capture(page, 'linked-list')
+  } finally {
+    await launched?.app.close().catch(() => undefined)
+    rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  }
+})
+
+test('runs a Java solution through the judge', async () => {
+  const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-java-'))
+  let launched: LaunchedApp | null = null
+
+  try {
+    launched = await launchApp(userDataDirectory)
+    const page = launched.page
+
+    await completeOnboarding(page, 'java')
+
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Coding' })
+      .click()
+    await page.getByRole('button', { name: /Pair Sum/ }).click()
+    await expect(page.getByRole('heading', { name: 'Pair Sum', level: 2 })).toBeVisible()
+    await expect(page.locator('.cm-content')).toContainText('public class Solution')
+
+    const editor = page.locator('.cm-content')
+    await editor.click()
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+    await page.keyboard.insertText(
+      [
+        'import java.util.*;',
+        '',
+        'public class Solution {',
+        '    public int[] pairSum(int[] nums, int target) {',
+        '        Map<Integer, Integer> seen = new HashMap<>();',
+        '        for (int index = 0; index < nums.length; index += 1) {',
+        '            Integer first = seen.get(target - nums[index]);',
+        '            if (first != null) {',
+        '                return new int[] { first, index };',
+        '            }',
+        '            seen.put(nums[index], index);',
+        '        }',
+        '        return new int[0];',
+        '    }',
+        '}',
+      ].join('\n'),
+    )
+
+    await page.getByRole('button', { name: 'Run samples' }).click()
+    await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible({
+      timeout: 60_000,
+    })
   } finally {
     await launched?.app.close().catch(() => undefined)
     rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })

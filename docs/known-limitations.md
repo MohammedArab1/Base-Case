@@ -11,7 +11,10 @@ need work outside this repository are tracked in `project/open-blockers.md`.
 - macOS builds are ad-hoc signed but not notarized. Gatekeeper requires per-app
   **Open Anyway** approval on first launch and may show “Apple could not verify
   … free of malware.” Windows SmartScreen warnings are also expected. Follow
-  `install.md`; ad-hoc signing is accepted for this side-project alpha (B12 closed by owner decision).
+  `install.md`; ad-hoc signing is accepted for this side-project alpha (B12
+  closed by owner decision). The first launch after packaging may also take a
+  few seconds while macOS validates the larger Java runtime; later launches are
+  fast.
 - Automatic updates are not implemented. Install a newer build over the old one.
 
 ## Judge and sandbox
@@ -27,8 +30,9 @@ need work outside this repository are tracked in `project/open-blockers.md`.
   and `void`. Other types fail validation.
 - Memory limits are enforced by the runtime and the operating system; reported
   usage can differ slightly between platforms.
-- Python and TypeScript are the only judge languages. Java, Go, C++, and Rust are
-  not supported.
+- Python, TypeScript, and Java are the judge languages. Go, C++, and Rust are
+  not supported. Java is compiled once per run with the bundled Temurin JDK;
+  each test starts a fresh JVM.
 
 ## Content
 
@@ -122,10 +126,10 @@ need work outside this repository are tracked in `project/open-blockers.md`.
 
 - Clean-OS installs were not exercised for the alpha. The Windows
   `0.1.0-alpha` installer was installed on physical Windows 11 and passed
-  diagnostics 9/9 with Node and Python reported as bundled; macOS was verified on
-  the development Mac and through packaging/CI. The owner accepted the clean-OS
-  isolation risk for this alpha (B1 closed by waiver). Clean-VM verification
-  remains a v1.0 bar.
+  diagnostics 9/9 with bundled runtimes; macOS was verified on the development
+  Mac and through packaging/CI. The owner accepted the clean-OS isolation risk
+  for this alpha (B1 closed by waiver). Clean-VM verification remains a v1.0
+  bar.
 - The manual Windows installer workflow was run for build `40607714499`; the
   packaged app installed and launched successfully (B2 done).
 - The project board, milestones, and labels are intentionally not configured; the repository is kept as a simple public code repository for now (B6 closed by owner decision).

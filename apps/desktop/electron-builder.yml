@@ -15,6 +15,10 @@ asar: true
 extraResources:
   - from: ../../content
     to: content
+  - from: ../../NOTICE
+    to: NOTICE
+  - from: ../../services/judge/internal/judge/assets/GSON-LICENSE.txt
+    to: licenses/GSON-LICENSE.txt
   - from: ../../build
     to: judge
     filter:

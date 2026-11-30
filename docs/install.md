@@ -10,8 +10,8 @@ judge, and bundled runtimes.
 
 Do not disable Gatekeeper or SmartScreen globally. Use the per-app steps below.
 
-Both installers bundle pinned Python 3.12.15 and Node 24.22.0 runtimes, so a
-clean machine does not need either language installed.
+Both installers bundle pinned Python 3.12.15, Node 24.22.0, and Temurin 25
+runtimes, so a clean machine does not need any of them installed.
 
 ## macOS
 
@@ -34,7 +34,7 @@ ZIPs, and `SHA256SUMS.txt`.
 2. Verify the DMG you intend to use:
 
    ```sh
-   shasum -a 256 "Base-Case-0.1.0-alpha-arm64.dmg"
+   shasum -a 256 "Base-Case-0.2.0-alpha-arm64.dmg"
    ```
 
    Compare the result with the matching line in `SHA256SUMS.txt`.
@@ -96,13 +96,13 @@ fix is expected; newer builds have a valid bundle signature.
    folder changes the path and makes uninstall request elevation.
 5. Windows 10 21H2+ or Windows 11 x64 is required.
 
-The installer bundles pinned Python and Node runtimes, so a clean machine does
-not need either language installed. Settings → Judge runtimes shows `bundled`
-for both when the packaged runtimes are healthy. Development builds fall back
+The installer bundles pinned Python, Node, and Java runtimes, so a clean machine
+does not need any of them installed. Settings → Judge runtimes shows `bundled`
+for all when the packaged runtimes are healthy. Development builds fall back
 to `system` runtimes when the bundled packs are absent; in that case install
-Python from python.org with "Add python.exe to PATH" selected. If `python` or
-`python3` resolves to the Microsoft Store alias stub, disable those App
-Execution Aliases in Windows Settings.
+Python from python.org with "Add python.exe to PATH" selected, Node, and a JDK
+(including `javac`). If `python` or `python3` resolves to the Microsoft Store
+alias stub, disable those App Execution Aliases in Windows Settings.
 
 The uninstaller removes the application files, shortcut, and uninstall entry. It
 may leave an empty install folder behind; deleting it manually is safe. User
@@ -119,7 +119,9 @@ pnpm runtimes:verify
 
 Use `pnpm runtimes:fetch --force` to re-download and replace a missing or
 corrupt pack. The manifest and SHA-256 values live in `runtimes.json`; the
-license files are copied next to each runtime.
+license files are copied next to each runtime. The Java pack is assembled with
+`jlink` from the host JDK and the target platform's JMODs, so the first fetch
+downloads both archives.
 
 ## Verify a download
 

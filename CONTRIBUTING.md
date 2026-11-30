@@ -61,7 +61,8 @@ Non-negotiables:
 - Original statements, examples, constraints, and tests only.
 - No scraping and no copied LeetCode content.
 - License and attribution fields filled in.
-- Reference solutions pass every test in Python and TypeScript.
+- Reference solutions pass every test in Python and TypeScript; Java solutions
+  are optional but run when listed.
 - Tests are deterministic, independent, and include edge cases.
 - Hints do not reveal full code before level 4.
 

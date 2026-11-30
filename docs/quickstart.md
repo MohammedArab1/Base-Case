@@ -14,13 +14,14 @@ For the operating-system warnings on unsigned builds and checksum steps, see
   expected and for the older “unidentified developer” wording.
 - **Windows:** run the `.exe`, choose **More info → Run anyway** on the
   SmartScreen prompt, and finish the installer.
-- Both installers bundle Python and Node. You do not need either language on the
-  machine, and you do not need an account or a network connection.
+- Both installers bundle Python, Node, and Java. You do not need any of them on
+  the machine, and you do not need an account or a network connection.
 
 ## 2. First run (about two minutes)
 
 1. On the welcome screen, choose **Get started**.
-2. Pick **Python** or **TypeScript**. You can change this later in Settings.
+2. Pick **Python**, **TypeScript**, or **Java**. You can change this later in
+   Settings.
 3. Pick a daily goal. Fifteen minutes is enough for the first day.
 4. Leave AI set to **None**. The app is fully usable without it, and you can
    configure a provider later.

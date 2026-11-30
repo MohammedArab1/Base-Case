@@ -653,12 +653,18 @@ export function SettingsView(): JSX.Element {
               value={settings.language}
               onChange={(event) =>
                 void changeSettings({
-                  language: event.target.value === 'typescript' ? 'typescript' : 'python',
+                  language:
+                    event.target.value === 'typescript'
+                      ? 'typescript'
+                      : event.target.value === 'java'
+                        ? 'java'
+                        : 'python',
                 })
               }
             >
               <option value="python">Python</option>
               <option value="typescript">TypeScript</option>
+              <option value="java">Java</option>
             </select>
           </label>
 
@@ -1088,8 +1094,8 @@ export function SettingsView(): JSX.Element {
           <div>
             <h2>Judge runtimes</h2>
             <p className="muted">
-              Release builds bundle pinned Python and Node. Development builds may use an override
-              or the host system.
+              Release builds bundle pinned Python, Node, and Java runtimes. Development builds may
+              use an override or the host system.
             </p>
           </div>
           <button

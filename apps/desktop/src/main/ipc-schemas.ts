@@ -22,7 +22,7 @@ import type {
   TagAttemptInput,
 } from '../shared/types'
 
-export const languageSchema = z.enum(['python', 'typescript'])
+export const languageSchema = z.enum(['python', 'typescript', 'java'])
 
 export const problemIdSchema = z.string().min(1).max(200)
 

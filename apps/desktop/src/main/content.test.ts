@@ -89,6 +89,36 @@ describe('ContentRepository optional bundles', () => {
     ])
   })
 
+  it('generates a Java starter from the problem signature', async () => {
+    process.env.BASE_CASE_CONTENT_PATH = fileURLToPath(
+      new URL('../../../../content', import.meta.url),
+    )
+    const content = new ContentRepository()
+
+    await content.initialize()
+    const problem = content.getProblem('core/pair-sum')
+
+    expect(problem.languageTemplates.java).toContain('import java.util.*;')
+    expect(problem.languageTemplates.java).toContain('public class Solution {')
+    expect(problem.languageTemplates.java).toContain(
+      'public int[] pairSum(int[] nums, int target) {',
+    )
+    expect(problem.languageTemplates.java).toContain('return new int[0];')
+
+    const voidProblem = content.getProblem('core/color-sort')
+    expect(voidProblem.languageTemplates.java).toContain('public void sortColors(int[] nums) {')
+    expect(voidProblem.languageTemplates.java).not.toContain('return')
+
+    const treeProblem = content.getProblem('core/tree-depth')
+    expect(treeProblem.languageTemplates.java).toContain('public int maxDepth(TreeNode root) {')
+
+    const listProblem = content.getProblem('core/reverse-chain')
+    expect(listProblem.languageTemplates.java).toContain(
+      'public ListNode reverseChain(ListNode head) {',
+    )
+    expect(listProblem.languageTemplates.java).toContain('return null;')
+  }, 60_000)
+
   it('merges the core and extension study-list collection when enabled', async () => {
     process.env.BASE_CASE_CONTENT_PATH = fileURLToPath(
       new URL('../../../../content', import.meta.url),

@@ -37,8 +37,8 @@ my-pack/
 
 `designs/` and `lessons/` are optional. Every problem, design, or lesson listed
 in `pack.json` must exist. Each problem needs one reference solution per
-language you list; Python and TypeScript are expected. Lesson exercise and
-prerequisite slugs are checked against the same pack.
+language you list; Python and TypeScript are expected, and Java is supported.
+Lesson exercise and prerequisite slugs are checked against the same pack.
 
 ## pack.json
 

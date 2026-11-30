@@ -103,6 +103,13 @@ describe('AttemptsRepository', () => {
         result: result('accepted', 39, 39),
       })
       attempts.save({
+        problemId: 'core/pair-sum',
+        language: 'java',
+        mode: 'review',
+        code: 'return new int[] { 0, 1 };',
+        result: result('accepted', 39, 39),
+      })
+      attempts.save({
         problemId: 'core/other',
         language: 'python',
         mode: 'sample',
@@ -111,11 +118,13 @@ describe('AttemptsRepository', () => {
       })
 
       const listed = attempts.listForProblem('core/pair-sum')
-      expect(listed).toHaveLength(2)
-      expect(listed[0]?.mode).toBe('submit')
-      expect(listed[0]?.language).toBe('typescript')
-      expect(listed[1]?.mode).toBe('sample')
-      expect(listed[1]?.language).toBe('python')
+      expect(listed).toHaveLength(3)
+      expect(listed[0]?.mode).toBe('review')
+      expect(listed[0]?.language).toBe('java')
+      expect(listed[1]?.mode).toBe('submit')
+      expect(listed[1]?.language).toBe('typescript')
+      expect(listed[2]?.mode).toBe('sample')
+      expect(listed[2]?.language).toBe('python')
     })
   })
 })

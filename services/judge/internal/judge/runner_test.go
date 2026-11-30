@@ -38,6 +38,23 @@ const typescriptPairSum = `class Solution {
 export { Solution }
 `
 
+const javaPairSum = `import java.util.*;
+
+public class Solution {
+    public int[] pairSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int index = 0; index < nums.length; index += 1) {
+            Integer first = seen.get(target - nums[index]);
+            if (first != null) {
+                return new int[] { first, index };
+            }
+            seen.put(nums[index], index);
+        }
+        return new int[0];
+    }
+}
+`
+
 func pairSumRequest(language, code string) RunRequest {
 	return RunRequest{
 		ProblemID: "core/pair-sum",
@@ -96,6 +113,10 @@ func requireRuntime(t *testing.T, runner *Runner, language string) {
 		if runner.NodePath == "" {
 			t.Skip("node is not available")
 		}
+	case "java":
+		if runner.JavaPath == "" || runner.JavacPath == "" || !runtimeRuns(runner.JavaPath) {
+			t.Skip("java/javac is not available")
+		}
 	}
 }
 
@@ -135,6 +156,63 @@ func TestPythonPairSumAccepted(t *testing.T) {
 
 func TestTypeScriptPairSumAccepted(t *testing.T) {
 	runAcceptedProblem(t, "typescript", typescriptPairSum)
+}
+
+func TestJavaPairSumAccepted(t *testing.T) {
+	runAcceptedProblem(t, "java", javaPairSum)
+}
+
+func TestJavaCompileError(t *testing.T) {
+	runner := NewRunner()
+	requireRuntime(t, runner, "java")
+
+	request := pairSumRequest("java", `public class Solution {
+    public int[] pairSum(int[] nums, int target) {
+        return new int[] { 0, 1 }
+    }
+}
+`)
+	result, err := runner.Run(context.Background(), request)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+
+	if result.Status != StatusCompileError {
+		t.Fatalf("expected compile_error, got %s failure=%+v", result.Status, result.FirstFailure)
+	}
+	if result.Compile.OK || result.Compile.Stderr == "" {
+		t.Fatalf("expected javac output, got %+v", result.Compile)
+	}
+	if len(result.Tests) != 0 {
+		t.Fatalf("expected no tests to run, got %d", len(result.Tests))
+	}
+}
+
+func TestJavaRuntimeErrorLine(t *testing.T) {
+	runner := NewRunner()
+	requireRuntime(t, runner, "java")
+
+	request := pairSumRequest("java", `public class Solution {
+    public int[] pairSum(int[] nums, int target) {
+        int first = nums[nums.length + 2];
+        return new int[] { first, 0 };
+    }
+}
+`)
+	result, err := runner.Run(context.Background(), request)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+
+	if result.Status != StatusRuntimeError {
+		t.Fatalf("expected runtime_error, got %s failure=%+v", result.Status, result.FirstFailure)
+	}
+	if result.FirstFailure == nil || result.FirstFailure.Error == nil {
+		t.Fatalf("expected a harness error, got %+v", result.FirstFailure)
+	}
+	if result.FirstFailure.Error.UserLine != 3 {
+		t.Fatalf("expected failure on line 3, got %d (%+v)", result.FirstFailure.Error.UserLine, result.FirstFailure.Error)
+	}
 }
 
 func TestWrongAnswer(t *testing.T) {

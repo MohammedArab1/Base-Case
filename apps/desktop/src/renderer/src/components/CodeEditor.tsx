@@ -12,6 +12,7 @@ import {
   localCompletionSource,
   scopeCompletionSource,
 } from '@codemirror/lang-javascript'
+import { java } from '@codemirror/lang-java'
 import {
   globalCompletion,
   localCompletionSource as pythonLocalCompletionSource,
@@ -103,12 +104,14 @@ export function CodeEditor({
             pythonLanguage.data.of({ autocomplete: pythonLocalCompletionSource }),
             pythonLanguage.data.of({ autocomplete: globalCompletion }),
           ]
-        : [
-            javascript({ typescript: true }),
-            javascriptLanguage.data.of({ autocomplete: javascriptMemberCompletions }),
-            javascriptLanguage.data.of({ autocomplete: localCompletionSource }),
-            javascriptLanguage.data.of({ autocomplete: scopeCompletionSource(globalThis) }),
-          ]
+        : language === 'java'
+          ? [java()]
+          : [
+              javascript({ typescript: true }),
+              javascriptLanguage.data.of({ autocomplete: javascriptMemberCompletions }),
+              javascriptLanguage.data.of({ autocomplete: localCompletionSource }),
+              javascriptLanguage.data.of({ autocomplete: scopeCompletionSource(globalThis) }),
+            ]
 
     const view = new EditorView({
       state: EditorState.create({

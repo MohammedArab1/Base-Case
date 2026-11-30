@@ -25,6 +25,8 @@ the lockfile and packaged notices before release):
 | Go standard library | BSD-3-Clause | Judge sidecar |
 | Python (python-build-standalone) | PSF-2.0 | Bundled Python runtime |
 | Node.js | MIT | Bundled JavaScript runtime |
+| Eclipse Temurin / OpenJDK | GPL-2.0-only WITH Classpath-exception-2.0 | Bundled Java runtime and compiler |
+| Google Gson | Apache-2.0 | Java harness JSON encoding and decoding |
 | JetBrains Mono (optional) | OFL-1.1 | Bundled monospace font |
 
 Content licenses are recorded per problem and design file. The bundled core

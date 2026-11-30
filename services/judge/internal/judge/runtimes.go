@@ -18,6 +18,10 @@ type Runner struct {
 	PythonSource     string
 	NodePath         string
 	NodeSource       string
+	JavaPath         string
+	JavaSource       string
+	JavacPath        string
+	JavacSource      string
 	TempRoot         string
 	OutputLimitBytes int
 	Sandbox          bool
@@ -63,11 +67,41 @@ func NewRunner() *Runner {
 		nodeSource = "system"
 	}
 
+	javaPath := os.Getenv("BASE_CASE_JAVA")
+	javaSource := "env"
+	if javaPath == "" {
+		javaPath = bundledJava(runtimeRoot)
+		javaSource = "bundled"
+	}
+	if javaPath == "" {
+		javaPath = firstWorkingRuntime("java")
+		javaSource = "system"
+	}
+
+	javacPath := os.Getenv("BASE_CASE_JAVAC")
+	javacSource := "env"
+	if javacPath == "" && javaPath != "" {
+		javacPath = siblingJavac(javaPath)
+		javacSource = javaSource
+	}
+	if javacPath == "" {
+		javacPath = bundledJavac(runtimeRoot)
+		javacSource = "bundled"
+	}
+	if javacPath == "" {
+		javacPath = firstWorkingRuntime(javacExecutableName())
+		javacSource = "system"
+	}
+
 	return &Runner{
 		PythonPath:       pythonPath,
 		PythonSource:     pythonSource,
 		NodePath:         nodePath,
 		NodeSource:       nodeSource,
+		JavaPath:         javaPath,
+		JavaSource:       javaSource,
+		JavacPath:        javacPath,
+		JavacSource:      javacSource,
 		TempRoot:         os.Getenv("BASE_CASE_JUDGE_TMP"),
 		OutputLimitBytes: 1024 * 1024,
 		Sandbox:          true,
@@ -127,6 +161,43 @@ func bundledNode(root string) string {
 	)
 }
 
+func bundledJava(root string) string {
+	if root == "" {
+		return ""
+	}
+
+	return firstExistingFile(
+		filepath.Join(root, "java", "bin", "java"),
+		filepath.Join(root, "java", "bin", "java.exe"),
+	)
+}
+
+func bundledJavac(root string) string {
+	if root == "" {
+		return ""
+	}
+
+	return firstExistingFile(
+		filepath.Join(root, "java", "bin", "javac"),
+		filepath.Join(root, "java", "bin", "javac.exe"),
+	)
+}
+
+func siblingJavac(javaPath string) string {
+	candidate := filepath.Join(filepath.Dir(javaPath), javacExecutableName())
+	if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+		return candidate
+	}
+	return ""
+}
+
+func javacExecutableName() string {
+	if runtime.GOOS == "windows" {
+		return "javac.exe"
+	}
+	return "javac"
+}
+
 func firstExistingFile(paths ...string) string {
 	for _, path := range paths {
 		if info, err := os.Stat(path); err == nil && !info.IsDir() {
@@ -180,6 +251,11 @@ func (r *Runner) runtimeFor(language string) (string, error) {
 			return "", ErrRuntimeMissing
 		}
 		return r.NodePath, nil
+	case "java":
+		if r.JavaPath == "" {
+			return "", ErrRuntimeMissing
+		}
+		return r.JavaPath, nil
 	default:
 		return "", ErrInvalidRequest
 	}
@@ -198,6 +274,8 @@ func (r *Runner) Doctor(ctx context.Context) map[string]RuntimeInfo {
 	return map[string]RuntimeInfo{
 		"python": r.runtimeInfo(ctx, "python", r.PythonPath, r.PythonSource, "-B", "--version"),
 		"node":   r.runtimeInfo(ctx, "node", r.NodePath, r.NodeSource, "--version"),
+		"java":   r.runtimeInfo(ctx, "java", r.JavaPath, r.JavaSource, "-version"),
+		"javac":  r.runtimeInfo(ctx, "javac", r.JavacPath, r.JavacSource, "-version"),
 	}
 }
 
@@ -225,6 +303,13 @@ func (r *Runner) runtimeInfo(
 	}
 
 	info.Available = true
-	info.Version = strings.TrimSpace(string(output))
+	info.Version = firstLine(strings.TrimSpace(string(output)))
 	return info
+}
+
+func firstLine(value string) string {
+	if index := strings.IndexByte(value, '\n'); index >= 0 {
+		return strings.TrimSpace(value[:index])
+	}
+	return value
 }

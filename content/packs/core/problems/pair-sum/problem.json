@@ -41,6 +41,12 @@
       "path": "solutions/typescript.ts",
       "time": "O(n)",
       "space": "O(n)"
+    },
+    {
+      "language": "java",
+      "path": "solutions/java.java",
+      "time": "O(n)",
+      "space": "O(n)"
     }
   ],
   "explanation": "explanation.md",

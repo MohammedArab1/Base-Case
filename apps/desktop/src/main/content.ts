@@ -247,9 +247,58 @@ function defaultValue(type: string): string {
   }
 }
 
+function javaType(type: string): string {
+  switch (type) {
+    case 'string':
+      return 'String'
+    case 'string[]':
+      return 'String[]'
+    case 'string[][]':
+      return 'String[][]'
+    default:
+      return type
+  }
+}
+
+function javaDefault(type: string): string {
+  switch (type) {
+    case 'int':
+      return '0'
+    case 'long':
+      return '0L'
+    case 'double':
+      return '0.0'
+    case 'boolean':
+      return 'false'
+    case 'string':
+      return '""'
+    case 'char':
+      return "'\\0'"
+    case 'int[]':
+      return 'new int[0]'
+    case 'long[]':
+      return 'new long[0]'
+    case 'double[]':
+      return 'new double[0]'
+    case 'boolean[]':
+      return 'new boolean[0]'
+    case 'string[]':
+      return 'new String[0]'
+    case 'int[][]':
+      return 'new int[0][]'
+    case 'string[][]':
+      return 'new String[0][]'
+    case 'ListNode':
+    case 'TreeNode':
+      return 'null'
+    default:
+      return 'null'
+  }
+}
+
 function languageTemplates(signature: Signature): Record<Language, string> {
   if (signature.kind !== 'function') {
-    return { python: '', typescript: '' }
+    return { python: '', typescript: '', java: '' }
   }
 
   const params = signature.params
@@ -284,7 +333,23 @@ function languageTemplates(signature: Signature): Record<Language, string> {
     .filter((line) => line.length > 0)
     .join('\n')
 
-  return { python, typescript }
+  const javaParams = params.map((param) => `${javaType(param.type)} ${param.name}`).join(', ')
+  const javaReturn = javaType(signature.returns)
+  const javaBody =
+    signature.returns === 'void' ? '' : `        return ${javaDefault(signature.returns)};`
+  const java = [
+    'import java.util.*;',
+    '',
+    `public class ${signature.className} {`,
+    `    public ${javaReturn} ${signature.method}(${javaParams}) {`,
+    '        // Write your solution here',
+    ...(javaBody ? [javaBody] : []),
+    '    }',
+    '}',
+    '',
+  ].join('\n')
+
+  return { python, typescript, java }
 }
 
 export class ContentRepository {

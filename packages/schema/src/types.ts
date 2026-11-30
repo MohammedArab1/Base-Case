@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
-export type ProblemLanguage = 'python' | 'typescript' | 'javascript'
+export type ProblemLanguage = 'python' | 'typescript' | 'javascript' | 'java'
 
 export type ValueType =
   | 'int'

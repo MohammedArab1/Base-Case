@@ -4,10 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once releases begin.
 
-## [Unreleased]
+## [0.2.0-alpha] — 2026-11-30
 
 ### Added
 
+- Java as a judge language, including a bundled Temurin 25 JDK, auto-generated
+  Java starters, CodeMirror Java syntax support, and Java in onboarding,
+  settings, drafts, and attempts.
 - Optional bundled content packs with a Settings on/off control, persisted in
   settings and excluded from the live catalog until enabled.
 - The optional 150 Essential Problems extension pack: 88 original coding

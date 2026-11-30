@@ -104,6 +104,8 @@ use, and data exfiltration, not to resist a determined kernel exploit.
 - Windows filesystem isolation is best-effort in the MVP, and Windows does not
   block network access. Imported content is not safely isolated on Windows.
 - Hidden tests can be extracted from the app bundle.
+- Java's `SecurityManager` is disabled in modern JDKs; Java isolation relies on
+  the same Seatbelt/Job Object controls as the other languages.
 - Imported content may include malicious inputs; users import at their own risk.
 - The app is not suitable for hostile code execution or formal assessment.
 - Absolute time limits vary by machine.

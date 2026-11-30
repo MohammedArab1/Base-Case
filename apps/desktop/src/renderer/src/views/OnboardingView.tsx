@@ -156,7 +156,8 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
             </div>
             <ul className="space-y-2 text-sm text-bc-text">
               <li className="flex gap-2">
-                <span className="text-bc-success">✓</span>A real Go judge for Python and TypeScript
+                <span className="text-bc-success">✓</span>A real Go judge for Python, TypeScript,
+                and Java
               </li>
               <li className="flex gap-2">
                 <span className="text-bc-success">✓</span>
@@ -190,7 +191,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
                 This sets the default editor language. You can switch per problem.
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <ChoiceCard
                 selected={language === 'python'}
                 title="Python"
@@ -204,6 +205,13 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
                 description="Typed JavaScript, useful for frontend and full-stack roles."
                 onClick={() => setLanguage('typescript')}
                 testId="onboarding-language-typescript"
+              />
+              <ChoiceCard
+                selected={language === 'java'}
+                title="Java"
+                description="Statically typed and common in large-company interviews."
+                onClick={() => setLanguage('java')}
+                testId="onboarding-language-java"
               />
             </div>
             <div className="flex justify-between gap-2 pt-1">
@@ -317,7 +325,11 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
               <div>
                 <dt className="text-[11px] uppercase tracking-wide text-bc-muted">Language</dt>
                 <dd className="mt-1 font-medium">
-                  {language === 'python' ? 'Python' : 'TypeScript'}
+                  {language === 'python'
+                    ? 'Python'
+                    : language === 'typescript'
+                      ? 'TypeScript'
+                      : 'Java'}
                 </dd>
               </div>
               <div>

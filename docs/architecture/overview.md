@@ -21,13 +21,13 @@ no application backend, no accounts, and no telemetry.
 │                                  │ Go judge sidecar       │  │
 │                                  │                        │  │
 │                                  │  - runtime manager     │  │
-│                                  │  - Python/Node harness │  │
+│                                  │  - language harnesses  │  │
 │                                  │  - sandbox + limits    │  │
 │                                  │  - checkers + results  │  │
 │                                  └───────────┬────────────┘  │
 │                                              │ spawn         │
 │                                  ┌───────────▼────────────┐  │
-│                                  │ Python / Node child    │  │
+│                                  │ Python / Node / JVM    │  │
 │                                  │ (user code, sandboxed) │  │
 │                                  └────────────────────────┘  │
 └──────────────────────────────────────────────────────────────┘

@@ -247,7 +247,7 @@ Use these to judge the alpha and MVP. They are guides, not vanity targets.
 | **Technical alpha** | Internal | 3–5 | 1–2 | Judge, editor, one track end-to-end |
 | **Public alpha** | Month 4–5 | 10 | 4 | Coding + design, FSRS, BYO AI, macOS/Windows builds |
 | **MVP / v1.0** | Month 6–8 | 81 (75 Grind 75) | 8 | 39 lessons, importer, polish, docs, accessibility, release |
-| **Post-MVP** | After feedback | 150+ | 15+ | Apple FM, C++/Java, mock interviews, community packs |
+| **Post-MVP** | After feedback | 150+ | 15+ | Apple FM, C++, mock interviews, community packs |
 
 ### 2.2 Supported platforms
 
@@ -273,15 +273,15 @@ MVP:
 
 - Python 3.12+ (bundled standalone runtime).
 - TypeScript and JavaScript (bundled Node runtime; TypeScript transpiled to JS, no type checking in the judge).
+- Java (added in 0.1.0-alpha with a bundled Temurin 25 JDK; compile once, run each test in a fresh JVM).
 
 Post-MVP, in rough priority order:
 
-1. Java
-2. C++
-3. Go
-4. Rust
+1. C++
+2. Go
+3. Rust
 
-Each new language is a separate adapter + harness + conformance suite + runtime pack. Do not add a language until the first two are rock solid.
+Each new language is a separate adapter + harness + conformance suite + runtime pack. Do not add a language until the existing ones are rock solid.
 
 ### 2.4 Feature matrix
 
@@ -290,6 +290,7 @@ Each new language is a separate adapter + harness + conformance suite + runtime 
 | Offline judge | Yes | Yes | Yes |
 | Python | Yes | Yes | Yes |
 | TypeScript/JS | Yes | Yes | Yes |
+| Java | Yes | Yes | Yes |
 | Sample + hidden tests | Yes | Yes | Yes |
 | Structured failures | Yes | Yes | Yes |
 | Hints + solutions | Yes | Yes | Yes |
@@ -1146,7 +1147,7 @@ Line mapping:
 - C++/C: use `#line` directives (post-MVP).
 - Python: filter traceback frames and map generated harness lines to user lines.
 - JavaScript/TypeScript: use source maps or a fixed line offset; strip harness frames from the stack.
-- Java (post-MVP): map generated class line numbers.
+- Java: map generated class line numbers.
 
 ### 5.7 Result model
 
@@ -1233,7 +1234,7 @@ Language-specific notes:
 - Python: use `-I` (isolated mode), `PYTHONNOUSERSITE=1`, `PYTHONHASHSEED=0`, and a fixed recursion limit. Do not expose site-packages.
 - Node: set `--max-old-space-size`, disable warnings, use a clean environment. Node/V8 needs JIT; code signing/hardened runtime may require JIT entitlements when distributing.
 - TypeScript: transpile only; no type checking during runs.
-- Java (post-MVP): set `-Xmx`, `-XX:ActiveProcessorCount=1`, and use a larger memory multiplier.
+- Java: set `-Xmx`, `-XX:ActiveProcessorCount=1`, `-XX:+UseSerialGC`, and use a larger memory multiplier.
 - Go/Rust (post-MVP): compile once, run the binary; compilation has a separate limit.
 
 Residual risks to document in the UI and README:

@@ -2,13 +2,13 @@
 
 > Base Case is a local-first learning and practice app for coding interviews and system design. It is not affiliated with LeetCode or any other judge.
 
-**Status:** `v0.1.0-alpha` release preparation. The app has 81 original coding problems
+**Status:** `v0.2.0-alpha`. The app has 81 original coding problems
 (including a 75-problem Grind 75 collection) plus an optional 88-problem extension
 for the 150 Essential Problems study list, 8 system design scenarios, 60
 offline lessons covering DSA and system-design fundamentals, a real
-Python/TypeScript judge, FSRS review, an optional guarded AI tutor, local
+Python/TypeScript/Java judge, FSRS review, an optional guarded AI tutor, local
 persistence, a diagnostics self-test, dual-arch macOS packaging, and a security
-The final release checks pass; installer builds and publication are handled by the
+review. The final release checks pass; installer builds and publication are handled by the
 tag workflow. B1–B12 are closed, accepted, or closed by owner decision for this
 side project. The B4 content review is closed for the alpha
 via owner waiver; B5 name risk is accepted and B6 (GitHub project setup) is
@@ -45,7 +45,8 @@ Base Case closes the loop: **attempt → failure → explanation → fix → rev
 - Node.js 24+
 - pnpm 12+ (enable with `corepack enable`; the repo pins the exact version)
 - Go 1.27+ (judge sidecar)
-- Python 3.10+ and Node on `PATH` for the Phase 1 judge
+- Python 3.10+, Node 24+, and Java 25+ (a JDK, including `javac`) on `PATH` for
+  development judge runs; release builds bundle pinned runtimes
 - macOS 13+ or Windows 10 21H2+ / 11
 
 Linux is explicitly out of scope for the initial releases.
@@ -88,10 +89,10 @@ corepack pnpm package:mac   # ad-hoc signed arm64 + x64 DMG and ZIP
 corepack pnpm package:win   # NSIS + ZIP
 ```
 
-Packaging fetches pinned Python and Node runtimes into `build/runtime` and
-bundles them in the installer. Development runs can use the same packs with
+Packaging fetches pinned Python, Node, and Java runtimes into `build/runtime`
+and bundles them in the installer. Development runs can use the same packs with
 `corepack pnpm runtimes:fetch`; otherwise the judge falls back to system
-runtimes. See ADR-0010.
+runtimes. See ADR-0010 and ADR-0013.
 
 ## What works now
 
@@ -102,6 +103,9 @@ runtimes. See ADR-0010.
   greedy, matrix traversal, and dynamic programming. Each has 3–5 sample tests,
   at least 15 hidden tests, four hints, an explanation, common mistakes,
   follow-ups, and Python/TypeScript reference solutions.
+- A real Go judge for Python, TypeScript, and Java function signatures, with
+  structured statuses, time/memory/output limits, cancellation, compile-once
+  TypeScript and Java, and exact/unordered/float/set-of-sets checkers.
 - A **Learn** library with 60 offline lessons: 22 DSA/foundation lessons and 38
   system-design lessons. The DSA track covers Big O, arrays and strings, hash
   maps, two pointers, sliding windows, prefix sums, sorting, binary search,
@@ -139,14 +143,11 @@ runtimes. See ADR-0010.
   Feed, Seat Reservation, Search Autocomplete, File Sync, Payment Ledger) with
   prompts, requirements, scale targets, seven-dimension rubrics, reference
   designs, expected-topic checklists, and Markdown/PNG export.
-- Real Go judge execution with function, in-place, linked-list, and tree
-  signatures; structured statuses; time/memory/output limits; cancellation;
-  compile-once TypeScript; and exact/unordered/float/set-of-sets checkers.
-- Bundled pinned Python 3.12 and Node 24 runtimes, a macOS Seatbelt sandbox,
-  Windows Job Object limits, and arm64/x64 macOS installers with matching
-  runtimes and judge binaries.
-- CodeMirror editors with autocomplete for common TypeScript/JavaScript and
-  Python members, syntax-error markers, Tab indentation, autosave to SQLite,
+- Bundled pinned Python 3.12, Node 24, and Temurin 25 runtimes, a macOS Seatbelt
+  sandbox, Windows Job Object limits, and arm64/x64 macOS installers with
+  matching runtimes and judge binaries.
+- CodeMirror editors with TypeScript/JavaScript and Python autocomplete, Java
+  syntax support, syntax-error markers, Tab indentation, autosave to SQLite,
   language switching, failing-line highlighting, and Copy/Reset controls.
 - Structured failure panel, FSRS review queue, mistake tags, Today and Progress
   dashboards (including a 14-day activity chart), and JSON data export/import.

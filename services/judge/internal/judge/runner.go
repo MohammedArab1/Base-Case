@@ -61,6 +61,14 @@ func (r *Runner) run(
 		return RunResult{}, err
 	}
 
+	compilerPath := runtimePath
+	if language == "java" {
+		compilerPath = r.JavacPath
+		if compilerPath == "" {
+			return RunResult{}, ErrRuntimeMissing
+		}
+	}
+
 	workspace, err := os.MkdirTemp(r.TempRoot, "base-case-judge-*")
 	if err != nil {
 		return RunResult{}, fmt.Errorf("create workspace: %w", err)
@@ -71,7 +79,14 @@ func (r *Runner) run(
 		return RunResult{}, err
 	}
 
-	compile := compileWorkspace(ctx, workspace, language, runtimePath)
+	compile := compileWorkspace(
+		ctx,
+		workspace,
+		language,
+		runtimePath,
+		compilerPath,
+		javaSolutionName(request.Signature),
+	)
 
 	result := RunResult{
 		Status:  StatusAccepted,
@@ -192,7 +207,8 @@ var supportedReturnTypes = map[string]struct{}{
 
 func validateRequest(request RunRequest) error {
 	language := normalizeLanguage(request.Language)
-	if language != "python" && language != "typescript" && language != "javascript" {
+	if language != "python" && language != "typescript" && language != "javascript" &&
+		language != "java" {
 		return fmt.Errorf("%w: unsupported language %q", ErrInvalidRequest, request.Language)
 	}
 
@@ -208,10 +224,25 @@ func validateRequest(request RunRequest) error {
 		return fmt.Errorf("%w: signature.method is required", ErrInvalidRequest)
 	}
 
+	if language == "java" {
+		if !isJavaIdentifier(request.Signature.ClassName) {
+			return fmt.Errorf("%w: signature.className is not a valid Java identifier", ErrInvalidRequest)
+		}
+		if isJavaReservedTypeName(request.Signature.ClassName) {
+			return fmt.Errorf("%w: signature.className conflicts with a judge type", ErrInvalidRequest)
+		}
+		if !isJavaIdentifier(request.Signature.Method) {
+			return fmt.Errorf("%w: signature.method is not a valid Java identifier", ErrInvalidRequest)
+		}
+	}
+
 	params := make(map[string]bool, len(request.Signature.Params))
 	for _, param := range request.Signature.Params {
 		if strings.TrimSpace(param.Name) == "" {
 			return fmt.Errorf("%w: signature params must have a name", ErrInvalidRequest)
+		}
+		if language == "java" && !isJavaIdentifier(param.Name) {
+			return fmt.Errorf("%w: parameter name %q is not a valid Java identifier", ErrInvalidRequest, param.Name)
 		}
 		if _, ok := supportedParamTypes[param.Type]; !ok {
 			return fmt.Errorf("%w: unsupported parameter type %q", ErrInvalidRequest, param.Type)
@@ -265,6 +296,65 @@ func normalizeLanguage(language string) string {
 	}
 }
 
+func javaSolutionName(signature Signature) string {
+	return signature.ClassName + ".java"
+}
+
+func isJavaIdentifier(value string) bool {
+	if value == "" || isJavaKeyword(value) {
+		return false
+	}
+
+	for index, char := range value {
+		if index == 0 {
+			if !isJavaIdentifierStart(char) {
+				return false
+			}
+			continue
+		}
+		if !isJavaIdentifierPart(char) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func isJavaIdentifierStart(char rune) bool {
+	return char == '_' || char == '$' ||
+		(char >= 'A' && char <= 'Z') ||
+		(char >= 'a' && char <= 'z')
+}
+
+func isJavaIdentifierPart(char rune) bool {
+	return isJavaIdentifierStart(char) || (char >= '0' && char <= '9')
+}
+
+func isJavaReservedTypeName(name string) bool {
+	switch name {
+	case "Harness", "Json", "ListNode", "TreeNode":
+		return true
+	default:
+		return false
+	}
+}
+
+func isJavaKeyword(value string) bool {
+	switch value {
+	case "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char",
+		"class", "const", "continue", "default", "do", "double", "else", "enum",
+		"extends", "final", "finally", "float", "for", "goto", "if", "implements",
+		"import", "instanceof", "int", "interface", "long", "native", "new",
+		"package", "private", "protected", "public", "return", "short", "static",
+		"strictfp", "super", "switch", "synchronized", "this", "throw", "throws",
+		"transient", "try", "void", "volatile", "while", "true", "false", "null",
+		"_":
+		return true
+	default:
+		return false
+	}
+}
+
 func writeWorkspace(workspace, language string, request RunRequest) error {
 	var solutionName string
 	var harnessName string
@@ -283,8 +373,22 @@ func writeWorkspace(workspace, language string, request RunRequest) error {
 		solutionName = "solution.mjs"
 		harnessName = "harness.mjs"
 		harness = typescriptHarness(request.Signature, "./solution.mjs")
+	case "java":
+		solutionName = javaSolutionName(request.Signature)
+		harnessName = "Harness.java"
+		generated, generateErr := javaHarness(request.Signature)
+		if generateErr != nil {
+			return fmt.Errorf("%w: %v", ErrInvalidRequest, generateErr)
+		}
+		harness = generated
 	default:
 		return fmt.Errorf("%w: unsupported language %q", ErrInvalidRequest, language)
+	}
+
+	if language == "java" {
+		if err := writeJavaSupport(workspace); err != nil {
+			return err
+		}
 	}
 
 	if err := os.WriteFile(filepath.Join(workspace, solutionName), []byte(request.Code), 0o600); err != nil {
@@ -293,6 +397,41 @@ func writeWorkspace(workspace, language string, request RunRequest) error {
 
 	if err := os.WriteFile(filepath.Join(workspace, harnessName), []byte(harness), 0o600); err != nil {
 		return fmt.Errorf("write harness: %w", err)
+	}
+
+	return nil
+}
+
+func writeJavaSupport(workspace string) error {
+	files := []struct {
+		name    string
+		content string
+	}{
+		{name: "ListNode.java", content: javaListNodeSource},
+		{name: "TreeNode.java", content: javaTreeNodeSource},
+		{name: "Json.java", content: javaJSONSource},
+	}
+
+	for _, file := range files {
+		if err := os.WriteFile(
+			filepath.Join(workspace, file.name),
+			[]byte(file.content),
+			0o600,
+		); err != nil {
+			return fmt.Errorf("write Java support file %s: %w", file.name, err)
+		}
+	}
+
+	if err := os.WriteFile(
+		filepath.Join(workspace, "gson.jar"),
+		javaGsonJar,
+		0o600,
+	); err != nil {
+		return fmt.Errorf("write Java JSON library: %w", err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(workspace, "classes"), 0o700); err != nil {
+		return fmt.Errorf("create Java classes directory: %w", err)
 	}
 
 	return nil
@@ -349,7 +488,7 @@ func (r *Runner) runTest(
 		}
 	}
 
-	memoryLimitBytes := int64(effectiveMemoryMb(request)) * 1024 * 1024
+	memoryLimitBytes := int64(effectiveProcessMemoryMb(request)) * 1024 * 1024
 
 	// On Windows this places the child in a kill-on-close Job Object so the
 	// runtime tree cannot outlive the judge, even if the judge is killed. The
@@ -504,6 +643,12 @@ func (r *Runner) runTest(
 		if response.Error != nil && strings.Contains(response.Error.Type, "SyntaxError") {
 			status = StatusCompileError
 		}
+		// Java's -Xmx is derived from the content memory limit. A heap
+		// OutOfMemoryError is therefore a memory-limit result, not a generic
+		// runtime failure.
+		if response.Error != nil && strings.Contains(response.Error.Type, "OutOfMemoryError") {
+			status = StatusMemoryLimitExceeded
+		}
 		return testOutcome{
 			Status:      status,
 			UserStdout:  response.UserStdout,
@@ -564,6 +709,33 @@ func (r *Runner) runTest(
 func commandFor(language, runtimePath string, request RunRequest) *exec.Cmd {
 	if language == "python" {
 		return exec.Command(runtimePath, "-I", "-B", "harness.py")
+	}
+
+	if language == "java" {
+		heapMb := javaHeapMb(request)
+		args := []string{
+			fmt.Sprintf("-Xms%dM", minInt(heapMb, 16)),
+			fmt.Sprintf("-Xmx%dM", heapMb),
+			"-XX:+UseSerialGC",
+			"-XX:ActiveProcessorCount=1",
+			"-XX:-UsePerfData",
+			"-XX:-CreateCoredumpOnCrash",
+			"-XX:MaxMetaspaceSize=64M",
+			"-XX:ReservedCodeCacheSize=32M",
+			"-XX:CompressedClassSpaceSize=32M",
+			"-Dfile.encoding=UTF-8",
+			"-Dstdout.encoding=UTF-8",
+			"-Dstderr.encoding=UTF-8",
+			"-Djava.awt.headless=true",
+			"-Duser.language=en",
+			"-Duser.country=US",
+			"-Djava.io.tmpdir=.",
+			"-cp",
+			"classes" + string(os.PathListSeparator) + "gson.jar",
+			"Harness",
+		}
+
+		return exec.Command(runtimePath, args...)
 	}
 
 	args := []string{
@@ -643,7 +815,18 @@ func effectiveTimeLimit(request RunRequest) int {
 		limit = 2000
 	}
 
-	if multiplier, ok := request.Limits.LanguageMultipliers[request.Language]; ok && multiplier > 0 {
+	language := normalizeLanguage(request.Language)
+	multiplier := 0.0
+	if value, ok := request.Limits.LanguageMultipliers[language]; ok {
+		multiplier = value
+	}
+	// Java pays JVM startup on every test. Existing content predates Java, so
+	// apply the same generous multiplier even when a problem has no explicit
+	// entry for it.
+	if multiplier <= 0 && language == "java" {
+		multiplier = 3
+	}
+	if multiplier > 0 {
 		limit = int(float64(limit) * multiplier)
 	}
 
@@ -662,7 +845,8 @@ func effectiveMemoryMb(request RunRequest) int {
 		memory = 256
 	}
 
-	if multiplier, ok := request.Limits.LanguageMultipliers[request.Language]; ok && multiplier > 0 {
+	language := normalizeLanguage(request.Language)
+	if multiplier, ok := request.Limits.LanguageMultipliers[language]; ok && multiplier > 0 {
 		memory = int(float64(memory) * multiplier)
 	}
 
@@ -673,6 +857,38 @@ func effectiveMemoryMb(request RunRequest) int {
 		return 4096
 	}
 	return memory
+}
+
+// effectiveProcessMemoryMb is the OS-level limit used by the sampler and the
+// Windows Job Object. A JVM carries more non-heap overhead than Python or Node,
+// so Java gets a small fixed allowance on top of the content limit.
+func effectiveProcessMemoryMb(request RunRequest) int {
+	memory := effectiveMemoryMb(request)
+	if normalizeLanguage(request.Language) == "java" {
+		memory += 64
+	}
+	if memory > 4096 {
+		return 4096
+	}
+	return memory
+}
+
+func javaHeapMb(request RunRequest) int {
+	heap := effectiveMemoryMb(request) - 80
+	if heap < 64 {
+		heap = 64
+	}
+	if heap > 4032 {
+		heap = 4032
+	}
+	return heap
+}
+
+func minInt(left, right int) int {
+	if left < right {
+		return left
+	}
+	return right
 }
 
 func sanitizedEnv(workspace, runtimeDirectory string) []string {

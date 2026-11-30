@@ -1,4 +1,4 @@
-export type Language = 'python' | 'typescript'
+export type Language = 'python' | 'typescript' | 'java'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 

@@ -503,6 +503,8 @@ async function main() {
   assert(judgeStatus.ok === true, `Judge status failed: ${judgeStatus.error ?? 'unknown'}`)
   assert(judgeStatus.runtimes?.python?.available === true, 'Python runtime is unavailable')
   assert(judgeStatus.runtimes?.node?.available === true, 'Node runtime is unavailable')
+  assert(judgeStatus.runtimes?.java?.available === true, 'Java runtime is unavailable')
+  assert(judgeStatus.runtimes?.javac?.available === true, 'Java compiler is unavailable')
 
   const acceptedCode = `class Solution:
     def pairSum(self, nums, target):
@@ -616,6 +618,36 @@ export { Solution }
   assert(
     listResult.status === 'accepted' && listResult.total === 5,
     'The linked-list problem did not run in the app',
+  )
+
+  const javaCode = `import java.util.*;
+
+public class Solution {
+    public int[] pairSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int index = 0; index < nums.length; index += 1) {
+            Integer first = seen.get(target - nums[index]);
+            if (first != null) {
+                return new int[] { first, index };
+            }
+            seen.put(nums[index], index);
+        }
+        return new int[0];
+    }
+}
+`
+
+  const javaResult = await evaluate(
+    `window.baseCase.judge.run(${JSON.stringify({
+      problemId: 'core/pair-sum',
+      language: 'java',
+      code: javaCode,
+      mode: 'sample',
+    })})`,
+  )
+  assert(
+    javaResult.status === 'accepted' && javaResult.total === 5,
+    `The Java sample did not run in the app: ${javaResult.status}`,
   )
 
   const wrongCode = `class Solution {

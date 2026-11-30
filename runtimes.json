@@ -96,6 +96,70 @@
           "keep": ["node.exe", "LICENSE"]
         }
       }
+    },
+    "java": {
+      "version": "25.0.5.1+2",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "archives": {
+        "darwin-arm64": {
+          "binary": "bin/java",
+          "compilerBinary": "bin/javac",
+          "licensePath": "legal/java.base/LICENSE"
+        },
+        "darwin-x64": {
+          "binary": "bin/java",
+          "compilerBinary": "bin/javac",
+          "licensePath": "legal/java.base/LICENSE"
+        },
+        "win32-x64": {
+          "binary": "bin/java.exe",
+          "compilerBinary": "bin/javac.exe",
+          "licensePath": "legal/java.base/LICENSE"
+        }
+      },
+      "jlink": {
+        "modules": ["java.base", "jdk.compiler", "jdk.unsupported"],
+        "hostArchives": {
+          "darwin-arm64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
+            "size": 136452381,
+            "root": "jdk-25.0.5.1+2/Contents/Home"
+          },
+          "darwin-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "b4b96fb7b9babd1b4faab1238e1835d0d7dd77b0690d220643c749a9ac00db36",
+            "size": 120339006,
+            "root": "jdk-25.0.5.1+2/Contents/Home"
+          },
+          "win32-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip",
+            "sha256": "849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b",
+            "size": 141295462,
+            "root": "jdk-25.0.5.1+2"
+          }
+        },
+        "moduleArchives": {
+          "darwin-arm64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jmods_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "a0ed7960eb9c59bdbebfdb11597760ef76de4a2ac45487fa9cbeabf58ebe4e1a",
+            "size": 81352779,
+            "root": "jdk-25.0.5.1+2-jmods"
+          },
+          "darwin-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jmods_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "e6bed093f82af7f89f010e2845a7ebb12659cd795495be342a546eccf157d3b8",
+            "size": 82680831,
+            "root": "jdk-25.0.5.1+2-jmods"
+          },
+          "win32-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jmods_x64_windows_hotspot_25.0.5.1_2.zip",
+            "sha256": "27262773630249d4173336a35dd8c10636f18a167a648b1dede6380c07d0f39e",
+            "size": 83532903,
+            "root": "jdk-25.0.5.1+2-jmods"
+          }
+        }
+      }
     }
   }
 }

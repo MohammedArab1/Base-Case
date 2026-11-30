@@ -32,6 +32,7 @@ const problem = {
   languageTemplates: {
     python: 'def pair_sum(nums, target): pass',
     typescript: 'function pairSum() {}',
+    java: 'class Solution { int[] pairSum(int[] nums, int target) { return new int[0]; } }',
   },
   hints: [],
   testCounts: { sample: 1, hidden: 2 },

@@ -3,6 +3,7 @@ import type {
   AttemptDetail,
   AttemptMode,
   AttemptSummary,
+  Language,
   RunResult,
   Stats,
 } from '../../shared/types'
@@ -221,7 +222,7 @@ function toSummary(row: AttemptRow): AttemptSummary {
   return {
     id: row.id,
     problemId: row.problem_id,
-    language: row.language === 'typescript' ? 'typescript' : 'python',
+    language: toLanguage(row.language),
     mode: toMode(row.mode),
     status: row.status,
     passed: Number(row.passed),
@@ -231,6 +232,13 @@ function toSummary(row: AttemptRow): AttemptSummary {
     plan: row.plan ?? '',
     createdAt: row.created_at,
   }
+}
+
+function toLanguage(language: string): Language {
+  if (language === 'typescript') {
+    return 'typescript'
+  }
+  return language === 'java' ? 'java' : 'python'
 }
 
 function toMode(mode: string): AttemptMode {

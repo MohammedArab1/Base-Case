@@ -121,7 +121,7 @@ const solutionSchema = {
   additionalProperties: false,
   required: ['language', 'path', 'time', 'space'],
   properties: {
-    language: { enum: ['python', 'typescript', 'javascript'] },
+    language: { enum: ['python', 'typescript', 'javascript', 'java'] },
     path: { type: 'string', minLength: 1 },
     time: { type: 'string', minLength: 1 },
     space: { type: 'string', minLength: 1 },

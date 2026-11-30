@@ -17,12 +17,16 @@ const compileTimeout = 10 * time.Second
 
 // compileWorkspace validates user code once per run. TypeScript is transpiled
 // to plain ESM so each test executes JavaScript directly instead of asking Node
-// to strip types again. Python and JavaScript get a syntax-only check.
+// to strip types again. Python and JavaScript get a syntax-only check. Java is
+// compiled to class files once so each test starts a fresh JVM without paying
+// the compiler cost again.
 func compileWorkspace(
 	ctx context.Context,
 	workspace string,
 	language string,
 	runtimePath string,
+	compilerPath string,
+	solutionName string,
 ) CompileResult {
 	started := time.Now()
 
@@ -33,6 +37,8 @@ func compileWorkspace(
 		return compileTypeScript(workspace, started)
 	case "javascript":
 		return checkJavaScript(ctx, workspace, runtimePath, started)
+	case "java":
+		return compileJava(ctx, workspace, compilerPath, solutionName, started)
 	default:
 		return CompileResult{
 			OK:         false,
@@ -40,6 +46,55 @@ func compileWorkspace(
 			DurationMs: time.Since(started).Milliseconds(),
 		}
 	}
+}
+
+func compileJava(
+	ctx context.Context,
+	workspace string,
+	compilerPath string,
+	solutionName string,
+	started time.Time,
+) CompileResult {
+	compileContext, cancel := context.WithTimeout(ctx, compileTimeout)
+	defer cancel()
+
+	args := []string{
+		"-encoding", "UTF-8",
+		"-proc:none",
+		"-g",
+		"-Xlint:none",
+		"-J-Xmx512m",
+		"-d", "classes",
+		"-classpath", "gson.jar",
+		solutionName,
+		"Harness.java",
+		"ListNode.java",
+		"TreeNode.java",
+		"Json.java",
+	}
+	command := exec.CommandContext(compileContext, compilerPath, args...)
+	command.Dir = workspace
+	command.Env = sanitizedEnv(workspace, filepath.Dir(compilerPath))
+
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	command.Stdout = &stdout
+	command.Stderr = &stderr
+
+	err := command.Run()
+	result := CompileResult{
+		OK:         err == nil,
+		Stdout:     stdout.String(),
+		Stderr:     stderr.String(),
+		DurationMs: time.Since(started).Milliseconds(),
+	}
+
+	if compileContext.Err() == context.DeadlineExceeded {
+		result.OK = false
+		result.Stderr = "Compilation exceeded its time limit."
+	}
+
+	return result
 }
 
 func compilePython(

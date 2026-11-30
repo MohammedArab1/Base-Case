@@ -108,7 +108,7 @@ function describeJudgeError(error: unknown): string {
   }
 
   if (/Judge sidecar (failed to start|is not running)/i.test(unwrapped)) {
-    return 'The judge could not start. Check that Python and Node are installed, then restart the app.'
+    return 'The judge could not start. Check that Python, Node, and Java are installed, then restart the app.'
   }
 
   return unwrapped
@@ -990,6 +990,13 @@ function ProblemWorkspace({
                   onClick={() => changeLanguage('typescript')}
                 >
                   TypeScript
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={language === 'java'}
+                  onClick={() => changeLanguage('java')}
+                >
+                  Java
                 </button>
               </div>
               <div className="toolbar-actions">

@@ -17,7 +17,7 @@
   "limits": {
     "timeMs": 2000,
     "memoryMb": 256,
-    "languageMultipliers": { "python": 3, "javascript": 3, "typescript": 3 }
+    "languageMultipliers": { "python": 3, "javascript": 3, "typescript": 3, "java": 3 }
   },
   "checker": { "kind": "exact" },
   "tests": {
@@ -35,6 +35,12 @@
     {
       "language": "typescript",
       "path": "solutions/typescript.ts",
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    {
+      "language": "java",
+      "path": "solutions/java.java",
       "time": "O(n)",
       "space": "O(1)"
     }

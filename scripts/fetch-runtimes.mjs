@@ -136,16 +136,17 @@ function keepOnly(target, keepPaths) {
   walk(target)
 }
 
-function installedPath(name, archive, target) {
-  return join(target, archive.binary)
+function installedBinaries(archive) {
+  return [archive.binary, archive.compilerBinary].filter(Boolean)
 }
 
 function verifyInstalled(name, archive, target) {
-  const binary = installedPath(name, archive, target)
-
-  if (!existsSync(binary)) {
-    console.error(`${name}: missing ${binary}`)
-    return false
+  for (const binary of installedBinaries(archive)) {
+    const path = join(target, binary)
+    if (!existsSync(path)) {
+      console.error(`${name}: missing ${path}`)
+      return false
+    }
   }
 
   const licenseCandidates = [
@@ -162,9 +163,144 @@ function verifyInstalled(name, archive, target) {
   return true
 }
 
+async function cachedArchive(archive) {
+  mkdirSync(cacheDirectory, { recursive: true })
+
+  const archiveName = new URL(archive.url).pathname.split('/').pop()
+  const cachePath = join(cacheDirectory, archiveName)
+  let validCache = false
+
+  if (existsSync(cachePath)) {
+    validCache = (await sha256(cachePath)) === archive.sha256
+  }
+
+  if (!validCache) {
+    removeIfExists(cachePath)
+    await download(archive.url, cachePath)
+
+    const digest = await sha256(cachePath)
+    if (digest !== archive.sha256) {
+      removeIfExists(cachePath)
+      throw new Error(`checksum mismatch (expected ${archive.sha256}, got ${digest})`)
+    }
+  }
+
+  return cachePath
+}
+
+function extractArchive(archivePath, archive, staging) {
+  removeIfExists(staging)
+  mkdirSync(staging, { recursive: true })
+  extract(archivePath, staging)
+
+  const extracted = join(staging, archive.root)
+  if (!existsSync(extracted)) {
+    throw new Error(`archive did not contain ${archive.root}`)
+  }
+
+  return extracted
+}
+
+async function installJavaRuntime(runtime) {
+  const target = join(runtimeDirectory, 'java')
+  const archive = runtime.archives?.[platformKey]
+
+  if (!archive) {
+    throw new Error(`runtimes.json has no java archive for ${platformKey}`)
+  }
+
+  if (verifyOnly) {
+    if (!verifyInstalled('java', archive, target)) {
+      throw new Error(`java ${runtime.version} is not installed correctly`)
+    }
+    console.log(`java ${runtime.version}: ok`)
+    return
+  }
+
+  if (!force && verifyInstalled('java', archive, target)) {
+    console.log(`java ${runtime.version}: already installed`)
+    return
+  }
+
+  const jlink = runtime.jlink
+  const hostKey = `${process.platform}-${process.arch}`
+  const hostArchive = jlink?.hostArchives?.[hostKey]
+  const moduleArchive = jlink?.moduleArchives?.[platformKey]
+
+  if (!jlink) {
+    throw new Error('runtimes.json has no Java jlink configuration')
+  }
+  if (!hostArchive) {
+    throw new Error(`runtimes.json has no Java host archive for ${hostKey}`)
+  }
+  if (!moduleArchive) {
+    throw new Error(`runtimes.json has no Java module archive for ${platformKey}`)
+  }
+
+  const hostArchivePath = await cachedArchive(hostArchive)
+  const moduleArchivePath = await cachedArchive(moduleArchive)
+  const hostStaging = join(runtimeDirectory, '.staging-java-host')
+  const moduleStaging = join(runtimeDirectory, '.staging-java-modules')
+  const imageStaging = join(runtimeDirectory, '.staging-java-image')
+
+  try {
+    const hostRoot = extractArchive(hostArchivePath, hostArchive, hostStaging)
+    const modulesRoot = extractArchive(moduleArchivePath, moduleArchive, moduleStaging)
+    const jlinkName = process.platform === 'win32' ? 'jlink.exe' : 'jlink'
+    const jlinkPath = join(hostRoot, 'bin', jlinkName)
+
+    if (!existsSync(jlinkPath)) {
+      throw new Error(`Java host archive is missing ${jlinkPath}`)
+    }
+
+    removeIfExists(imageStaging)
+    execFileSync(
+      jlinkPath,
+      [
+        '--module-path',
+        modulesRoot,
+        '--add-modules',
+        jlink.modules.join(','),
+        '--output',
+        imageStaging,
+        '--strip-debug',
+        '--no-header-files',
+        '--no-man-pages',
+        '--compress=zip-6',
+      ],
+      { stdio: 'inherit' },
+    )
+
+    removeIfExists(target)
+    renameSync(imageStaging, target)
+  } finally {
+    removeIfExists(hostStaging)
+    removeIfExists(moduleStaging)
+    removeIfExists(imageStaging)
+  }
+
+  const licenseSource = join(target, archive.licensePath)
+  const licenseTarget = join(target, 'LICENSE')
+
+  if (existsSync(licenseSource) && licenseSource !== licenseTarget) {
+    copyFileSync(licenseSource, licenseTarget)
+  }
+
+  if (!verifyInstalled('java', archive, target)) {
+    throw new Error('java: install verification failed')
+  }
+
+  console.log(`Installed java ${runtime.version}`)
+}
+
 async function installRuntime(manifest, name) {
   const { runtime, archive } = archiveFor(manifest, name)
   const target = join(runtimeDirectory, name)
+
+  if (name === 'java') {
+    await installJavaRuntime(runtime)
+    return
+  }
 
   if (verifyOnly) {
     if (!verifyInstalled(name, archive, target)) {
@@ -271,6 +407,7 @@ async function writeInstalledManifest(manifest) {
     installed[name] = {
       version: runtime.version,
       binary: archive.binary,
+      ...(archive.compilerBinary ? { compiler: archive.compilerBinary } : {}),
       license: 'LICENSE',
       source: 'bundled',
     }

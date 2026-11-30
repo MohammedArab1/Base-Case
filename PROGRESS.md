@@ -1,9 +1,9 @@
 # Progress Log
 
-> Last updated: 2026-11-03
-> Current phase: Phase 9 — MVP expansion (81 + 8 content, optional 88-problem extension, 60-lesson Learn library with a HelloInterview-structured system-design track, Grind 75 and 150 Essential Problems collection filters, importer, polish, platform, AI, performance, security, docs, and demo media complete; release checks passed, tag pending)
-> Overall status: On track — the expanded 81-problem coding pack, optional 88-problem extension for the 150 Essential Problems collection, 75-problem Grind 75 collection, 8 design scenarios, 60 offline lessons with linked practice and a 38-lesson system-design track organized into In a Hurry, Core Concepts, Key Technologies, Common Patterns, Question Breakdowns, Advanced Topics, and In the Wild, lesson completion, optional lesson clarification, dual-arch macOS packaging, AI mistake suggestions and explain-back, a real-model bug-zoo eval, a clean production dependency audit, packaged performance measurements, generated screenshots, and a 10-second GIF/MP4 walkthrough are in place. Remaining Phase 9 work is the release tag and post-tag artifact verification. B1–B12 are closed or accepted by the owner; no blockers remain.
-> Next milestone: tag `v0.1.0-alpha` when the owner is ready; no blockers remain.
+> Last updated: 2026-11-30
+> Current phase: Phase 9 — MVP expansion (81 + 8 content, optional 88-problem extension, 60-lesson Learn library with a HelloInterview-structured system-design track, Grind 75 and 150 Essential Problems collection filters, importer, polish, platform, AI, Java judge, performance, security, docs, and demo media complete; v0.2.0-alpha checks passed, tag pending)
+> Overall status: On track — the expanded 81-problem coding pack, optional 88-problem extension for the 150 Essential Problems collection, 75-problem Grind 75 collection, 8 design scenarios, 60 offline lessons with linked practice and a 38-lesson system-design track organized into In a Hurry, Core Concepts, Key Technologies, Common Patterns, Question Breakdowns, Advanced Topics, and In the Wild, lesson completion, optional lesson clarification, dual-arch macOS packaging, AI mistake suggestions and explain-back, a real-model bug-zoo eval, a clean production dependency audit, packaged performance measurements, generated screenshots, and a 10-second GIF/MP4 walkthrough are in place. Java is fully wired through the judge, runtime packs, editor, onboarding, settings, drafts, and attempts. Remaining Phase 9 work is the v0.2.0-alpha tag and post-tag artifact verification. B1–B12 are closed or accepted by the owner; no blockers remain.
+> Next milestone: tag `v0.2.0-alpha` when the owner is ready; no blockers remain.
 
 This is the living status document for the project. `PLAN.md` describes the intended work; this file records what is actually done, what is in progress, what is blocked, and what comes next. Update it at the end of every work session and whenever a phase, section, or significant task is completed. See `PLAN.md` Section 0.1 for the full rules and template.
 
@@ -20,13 +20,13 @@ This is the living status document for the project. `PLAN.md` describes the inte
 | Phase 5 — System design | Done | 2026-10-25 | Four scenarios (URL Shortener, Rate Limiter, Chat System, News Feed) with prompts, seven-dimension rubrics, references, checklists, canvas, notes, attempts, design FSRS cards, and Markdown+PNG export. Optional reference scenes and a native-dialog export test remain as polish |
 | Phase 6 — AI tutor | Done | 2026-10-28 | Provider abstraction, token-budgeted context, structured outputs, guardrails, per-feature toggles, design-note review, follow-up interviewer, local feedback, and bug-zoo evals are complete. Real-model eval: `deepseek-v4.1-flash`, 59/60 cases reviewed, 100% diagnosis accuracy, 4.9/5 helpfulness, 0 leaks; one provider-truncated hint documented. Optional local history remains post-MVP |
 | Phase 7 — Content production | Done | 2026-10-30 | 81 coding problems, 8 design scenarios, and 39 lessons are complete; 162/162 reference solutions pass. B4 and B8 are closed by owner decision. Optional content-cli lint/package/import work is not a phase gate. |
-| Phase 8 — Alpha release | In progress | 2026-10-30 | Installers, checksums, diagnostics, docs, feedback/triage, and the tag-driven release job exist. All release checks pass. Remaining: tag and publish `v0.1.0-alpha`; the tag workflow builds the installers. Installer build/verification before tagging was intentionally skipped by the owner. The private-beta gate is closed by owner decision. |
-| Phase 9 — MVP expansion | In progress | 2026-10-30 | Content, Learn library, importer, AI, performance, security, docs, screenshots, and demo media are complete; 162/162 reference solutions pass. Feature-complete. The only remaining task is the final release-candidate artifact/tag shared with Phase 8. |
+| Phase 8 — Alpha release | In progress | 2026-11-30 | Installers, checksums, diagnostics, docs, feedback/triage, and the tag-driven release job exist. `v0.1.0-alpha` was tagged; `v0.2.0-alpha` is the current release tag. Installer build/verification before tagging was intentionally skipped by the owner. The private-beta gate is closed by owner decision. |
+| Phase 9 — MVP expansion | In progress | 2026-11-30 | Content, Learn library, importer, AI, Java judge, performance, security, docs, screenshots, and demo media are complete; 163/163 core reference solutions and 176/176 optional reference solutions pass. Feature-complete; the remaining task is the `v0.2.0-alpha` tag and artifact verification. |
 | Phase 10 — v1.0 release | Not started | — | Stable release and community |
 
 ## Next up
 
-1. Tag `v0.1.0-alpha` when ready; the tag workflow builds the installers and publishes a pre-release.
+1. Tag `v0.2.0-alpha` when ready; the tag workflow builds the installers and publishes a pre-release.
 2. Immediately download and verify the generated artifacts/checksums, then install-test both platforms.
 3. Review the published release notes and promote it.
 4. Add optional local AI history with a clear delete button (privacy default stays off).
@@ -53,6 +53,37 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 - **No open blockers.** B8 reference scenes are closed as not needed.
 
 ## Work log (newest first)
+
+### 2026-11-30 — Java judge language
+
+- Status: done
+- Done:
+  - Added Java 25 (Temurin) to the judge, desktop language picker, onboarding,
+    settings, drafts, attempts, and CodeMirror.
+  - Added an auto-generated Java starter for every function-style problem, a
+    Java harness with Gson JSON handling, and `ListNode`/`TreeNode` support.
+  - Added pinned Temurin host-JDK and target-JMODs archives to `runtimes.json`,
+    compiler verification to the runtime fetch script, and Java/Javac
+    diagnostics.
+  - Added Java judge conformance, sandbox, runtime, desktop, content, and
+    Playwright coverage; added a Java reference solution for Pair Sum.
+- Tests run:
+  - `pnpm judge:test` with Java available
+  - `pnpm content:test:core` (163/163 reference solutions)
+  - `pnpm --filter @base-case/desktop test`
+  - `pnpm typecheck`
+  - `pnpm package:mac`, `pnpm smoke:e2e`, and Playwright
+- Files/PRs:
+  - `services/judge`, `runtimes.json`, `scripts/fetch-runtimes.mjs`,
+    `packages/schema`, `apps/desktop`, `content/packs/core/problems/pair-sum`,
+    `docs/adr/0013-java-judge.md`
+- Next:
+  - Measure the Windows installer size.
+  - Re-check first-launch cold start on a clean machine.
+- Notes/decisions:
+  - Java uses a jlink Temurin runtime built from host JDK + target JMODs during
+    `runtimes:fetch`; the macOS installers remain under the 350 MB budget
+    (arm64 DMG 284.1 MB, x64 DMG 293.5 MB).
 
 ### 2026-11-08 — Restructured the system-design curriculum around HelloInterview
 

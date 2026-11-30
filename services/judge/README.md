@@ -1,8 +1,8 @@
 # Judge sidecar
 
-The judge is a standalone Go executable that will own compilation, execution,
-resource limits, sandboxing, and result comparison. In Phase 0 it provides the
-secure JSONL control channel; language adapters arrive in Phases 1 and 3.
+The judge is a standalone Go executable that owns compilation, execution,
+resource limits, sandboxing, and result comparison. It currently supports
+Python, TypeScript/JavaScript, and Java function signatures.
 
 ## Build and test
 
@@ -42,7 +42,7 @@ Methods in protocol version 1:
 | `version` | Same as `hello` |
 | `ping` | `{"pong":true}` |
 | `shutdown` | Stops the sidecar |
-| `doctor` | Reports resolved Python and Node runtimes |
+| `doctor` | Reports resolved Python, Node, Java, and javac runtimes |
 | `run` | Compiles/imports the solution and runs the supplied tests |
 
 Errors are structured:
