@@ -22,6 +22,11 @@ semantic versioning once releases begin.
 - Reference search prioritizes exact symbol matches, and large reference packs
   are capped in the unfiltered list until the user searches.
 
+### Fixed
+
+- Windows judge runtime discovery now allows for cold JVM startup, and Go
+  memory-limit failures are reported as memory limits instead of timeouts.
+
 ## [0.3.0-alpha] — 2026-12-03
 
 ### Added

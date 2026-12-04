@@ -10,6 +10,10 @@ import (
 	"time"
 )
 
+// runtimeProbeTimeout leaves room for a cold JVM start on Windows, where
+// antivirus scanning and tool-cache validation can take several seconds.
+const runtimeProbeTimeout = 10 * time.Second
+
 // Runner owns language discovery and per-run workspace execution. Runtime
 // bundling is a later decision; BASE_CASE_PYTHON and BASE_CASE_NODE can point
 // at pinned runtimes when they are packaged with the app.
@@ -278,7 +282,7 @@ func firstWorkingRuntime(names ...string) string {
 }
 
 func runtimeRuns(path string) bool {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), runtimeProbeTimeout)
 	defer cancel()
 
 	return exec.CommandContext(ctx, path, "--version").Run() == nil
@@ -344,12 +348,15 @@ func (r *Runner) runtimeInfo(
 		return info
 	}
 
-	versionCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	versionCtx, cancel := context.WithTimeout(ctx, runtimeProbeTimeout)
 	defer cancel()
 
 	output, err := exec.CommandContext(versionCtx, path, args...).CombinedOutput()
 	if err != nil {
 		info.Error = err.Error()
+		if details := firstLine(strings.TrimSpace(string(output))); details != "" {
+			info.Error += ": " + details
+		}
 		return info
 	}
 
