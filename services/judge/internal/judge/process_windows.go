@@ -36,7 +36,8 @@ func configureProcess(cmd *exec.Cmd) {
 
 // processGuard owns the Job Object that contains the runtime process tree.
 type processGuard struct {
-	job windows.Handle
+	job        windows.Handle
+	peakMemory int64
 }
 
 // guardProcess places the child in a Job Object configured to kill the whole
@@ -57,10 +58,13 @@ func guardProcess(pid int, limits processLimits) processGuard {
 	flags := uint32(windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE)
 
 	if limits.MemoryBytes > 0 {
-		// Keep headroom above the sampler threshold so a fast allocation that
-		// trips the job limit still has a peak above the reported limit.
+		// The job limit is a hard backstop, not the primary limiter. Go's
+		// committed memory can run well ahead of its resident set, so keep
+		// enough headroom for the sampler to terminate the process cleanly
+		// instead of letting the allocator fail first.
+		guardMemory := limits.MemoryBytes + 256*1024*1024
 		flags |= windows.JOB_OBJECT_LIMIT_JOB_MEMORY
-		info.JobMemoryLimit = uintptr(limits.MemoryBytes + limits.MemoryBytes/4)
+		info.JobMemoryLimit = uintptr(guardMemory)
 	}
 	if limits.CPUTime > 0 {
 		flags |= windows.JOB_OBJECT_LIMIT_JOB_TIME
@@ -114,6 +118,9 @@ func (g *processGuard) release() {
 // shelling out to taskkill while a timed-out child still holds its pipes open.
 func (g *processGuard) terminate(pid int) {
 	if g.job != 0 {
+		if peak := g.queryPeak(); peak > g.peakMemory {
+			g.peakMemory = peak
+		}
 		_ = windows.TerminateJobObject(g.job, 1)
 		_ = windows.CloseHandle(g.job)
 		g.job = 0
@@ -126,10 +133,16 @@ func (g *processGuard) terminate(pid int) {
 // peak reports the job's peak committed memory. The job handle stays open until
 // release, so this remains valid after the child exits.
 func (g processGuard) peak(*os.ProcessState) int64 {
-	if g.job == 0 {
-		return 0
+	peak := g.peakMemory
+	if g.job != 0 {
+		if current := g.queryPeak(); current > peak {
+			peak = current
+		}
 	}
+	return peak
+}
 
+func (g processGuard) queryPeak() int64 {
 	info := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{}
 	var returned uint32
 
@@ -146,8 +159,10 @@ func (g processGuard) peak(*os.ProcessState) int64 {
 	return int64(info.PeakJobMemoryUsed)
 }
 
-// processTreeStats sums the working sets of the runtime and its descendants
-// and counts the processes in the tree.
+// processTreeStats sums the committed memory of the runtime and its
+// descendants and counts the processes in the tree. Committed memory tracks the
+// Job Object limit more closely than the resident set for Go programs, which
+// can reserve heap pages before they become resident.
 func processTreeStats(rootPID int) (int64, int) {
 	if rootPID <= 0 {
 		return 0, 0
@@ -188,7 +203,7 @@ func processTreeStats(rootPID int) (int64, int) {
 		}
 		seen[pid] = true
 
-		total += processWorkingSet(pid)
+		total += processMemory(pid)
 		count++
 		queue = append(queue, children[pid]...)
 	}
@@ -196,7 +211,7 @@ func processTreeStats(rootPID int) (int64, int) {
 	return total, count
 }
 
-func processWorkingSet(pid uint32) int64 {
+func processMemory(pid uint32) int64 {
 	handle, err := windows.OpenProcess(
 		windows.PROCESS_QUERY_INFORMATION|windows.PROCESS_VM_READ,
 		false,
@@ -221,6 +236,11 @@ func processWorkingSet(pid uint32) int64 {
 		return 0
 	}
 
+	// PagefileUsage is the committed charge. WorkingSetSize catches
+	// file-backed pages that are resident but not committed.
+	if int64(counters.PagefileUsage) > int64(counters.WorkingSetSize) {
+		return int64(counters.PagefileUsage)
+	}
 	return int64(counters.WorkingSetSize)
 }
 

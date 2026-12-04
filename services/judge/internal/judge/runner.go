@@ -709,6 +709,15 @@ func (r *Runner) runTest(
 	userStdout := stdout.String()
 	userStderr := stderr.String()
 
+	// A runtime can exhaust its memory between samples and either exit with a
+	// fatal allocation error or hang. Treat its OOM signature as a memory
+	// result, including when the watchdog had to stop it at the time limit.
+	if memoryFailure(language, userStderr) &&
+		(forcedStatus == "" || forcedStatus == StatusTimeLimitExceeded) {
+		forcedStatus = StatusMemoryLimitExceeded
+		forcedMessage = "Execution exceeded its memory limit."
+	}
+
 	if forcedStatus != "" {
 		message := forcedMessage
 		if message == "" {
@@ -975,6 +984,23 @@ func effectiveTimeLimit(request RunRequest) int {
 		return 60000
 	}
 	return limit
+}
+
+func memoryFailure(language string, stderr string) bool {
+	switch normalizeLanguage(language) {
+	case "go":
+		return strings.Contains(stderr, "fatal error: out of memory") ||
+			strings.Contains(stderr, "cannot allocate memory") ||
+			strings.Contains(stderr, "VirtualAlloc of")
+	case "java":
+		return strings.Contains(stderr, "OutOfMemoryError")
+	case "python":
+		return strings.Contains(stderr, "MemoryError")
+	case "typescript", "javascript":
+		return strings.Contains(stderr, "JavaScript heap out of memory")
+	default:
+		return false
+	}
 }
 
 func effectiveMemoryMb(request RunRequest) int {
