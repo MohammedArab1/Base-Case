@@ -26,6 +26,8 @@ semantic versioning once releases begin.
 
 - Windows judge runtime discovery now allows for cold JVM startup, and Go
   memory-limit failures are reported as memory limits instead of timeouts.
+- CI unit tests allow slower SQLite startup on loaded Windows runners, and the
+  design smoke test retries a dropped scenario click.
 
 ## [0.3.0-alpha] — 2026-12-03
 

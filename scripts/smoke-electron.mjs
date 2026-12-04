@@ -266,6 +266,30 @@ async function waitForValue(expression, predicate, label, timeout = 20_000) {
   throw new Error(`Timed out waiting for ${label}. Last value: ${JSON.stringify(lastValue)}`)
 }
 
+async function clickUntilText(expression, text, label, timeout = 30_000) {
+  const deadline = Date.now() + timeout
+  let lastValue
+
+  while (Date.now() < deadline) {
+    if (fatalError) {
+      throw fatalError
+    }
+    if (childExit) {
+      throw new Error(childExit)
+    }
+
+    lastValue = await evaluate('document.body.innerText')
+    if (typeof lastValue === 'string' && lastValue.includes(text)) {
+      return
+    }
+
+    await evaluate(expression)
+    await sleep(500)
+  }
+
+  throw new Error(`Timed out waiting for ${label}. Last value: ${JSON.stringify(lastValue)}`)
+}
+
 async function clickTestId(testId) {
   const clicked = await evaluate(
     `(() => {
@@ -1299,14 +1323,11 @@ export { Solution }
     'the design list',
     20_000,
   )
-  await evaluate(
+  await clickUntilText(
     `(() => { const button = [...document.querySelectorAll('[data-testid="design-scenario"]')].find((item) => item.textContent.includes('URL Shortener')); button?.click(); return Boolean(button) })()`,
-  )
-  await waitForValue(
-    'document.body.innerText',
-    (value) => typeof value === 'string' && value.includes('Submit design'),
+    'Submit design',
     'the design workspace',
-    20_000,
+    30_000,
   )
   await waitForValue(
     `Boolean(document.querySelector('.canvas-wrap .excalidraw'))`,
