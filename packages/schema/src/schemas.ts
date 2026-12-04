@@ -521,3 +521,23 @@ export const referenceFileSchema = {
     entries: { type: 'array', minItems: 1, items: referenceEntrySchema },
   },
 } as const
+
+export const referencePackSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['schemaVersion', 'id', 'name', 'version', 'license', 'attribution', 'files'],
+  properties: {
+    schemaVersion: { const: 1 },
+    id: { type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' },
+    name: { type: 'string', minLength: 1 },
+    version: { type: 'string', pattern: '^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$' },
+    license: { type: 'string', minLength: 1 },
+    attribution: { type: 'string', minLength: 1 },
+    files: {
+      type: 'array',
+      minItems: 1,
+      uniqueItems: true,
+      items: { type: 'string', pattern: relativeFilePathPattern },
+    },
+  },
+} as const

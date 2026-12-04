@@ -160,6 +160,53 @@
       "body": "Valid indexes are `0` through `len(sequence) - 1`. Check the length before indexing, especially at the end of a loop.\n\n```python\nif index < len(nums):\n    value = nums[index]\n```\n\nSlicing is more forgiving: out-of-range slice bounds are clamped, so `nums[10:]` returns an empty list instead of raising.",
       "example": "if index < len(nums):\n    value = nums[index]",
       "seeAlso": ["python/list-slicing", "python/syntax"]
+    },
+    {
+      "id": "python/string-methods",
+      "kind": "type",
+      "symbol": "str",
+      "title": "String methods quick reference",
+      "aliases": ["substring", "split", "join", "replace", "strip"],
+      "summary": "The string operations used most often in interview code.",
+      "body": "```python\npart = text[1:4]\nparts = text.split(\",\")\njoined = \"-\".join(parts)\ncleaned = text.strip()\nchar = chr(97)\ncode = ord(\"a\")\n```\n\nStrings are immutable. `split` without a separator splits on whitespace; `split(\" \")` behaves differently on repeated spaces. Slicing creates a new string.",
+      "example": "parts = text.split(\",\")\njoined = \"-\".join(parts)",
+      "complexity": "Most operations are O(n) in the string length.",
+      "seeAlso": ["python/list-slicing", "python/syntax"]
+    },
+    {
+      "id": "python/list-comprehension",
+      "kind": "syntax",
+      "symbol": "list comprehension",
+      "title": "List, dict, and set comprehensions",
+      "aliases": ["comprehension", "map filter", "build list", "dict comprehension"],
+      "summary": "Build a collection from an iterable in one expression.",
+      "body": "```python\nsquares = [value * value for value in nums]\nevens = [value for value in nums if value % 2 == 0]\nlookup = {word: index for index, word in enumerate(words)}\nunique = {value for value in nums}\n```\n\nComprehensions are concise but not automatically faster. A generator expression avoids building an intermediate list when a consumer can take an iterator.",
+      "example": "evens = [value for value in nums if value % 2 == 0]",
+      "seeAlso": ["python/list-slicing", "python/enumerate-zip"]
+    },
+    {
+      "id": "python/graph-bfs",
+      "kind": "recipe",
+      "symbol": "BFS",
+      "title": "Breadth-first search recipe",
+      "aliases": ["bfs", "shortest path", "level order", "queue", "visited"],
+      "summary": "Explore a graph level by level with a queue.",
+      "body": "```python\nfrom collections import deque\n\nqueue = deque([start])\nseen = {start}\ndistance = {start: 0}\nwhile queue:\n    node = queue.popleft()\n    for neighbor in graph[node]:\n        if neighbor not in seen:\n            seen.add(neighbor)\n            distance[neighbor] = distance[node] + 1\n            queue.append(neighbor)\n```\n\nMark nodes seen when you enqueue them, not when you dequeue them, or duplicates can explode the queue. BFS finds the fewest edges in an unweighted graph.",
+      "example": "queue = deque([start])\nseen = {start}\nwhile queue:\n    node = queue.popleft()",
+      "complexity": "O(V + E) time and O(V) space.",
+      "seeAlso": ["python/deque", "python/binary-search"]
+    },
+    {
+      "id": "python/binary-search",
+      "kind": "recipe",
+      "symbol": "binary search",
+      "title": "Binary-search boundary template",
+      "aliases": ["binary search", "lower bound", "first true", "search range", "off by one"],
+      "summary": "A boundary template that avoids most off-by-one mistakes.",
+      "body": "```python\nleft, right = 0, len(nums)\nwhile left < right:\n    middle = left + (right - left) // 2\n    if nums[middle] < target:\n        left = middle + 1\n    else:\n        right = middle\n# left is the first index where nums[left] >= target\n```\n\nDecide whether the search space is `[left, right]` or `[left, right)`, then keep it consistent. Use `bisect_left` when the standard library is enough.",
+      "example": "left, right = 0, len(nums)\nwhile left < right:\n    middle = left + (right - left) // 2\n    if nums[middle] < target:\n        left = middle + 1\n    else:\n        right = middle",
+      "complexity": "O(log n).",
+      "seeAlso": ["python/bisect", "python/sorting-key"]
     }
   ]
 }

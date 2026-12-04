@@ -2223,3 +2223,93 @@ pre {
   border-radius: 4px;
   font-family: inherit;
 }
+
+.reference-packs {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.reference-packs > summary {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.reference-pack-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.reference-pack-body p {
+  font-size: 12px;
+}
+
+.reference-pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reference-pack-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.reference-pack-install {
+  display: flex;
+  gap: 8px;
+}
+
+.reference-pack-install .input {
+  flex: 1;
+}
+
+.cm-reference-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 340px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cm-reference-tooltip strong {
+  font-size: 13px;
+}
+
+.cm-reference-tooltip code {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 11.5px;
+}
+
+.cm-reference-tooltip p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cm-reference-tooltip span {
+  color: var(--muted);
+  font-size: 10.5px;
+  text-transform: capitalize;
+}

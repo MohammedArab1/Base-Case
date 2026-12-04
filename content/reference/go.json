@@ -155,6 +155,52 @@
       "body": "```go\nvar counts map[string]int\n// counts[\"a\"] = 1 // panic\ncounts = make(map[string]int)\ncounts[\"a\"] = 1\n```\n\nDeclare with `map[string]int{}` or `make(map[string]int)` before writing. A nil map is still useful for read-only lookups and range loops.",
       "example": "counts := make(map[string]int)",
       "seeAlso": ["go/map-comma-ok", "go/syntax"]
+    },
+    {
+      "id": "go/binary-search",
+      "kind": "recipe",
+      "symbol": "binary search",
+      "title": "Binary-search boundary template",
+      "aliases": ["binary search", "lower bound", "first true", "search range", "off by one"],
+      "summary": "Find the first index satisfying a monotonic predicate.",
+      "body": "```go\nleft, right := 0, len(nums)\nfor left < right {\n\tmiddle := left + (right-left)/2\n\tif nums[middle] < target {\n\t\tleft = middle + 1\n\t} else {\n\t\tright = middle\n\t}\n}\n// left is the first index with nums[left] >= target\n```\n\nUse `sort.Search` when the standard library is enough.",
+      "example": "left, right := 0, len(nums)\nfor left < right {\n\tmiddle := left + (right-left)/2\n\tif nums[middle] < target { left = middle + 1 } else { right = middle }\n}",
+      "complexity": "O(log n).",
+      "seeAlso": ["go/sort-search", "go/sort-slice"]
+    },
+    {
+      "id": "go/graph-bfs",
+      "kind": "recipe",
+      "symbol": "BFS",
+      "title": "Breadth-first search recipe",
+      "aliases": ["bfs", "shortest path", "level order", "queue", "visited"],
+      "summary": "Explore a graph level by level with a slice queue.",
+      "body": "```go\nqueue := []int{start}\nseen := map[int]bool{start: true}\nfor len(queue) > 0 {\n\tnode := queue[0]\n\tqueue = queue[1:]\n\tfor _, neighbor := range graph[node] {\n\t\tif !seen[neighbor] {\n\t\t\tseen[neighbor] = true\n\t\t\tqueue = append(queue, neighbor)\n\t\t}\n\t}\n}\n```\n\nMark nodes seen when enqueueing. For large graphs, an index pointer avoids reslicing and keeps the backing array stable.",
+      "example": "queue := []int{start}\nseen := map[int]bool{start: true}",
+      "complexity": "O(V + E) time and O(V) space.",
+      "seeAlso": ["go/slice-append", "go/map-comma-ok"]
+    },
+    {
+      "id": "go/errors",
+      "kind": "syntax",
+      "symbol": "error",
+      "title": "Errors: return, wrap, and check",
+      "aliases": ["error handling", "errors.is", "errors.as", "fmt.errorf", "panic"],
+      "summary": "Go errors are values; check them explicitly.",
+      "body": "```go\nvalue, err := strconv.Atoi(text)\nif err != nil {\n\treturn 0, fmt.Errorf(\"parse value: %w\", err)\n}\nreturn value, nil\n```\n\nUse `%w` to preserve the chain and `errors.Is`/`errors.As` to inspect it. Reserve `panic` for bugs or impossible states, not ordinary input failures.",
+      "example": "if err != nil { return fmt.Errorf(\"parse value: %w\", err) }",
+      "seeAlso": ["go/strconv", "go/syntax"]
+    },
+    {
+      "id": "go/queue-stack",
+      "kind": "recipe",
+      "symbol": "slice queue / stack",
+      "title": "Queue and stack with slices",
+      "aliases": ["queue", "stack", "fifo", "lifo", "push", "pop"],
+      "summary": "Use slices for fast LIFO stacks and simple FIFO queues.",
+      "body": "```go\nstack = append(stack, value)\ntop := stack[len(stack)-1]\nstack = stack[:len(stack)-1]\n\nqueue = append(queue, value)\nfront := queue[0]\nqueue = queue[1:]\n```\n\nAppending to a slice can reallocate. If a queue grows large, use a head index instead of repeatedly reslicing; old elements remain referenced by the backing array until compacted.",
+      "example": "stack = append(stack, value)\ntop := stack[len(stack)-1]",
+      "seeAlso": ["go/slice-append", "go/graph-bfs"]
     }
   ]
 }

@@ -45,7 +45,7 @@ Negative:
 
 - The Go toolchain adds about 157 MB extracted and roughly 46 MB compressed.
   Packaged 0.3.0 sizes are 329.8 MB (arm64 DMG) and 341.8 MB (x64 DMG), with
-  the app bundle at 927.0 MB.
+  the app bundle at 931.1 MB.
 - The first build can take a few seconds while the standard library is cached.
 - Only the bundled standard library is available; external modules are blocked.
 - The compiler process needs its own timeout, process-group cleanup, and cache

@@ -43,6 +43,10 @@ need work outside this repository are tracked in `project/open-blockers.md`.
 - The offline reference is a curated subset of syntax, standard-library APIs,
   recipes, and errors. It is not the complete official documentation for any
   language, and new APIs or edge cases may be missing.
+- Optional documentation packs are user-supplied ZIPs. Base Case validates their
+  structure but does not review their claims, examples, or licensing. The project
+  does not host a public pack catalog; the generated Go standard-library pack is
+  built locally with `pnpm reference:go-pack`.
 
 - The default core pack has 81 coding problems, 8 design scenarios, and 60
   lessons. An optional bundled extension pack adds 88 coding problems for the

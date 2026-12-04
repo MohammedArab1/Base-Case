@@ -987,6 +987,9 @@ test('searches the offline reference and inserts an example', async () => {
     await page.getByRole('button', { name: /dict.get/ }).click()
     await page.getByRole('button', { name: 'Insert into editor' }).click()
     await expect(page.locator('.cm-content')).toContainText('counts.get(word, 0) + 1')
+
+    await page.locator('.cm-content').getByText('get', { exact: true }).first().hover()
+    await expect(page.locator('.cm-reference-tooltip')).toBeVisible()
   } finally {
     await launched?.app.close().catch(() => undefined)
     rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })

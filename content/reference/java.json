@@ -155,6 +155,52 @@
       "body": "Common causes in interview code:\n\n- unboxing a `null` Integer from a map\n- calling a method on a missing map value\n- using `==` on a possibly null object before checking it\n\n```java\nInteger value = counts.get(key);\nif (value != null) {\n    total += value;\n}\n```\n\nUse `getOrDefault`, `containsKey`, or an explicit null check to distinguish missing values.",
       "example": "Integer value = counts.get(key);\nif (value != null) total += value;",
       "seeAlso": ["java/hash-map", "java/syntax"]
+    },
+    {
+      "id": "java/binary-search",
+      "kind": "recipe",
+      "symbol": "binary search",
+      "title": "Binary-search boundary template",
+      "aliases": ["binary search", "lower bound", "first true", "search range", "off by one"],
+      "summary": "Find the first index satisfying a monotonic predicate.",
+      "body": "```java\nint left = 0;\nint right = nums.length;\nwhile (left < right) {\n    int middle = left + (right - left) / 2;\n    if (nums[middle] < target) {\n        left = middle + 1;\n    } else {\n        right = middle;\n    }\n}\n// left is the first index with nums[left] >= target\n```\n\nUsing `left + (right - left) / 2` avoids the overflow possible with `(left + right) / 2`.",
+      "example": "int middle = left + (right - left) / 2;",
+      "complexity": "O(log n).",
+      "seeAlso": ["java/integer-overflow", "java/comparator"]
+    },
+    {
+      "id": "java/graph-bfs",
+      "kind": "recipe",
+      "symbol": "BFS",
+      "title": "Breadth-first search recipe",
+      "aliases": ["bfs", "shortest path", "level order", "queue", "visited"],
+      "summary": "Explore a graph level by level with a queue.",
+      "body": "```java\nQueue<Integer> queue = new ArrayDeque<>();\nSet<Integer> seen = new HashSet<>();\nqueue.offer(start);\nseen.add(start);\nwhile (!queue.isEmpty()) {\n    int node = queue.poll();\n    for (int neighbor : graph.get(node)) {\n        if (seen.add(neighbor)) {\n            queue.offer(neighbor);\n        }\n    }\n}\n```\n\nMark a node seen when enqueueing it. For a grid, use direction arrays and check bounds before adding neighbors.",
+      "example": "Queue<Integer> queue = new ArrayDeque<>();\nqueue.offer(start);\nseen.add(start);",
+      "complexity": "O(V + E) time and O(V) space.",
+      "seeAlso": ["java/array-deque", "java/hash-set"]
+    },
+    {
+      "id": "java/arrays-fill",
+      "kind": "function",
+      "symbol": "Arrays.fill / Arrays.asList",
+      "title": "Filling and wrapping arrays",
+      "aliases": ["fill array", "default value", "initialize grid", "aslist", "immutable list"],
+      "summary": "Initialize arrays and make fixed-size lists.",
+      "body": "```java\nint[] values = new int[10];\nArrays.fill(values, -1);\n\nint[][] grid = new int[rows][cols];\nfor (int[] row : grid) Arrays.fill(row, 0);\n\nList<Integer> fixed = Arrays.asList(1, 2, 3);\n```\n\n`Arrays.asList` returns a fixed-size list backed by the array; adding or removing elements throws. Wrap it in `new ArrayList<>(...)` when mutation is needed.",
+      "example": "Arrays.fill(values, -1);",
+      "seeAlso": ["java/array-list", "java/arrays-sort"]
+    },
+    {
+      "id": "java/generics",
+      "kind": "syntax",
+      "symbol": "generics",
+      "title": "Generics quick reference",
+      "aliases": ["generic type", "type parameter", "bounded type", "wildcard"],
+      "summary": "Write reusable methods and collections with type parameters.",
+      "body": "```java\nstatic <T> T first(List<T> values) {\n    return values.get(0);\n}\n\nstatic <T extends Comparable<T>> T max(List<T> values) {\n    T best = values.get(0);\n    for (T value : values) if (value.compareTo(best) > 0) best = value;\n    return best;\n}\n```\n\nGenerics are erased at runtime; you cannot create `new T[]` or check `instanceof List<String>`. Use `List<? extends Number>` for producers and `List<? super Integer>` for consumers.",
+      "example": "static <T> T first(List<T> values) { return values.get(0); }",
+      "seeAlso": ["java/array-list", "java/syntax"]
     }
   ]
 }

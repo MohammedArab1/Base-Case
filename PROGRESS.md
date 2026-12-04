@@ -64,19 +64,35 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
     an in-editor Reference tab.
   - Added example copy/insert actions and `F1` access from coding.
   - Added reference schema validation and loader/index tests.
+  - Expanded the library to 68 entries with BFS/binary-search/string/generics
+    recipes.
+  - Added optional downloadable documentation packs with URL installation,
+    validation, local storage, and removal.
+  - Added reference hover tooltips and documentation summaries in editor
+    completions.
+  - Added `pnpm reference:go-pack`, which generates a Go 1.27 standard-library
+    pack (8,751 entries, 1.1 MiB ZIP) from the local Go toolchain source.
+  - Improved reference search with exact-symbol ranking and capped the
+    unfiltered list for large packs.
 - Tests run:
   - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`
   - `pnpm --filter @base-case/desktop test`
   - Playwright reference workflow
+  - `pnpm reference:go-pack:test`
+  - Generated Go pack validated with the schema and loaded/installed locally
 - Files/PRs:
   - `content/reference/`, `packages/schema`, `apps/desktop/src/main/reference.ts`,
     `apps/desktop/src/renderer/src/views/ReferenceView.tsx`,
-    `apps/desktop/src/renderer/src/components/Inspector.tsx`
+    `apps/desktop/src/renderer/src/components/Inspector.tsx`,
+    `scripts/go-reference-pack/`
 - Next:
-  - Expand curated entries and add optional full documentation packs.
+  - Host the generated Go pack or publish a release asset, then test installation
+    from a real HTTPS URL.
 - Notes/decisions:
   - The first version is deliberately curated and original rather than a raw
     copy of official documentation.
+  - The generated Go pack is derived from upstream Go doc comments and uses the
+    Go project's BSD-3-Clause license with attribution.
 
 ### 2026-12-03 — Go judge language and 500 MB installer budget
 
@@ -106,7 +122,7 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
     is about 270 MB. Go compilation uses a shared temporary `GOCACHE`, no
     external modules, and `CGO_ENABLED=0`.
   - Packaged 0.3.0 sizes: macOS arm64 329.8 MB DMG / 334.1 MB ZIP; x64 341.8 MB
-    DMG / 346.1 MB ZIP; app bundle 927.0 MB. All are under the 500 MB budget.
+    DMG / 346.1 MB ZIP; app bundle 931.1 MB. All are under the 500 MB budget.
 
 ### 2026-11-30 — Java judge language
 

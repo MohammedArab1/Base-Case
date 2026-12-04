@@ -1,7 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { validateReferenceFile } from '@base-case/schema'
-import type { ReferenceEntry as SchemaReferenceEntry } from '@base-case/schema'
+import {
+  resolveWithinRoot,
+  validateReferenceFile,
+  validateReferencePackManifest,
+} from '@base-case/schema'
+import type { ReferenceEntry as SchemaReferenceEntry, ReferenceFile } from '@base-case/schema'
 import type { ReferenceEntry, ReferenceLanguage, ReferenceSummary } from '../shared/types'
 import { contentRoot } from './content'
 
@@ -24,7 +28,7 @@ const languageOrder: Record<ReferenceLanguage, number> = {
 export class ReferenceRepository {
   private readonly entries = new Map<string, LoadedReference>()
 
-  async initialize(): Promise<void> {
+  async initialize(userPacksRoot?: string): Promise<void> {
     this.entries.clear()
 
     const root = join(contentRoot(), 'reference')
@@ -56,17 +60,64 @@ export class ReferenceRepository {
         throw new Error(`Reference file is invalid: ${path}\n${details}`)
       }
 
-      const reference = validation.value
+      this.addReference(validation.value, path, true)
+    }
 
-      for (const entry of reference.entries) {
-        if (this.entries.has(entry.id)) {
-          throw new Error(`Duplicate reference id "${entry.id}" in ${path}`)
+    if (userPacksRoot) {
+      await this.loadInstalledPacks(userPacksRoot)
+    }
+  }
+
+  private async loadInstalledPacks(root: string): Promise<void> {
+    let entries: string[]
+
+    try {
+      entries = await readdir(root)
+    } catch {
+      return
+    }
+
+    for (const entry of entries) {
+      try {
+        const directory = join(root, entry)
+        const manifestRaw = JSON.parse(
+          await readFile(join(directory, 'reference-pack.json'), 'utf8'),
+        ) as unknown
+        const manifest = validateReferencePackManifest(manifestRaw, entry)
+        if (!manifest.ok || !manifest.value) {
+          continue
         }
 
-        this.entries.set(entry.id, {
-          entry: toSharedEntry(reference, entry),
-        })
+        for (const file of manifest.value.files) {
+          const path = resolveWithinRoot(directory, file)
+          if (!path) {
+            continue
+          }
+
+          const raw = JSON.parse(await readFile(path, 'utf8')) as unknown
+          const validation = validateReferenceFile(raw, `${entry}/${file}`)
+          if (validation.ok && validation.value) {
+            this.addReference(validation.value, path, false)
+          }
+        }
+      } catch {
+        // A broken optional pack must not prevent the bundled library from loading.
       }
+    }
+  }
+
+  private addReference(reference: ReferenceFile, label: string, strict: boolean): void {
+    for (const entry of reference.entries) {
+      if (this.entries.has(entry.id)) {
+        if (strict) {
+          throw new Error(`Duplicate reference id "${entry.id}" in ${label}`)
+        }
+        continue
+      }
+
+      this.entries.set(entry.id, {
+        entry: toSharedEntry(reference, entry),
+      })
     }
   }
 

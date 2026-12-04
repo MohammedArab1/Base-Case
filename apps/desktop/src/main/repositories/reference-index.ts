@@ -37,13 +37,16 @@ export class ReferenceIndexRepository {
   }
 
   search(query: string, language?: ReferenceLanguage, limit = 50): string[] {
-    const terms = query.trim().split(/\s+/).filter(Boolean).slice(0, 10)
+    const raw = query.trim()
+    const terms = raw.split(/\s+/).filter(Boolean).slice(0, 10)
 
     if (terms.length === 0) {
       return []
     }
 
     const match = terms.map((term) => `"${term.replaceAll('"', '""')}"*`).join(' AND ')
+    const lastTerm = terms.at(-1) ?? raw
+    const suffix = `%.${escapeLike(lastTerm)}`
 
     try {
       const rows = this.database.connection
@@ -52,10 +55,37 @@ export class ReferenceIndexRepository {
            FROM reference_search
            WHERE reference_search MATCH ?
              AND (? = '' OR language = ?)
-           ORDER BY bm25(reference_search, 0, 0, 0, 5, 4, 3, 1)
+           ORDER BY
+             CASE
+               WHEN symbol = ? COLLATE NOCASE THEN 0
+               WHEN symbol LIKE ? ESCAPE '\\' THEN 1
+               WHEN title = ? COLLATE NOCASE THEN 2
+               WHEN title LIKE ? ESCAPE '\\' THEN 3
+               ELSE 4
+             END,
+             CASE
+               WHEN symbol = ? COLLATE NOCASE THEN length(reference_id)
+               WHEN symbol LIKE ? ESCAPE '\\' THEN length(reference_id)
+               ELSE 0
+             END,
+             bm25(reference_search, 0, 0, 0, 5, 4, 3, 1),
+             reference_id
            LIMIT ?`,
         )
-        .all(match, language ?? '', language ?? '', limit) as { reference_id?: string }[]
+        .all(
+          match,
+          language ?? '',
+          language ?? '',
+          raw,
+          suffix,
+          raw,
+          suffix,
+          raw,
+          suffix,
+          limit,
+        ) as {
+        reference_id?: string
+      }[]
 
       return rows
         .map((row) => row.reference_id)
@@ -64,4 +94,8 @@ export class ReferenceIndexRepository {
       return []
     }
   }
+}
+
+function escapeLike(value: string): string {
+  return value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_')
 }

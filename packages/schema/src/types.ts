@@ -29,6 +29,16 @@ export interface ReferenceFile {
   readonly entries: readonly ReferenceEntry[]
 }
 
+export interface ReferencePackManifest {
+  readonly schemaVersion: 1
+  readonly id: string
+  readonly name: string
+  readonly version: string
+  readonly license: string
+  readonly attribution: string
+  readonly files: readonly string[]
+}
+
 export type ValueType =
   | 'int'
   | 'long'

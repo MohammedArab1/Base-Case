@@ -38,6 +38,7 @@ Start here:
 - `authoring/lesson-authoring.md` — offline lesson schema, tone, diagrams,
   complexity tables, and linked exercises.
 - `authoring/pack-import.md` — folder/ZIP structure and a complete example pack.
+- `authoring/reference-packs.md` — optional downloadable documentation packs.
 
 ## Project
 

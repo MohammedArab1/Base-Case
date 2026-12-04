@@ -44,6 +44,8 @@ or examples. Write the explanation yourself and link to the source.
 - Original content: CC BY-SA 4.0 (`CONTENT_LICENSE`).
 - Third-party assets: record in `NOTICE`; comply with the source license.
 - Every problem and design file must carry `license` and `attribution` fields.
+- Generated reference packs must carry the upstream license and attribution.
+  The Go standard-library pack uses BSD-3-Clause and includes the Go `LICENSE`.
 
 ## Imported content
 

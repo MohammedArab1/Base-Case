@@ -9,6 +9,7 @@ import {
   packSchema,
   problemSchema,
   referenceFileSchema,
+  referencePackSchema,
   rubricSchema,
   testCaseSchema,
 } from './schemas.js'
@@ -20,6 +21,7 @@ import type {
   Problem,
   ProblemLanguage,
   ReferenceFile,
+  ReferencePackManifest,
   Rubric,
   TestCase,
 } from './types.js'
@@ -92,6 +94,27 @@ export function validateReferenceFile(
   }
 
   return issues.length === 0 ? { ok: true, value: reference, issues } : { ok: false, issues }
+}
+
+const validateReferencePackManifestSchema = ajv.compile(referencePackSchema)
+
+export interface ReferencePackValidationResult {
+  readonly ok: boolean
+  readonly value?: ReferencePackManifest
+  readonly issues: readonly ValidationIssue[]
+}
+
+export function validateReferencePackManifest(
+  value: unknown,
+  label = 'reference-pack.json',
+): ReferencePackValidationResult {
+  const issues: ValidationIssue[] = []
+
+  if (!applyValidator(validateReferencePackManifestSchema, value, label, issues)) {
+    return { ok: false, issues }
+  }
+
+  return { ok: true, value: value as ReferencePackManifest, issues }
 }
 
 export function resolveWithinRoot(root: string, relativePath: string): string | null {

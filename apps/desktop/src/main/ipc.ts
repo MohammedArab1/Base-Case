@@ -11,6 +11,7 @@ import type { AiService } from './ai'
 import type { ContentRepository } from './content'
 import type { AppDatabase } from './database'
 import { renderDesignAttemptMarkdown } from './design-export'
+import type { ReferencePackManager } from './reference-pack-manager'
 import type { ReferenceRepository } from './reference'
 import type { ReferenceIndexRepository } from './repositories/reference-index'
 import { AppError, toIpcError } from './ipc-errors'
@@ -37,6 +38,8 @@ import {
   recentAttemptsSchema,
   referenceIdSchema,
   referenceLanguageSchema,
+  referencePackIdSchema,
+  referencePackUrlSchema,
   referenceSearchSchema,
   requestIdSchema,
   runInputSchema,
@@ -71,6 +74,7 @@ interface Services {
   readonly contentIndex: ContentIndexRepository
   readonly reference: ReferenceRepository
   readonly referenceIndex: ReferenceIndexRepository
+  readonly referencePacks: ReferencePackManager
   readonly attempts: AttemptsRepository
   readonly drafts: DraftsRepository
   readonly design: DesignRepository
@@ -138,6 +142,7 @@ export function registerIpc({
   contentIndex,
   reference,
   referenceIndex,
+  referencePacks,
   attempts,
   drafts,
   design,
@@ -203,6 +208,13 @@ export function registerIpc({
     return reference.summaries(referenceIndex.search(query, language))
   })
   register(channels.referenceGet, referenceIdSchema, (referenceId) => reference.get(referenceId))
+  register(channels.referencePacksList, noInputSchema, () => referencePacks.list())
+  register(channels.referencePacksInstall, referencePackUrlSchema, (url) =>
+    referencePacks.installFromUrl(url),
+  )
+  register(channels.referencePacksRemove, referencePackIdSchema, (packId) =>
+    referencePacks.remove(packId),
+  )
 
   register(channels.learnList, noInputSchema, () => content.listLessons())
   register(channels.learnGet, lessonIdSchema, (lessonId) => {

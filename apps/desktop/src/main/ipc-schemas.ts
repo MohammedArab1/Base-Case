@@ -52,6 +52,21 @@ export const referenceSearchSchema = z.object({
   language: referenceLanguageSchema,
 })
 
+export const referencePackUrlSchema = z
+  .string()
+  .min(1)
+  .max(2000)
+  .url()
+  .refine((value) => value.startsWith('https://') || value.startsWith('http://'), {
+    message: 'Reference packs must be downloaded over HTTP or HTTPS.',
+  })
+
+export const referencePackIdSchema = z
+  .string()
+  .min(1)
+  .max(100)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+
 export const attemptIdSchema = z.string().uuid()
 
 export const cardIdSchema = z.string().uuid()

@@ -9,6 +9,7 @@ import { JudgeClient } from './judge'
 import { configureLogger, getLogger } from './logger'
 import { installApplicationMenu } from './menu'
 import { PackManager } from './pack-manager'
+import { ReferencePackManager } from './reference-pack-manager'
 import { ReferenceRepository } from './reference'
 import { AiFeedbackRepository } from './repositories/ai-feedback'
 import { AiProviderRepository } from './repositories/ai-providers'
@@ -203,8 +204,14 @@ app
     const contentIndex = new ContentIndexRepository(database)
     const reference = new ReferenceRepository()
     const referenceIndex = new ReferenceIndexRepository(database)
+    const referencePacksRoot = join(userDataPath, 'reference-packs')
     const settingsRepository = new SettingsRepository(database)
     const settings = new SettingsStore(settingsRepository)
+
+    const reloadReference = async (): Promise<void> => {
+      await reference.initialize(referencePacksRoot)
+      referenceIndex.replace(reference.indexRows())
+    }
 
     try {
       await rebuildContentIndex(
@@ -213,8 +220,7 @@ app
         userDataPath,
         settings.get().enabledBundledPacks,
       )
-      await reference.initialize()
-      referenceIndex.replace(reference.indexRows())
+      await reloadReference()
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       logger.error('content.load.failed', { message })
@@ -241,6 +247,7 @@ app
       new AiFeedbackRepository(database),
     )
     const packs = new PackManager(userDataPath, content, contentIndex, settings)
+    const referencePacks = new ReferencePackManager(userDataPath, reloadReference)
 
     await packs.cleanupStaleImports()
 
@@ -249,6 +256,7 @@ app
       contentIndex,
       reference,
       referenceIndex,
+      referencePacks,
       attempts,
       drafts,
       design,

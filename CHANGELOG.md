@@ -6,6 +6,22 @@ semantic versioning once releases begin.
 
 ## [Unreleased]
 
+### Added
+
+- Expanded the offline Reference library with additional language recipes,
+  syntax notes, and API entries.
+- Optional downloadable reference packs, installed from a trusted ZIP URL and
+  indexed locally alongside the bundled entries.
+- Reference hover tooltips and documentation descriptions in editor
+  completions.
+- A `reference:go-pack` command that generates an installable Go
+  standard-library documentation pack from the local Go toolchain.
+
+### Changed
+
+- Reference search prioritizes exact symbol matches, and large reference packs
+  are capped in the unfiltered list until the user searches.
+
 ## [0.3.0-alpha] — 2026-12-03
 
 ### Added

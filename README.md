@@ -95,6 +95,11 @@ and bundles them in the installer. Development runs can use the same packs with
 `corepack pnpm runtimes:fetch`; otherwise the judge falls back to system
 runtimes. See ADR-0010, ADR-0013, ADR-0014, and ADR-0015.
 
+A complete Go standard-library reference pack can be generated from the local
+Go toolchain with `corepack pnpm reference:go-pack`. See
+[`docs/authoring/reference-packs.md`](docs/authoring/reference-packs.md) for the
+archive layout, hosting, and installation steps.
+
 ## What works now
 
 - Secure Electron + React + TypeScript shell with a narrow typed preload API.
@@ -142,7 +147,8 @@ runtimes. See ADR-0010, ADR-0013, ADR-0014, and ADR-0015.
   with or endorsed by NeetCode.
 - An offline **Reference** library for Python, TypeScript, Java, and Go, with
   full-text search over syntax notes, standard-library APIs, recipes, and common
-  errors. Press `F1` while coding to open the in-workspace lookup.
+  errors. Press `F1` while coding to open the in-workspace lookup. Optional
+  documentation packs can be installed from a trusted ZIP URL.
 - Eight system design scenarios (URL Shortener, Rate Limiter, Chat System, News
   Feed, Seat Reservation, Search Autocomplete, File Sync, Payment Ledger) with
   prompts, requirements, scale targets, seven-dimension rubrics, reference
@@ -217,6 +223,7 @@ docs/                  ADRs, architecture, authoring, spikes, project docs
 - `docs/architecture/threat-model.md`
 - `docs/authoring/content-policy.md`
 - `docs/authoring/problem-authoring.md`
+- `docs/authoring/reference-packs.md`
 - `docs/authoring/lesson-authoring.md`
 - `docs/evals/README.md`
 - `docs/project/open-blockers.md`

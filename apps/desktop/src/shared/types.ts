@@ -107,6 +107,15 @@ export interface ReferenceEntry extends ReferenceSummary {
   readonly attribution: string
 }
 
+export interface ReferencePackSummary {
+  readonly id: string
+  readonly name: string
+  readonly version: string
+  readonly license: string
+  readonly attribution: string
+  readonly entryCount: number
+}
+
 export interface ProblemSummary {
   readonly id: string
   readonly slug: string
@@ -975,6 +984,9 @@ export interface BaseCaseApi {
     list(language?: ReferenceLanguage): Promise<ReferenceSummary[]>
     search(query: string, language?: ReferenceLanguage): Promise<ReferenceSummary[]>
     get(referenceId: string): Promise<ReferenceEntry>
+    listPacks(): Promise<ReferencePackSummary[]>
+    installPack(url: string): Promise<ReferencePackSummary>
+    removePack(packId: string): Promise<ReferencePackSummary[]>
   }
   readonly judge: {
     run(input: RunInput): Promise<RunResult>

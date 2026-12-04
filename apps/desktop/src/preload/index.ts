@@ -40,6 +40,7 @@ import type {
   ProgressSummary,
   ReferenceEntry,
   ReferenceLanguage,
+  ReferencePackSummary,
   ReferenceSummary,
   ReviewPreview,
   ReviewQueue,
@@ -107,6 +108,10 @@ const api: BaseCaseApi = {
     search: (query: string, language?: ReferenceLanguage) =>
       invoke<ReferenceSummary[]>(channels.referenceSearch, { query, language }),
     get: (referenceId: string) => invoke<ReferenceEntry>(channels.referenceGet, referenceId),
+    listPacks: () => invoke<ReferencePackSummary[]>(channels.referencePacksList),
+    installPack: (url: string) => invoke<ReferencePackSummary>(channels.referencePacksInstall, url),
+    removePack: (packId: string) =>
+      invoke<ReferencePackSummary[]>(channels.referencePacksRemove, packId),
   },
   judge: {
     run: (input: RunInput) => invoke<RunResult>(channels.judgeRun, input),

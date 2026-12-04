@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
-import type { ReferenceEntry, ReferenceLanguage, ReferenceSummary } from '../../../shared/types'
+import type {
+  ReferenceEntry,
+  ReferenceLanguage,
+  ReferencePackSummary,
+  ReferenceSummary,
+} from '../../../shared/types'
 import { Markdown } from '../components/Markdown'
 import { Button } from '../ui/Button'
+import { Input } from '../ui/Input'
 import { shortcutLabel, shortcuts } from '../lib/shortcuts'
 
 const languageLabels: Record<ReferenceLanguage, string> = {
@@ -13,6 +19,7 @@ const languageLabels: Record<ReferenceLanguage, string> = {
 }
 
 const languageOrder: readonly ReferenceLanguage[] = ['python', 'typescript', 'java', 'go']
+const maxVisibleEntriesPerLanguage = 120
 
 interface ReferenceViewProps {
   readonly compact?: boolean
@@ -32,6 +39,11 @@ export function ReferenceView({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [packs, setPacks] = useState<readonly ReferencePackSummary[]>([])
+  const [packUrl, setPackUrl] = useState('')
+  const [packBusy, setPackBusy] = useState(false)
+  const [packMessage, setPackMessage] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (fixedLanguage) {
@@ -71,12 +83,86 @@ export function ReferenceView({
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [language, query])
+  }, [language, query, reloadKey])
+
+  useEffect(() => {
+    if (compact) {
+      return
+    }
+
+    void window.baseCase.reference
+      .listPacks()
+      .then(setPacks)
+      .catch((error: unknown) => {
+        setPackMessage(error instanceof Error ? error.message : String(error))
+      })
+  }, [compact])
+
+  const installPack = (): void => {
+    if (!packUrl.trim() || packBusy) {
+      return
+    }
+
+    setPackBusy(true)
+    setPackMessage(null)
+
+    void window.baseCase.reference
+      .installPack(packUrl.trim())
+      .then(async (installed) => {
+        setPacks(await window.baseCase.reference.listPacks())
+        setPackUrl('')
+        setPackMessage(`Installed ${installed.name} (${installed.entryCount} entries).`)
+        setReloadKey((current) => current + 1)
+      })
+      .catch((error: unknown) => {
+        setPackMessage(error instanceof Error ? error.message : String(error))
+      })
+      .finally(() => setPackBusy(false))
+  }
+
+  const removePack = (pack: ReferencePackSummary): void => {
+    if (packBusy) {
+      return
+    }
+
+    setPackBusy(true)
+    setPackMessage(null)
+
+    void window.baseCase.reference
+      .removePack(pack.id)
+      .then((nextPacks) => {
+        setPacks(nextPacks)
+        setPackMessage(`Removed ${pack.name}.`)
+        setReloadKey((current) => current + 1)
+      })
+      .catch((error: unknown) => {
+        setPackMessage(error instanceof Error ? error.message : String(error))
+      })
+      .finally(() => setPackBusy(false))
+  }
+
+  const { visibleEntries, hiddenCount } = useMemo(() => {
+    const counts = new Map<ReferenceLanguage, number>()
+    const visible: ReferenceSummary[] = []
+
+    for (const entry of entries) {
+      const count = counts.get(entry.language) ?? 0
+
+      if (count >= maxVisibleEntriesPerLanguage) {
+        continue
+      }
+
+      counts.set(entry.language, count + 1)
+      visible.push(entry)
+    }
+
+    return { visibleEntries: visible, hiddenCount: entries.length - visible.length }
+  }, [entries])
 
   const grouped = useMemo(() => {
     const groups = new Map<ReferenceLanguage, ReferenceSummary[]>()
 
-    for (const entry of entries) {
+    for (const entry of visibleEntries) {
       const group = groups.get(entry.language)
 
       if (group) {
@@ -87,7 +173,7 @@ export function ReferenceView({
     }
 
     return groups
-  }, [entries])
+  }, [visibleEntries])
 
   const chooseById = (id: string): void => {
     setSelected(null)
@@ -250,6 +336,59 @@ export function ReferenceView({
         </div>
       ) : null}
 
+      {!compact ? (
+        <details className="reference-packs">
+          <summary>
+            Documentation packs
+            {packs.length > 0 ? ` (${packs.length})` : ''}
+          </summary>
+          <div className="reference-pack-body">
+            <p className="muted">
+              Add optional full-documentation packs from a trusted ZIP URL. Packs are validated
+              locally and remain available offline after installation.
+            </p>
+
+            {packs.length > 0 ? (
+              <ul className="reference-pack-list">
+                {packs.map((pack) => (
+                  <li key={pack.id}>
+                    <span>
+                      <strong>{pack.name}</strong>{' '}
+                      <span className="muted">
+                        v{pack.version} · {pack.entryCount} entries
+                      </span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removePack(pack)}
+                      disabled={packBusy}
+                    >
+                      Remove
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">No optional documentation packs installed.</p>
+            )}
+
+            <div className="reference-pack-install">
+              <Input
+                value={packUrl}
+                onChange={(event) => setPackUrl(event.target.value)}
+                placeholder="https://example.com/docs-pack.zip"
+                aria-label="Reference pack URL"
+              />
+              <Button variant="secondary" onClick={installPack} disabled={packBusy}>
+                {packBusy ? 'Installing…' : 'Install from URL'}
+              </Button>
+            </div>
+            {packMessage ? <p className="muted">{packMessage}</p> : null}
+          </div>
+        </details>
+      ) : null}
+
       {error ? (
         <div className="callout callout-error" role="alert">
           {error}
@@ -264,35 +403,44 @@ export function ReferenceView({
           <p>Try a symbol name, a concept such as “priority queue,” or an error message.</p>
         </div>
       ) : (
-        <div className="reference-groups">
-          {[...grouped.entries()].map(([groupLanguage, groupEntries]) => (
-            <section key={groupLanguage} className="reference-group">
-              <h3>{languageLabels[groupLanguage]}</h3>
-              <div className="reference-list">
-                {groupEntries.map((entry) => (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    className="reference-row"
-                    onClick={() => choose(entry)}
-                  >
-                    <span className="reference-row-main">
-                      <span className="reference-row-title">
-                        {entry.title}
-                        <span className="tag">{entry.kind}</span>
+        <>
+          <div className="reference-groups">
+            {[...grouped.entries()].map(([groupLanguage, groupEntries]) => (
+              <section key={groupLanguage} className="reference-group">
+                <h3>{languageLabels[groupLanguage]}</h3>
+                <div className="reference-list">
+                  {groupEntries.map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className="reference-row"
+                      onClick={() => choose(entry)}
+                    >
+                      <span className="reference-row-main">
+                        <span className="reference-row-title">
+                          {entry.title}
+                          <span className="tag">{entry.kind}</span>
+                        </span>
+                        <code>{entry.symbol}</code>
+                        <span className="reference-row-summary">{entry.summary}</span>
                       </span>
-                      <code>{entry.symbol}</code>
-                      <span className="reference-row-summary">{entry.summary}</span>
-                    </span>
-                    <span className="problem-arrow" aria-hidden="true">
-                      →
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+                      <span className="problem-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {hiddenCount > 0 ? (
+            <p className="muted reference-hint">
+              Showing the first {visibleEntries.length} of {entries.length} entries. Search to
+              narrow the list.
+            </p>
+          ) : null}
+        </>
       )}
 
       <p className="muted reference-hint">

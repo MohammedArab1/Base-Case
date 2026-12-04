@@ -171,6 +171,52 @@
       "body": "Common causes are an out-of-range array index, a missing map lookup, or an uninitialized variable. Check the value before using it.\n\n```ts\nconst value = map.get(key)\nif (value === undefined) {\n  return 0\n}\nreturn value.length\n```\n\nOptional chaining (`value?.length`) is useful when the absence is expected. Do not use `!` to silence the compiler unless the invariant is genuinely guaranteed.",
       "example": "const value = map.get(key)\nif (value === undefined) return 0",
       "seeAlso": ["typescript/optional-chaining", "typescript/map"]
+    },
+    {
+      "id": "typescript/binary-search",
+      "kind": "recipe",
+      "symbol": "binary search",
+      "title": "Binary-search boundary template",
+      "aliases": ["binary search", "lower bound", "first true", "search range", "off by one"],
+      "summary": "Find the first index satisfying a monotonic predicate.",
+      "body": "```ts\nlet left = 0\nlet right = nums.length\nwhile (left < right) {\n  const middle = left + Math.floor((right - left) / 2)\n  if (nums[middle] < target) left = middle + 1\n  else right = middle\n}\n// left is the first index with nums[left] >= target\n```\n\nJavaScript numbers are doubles, but array indexes are 32-bit integers. Avoid `(left + right) / 2`; use the subtraction form.",
+      "example": "const middle = left + Math.floor((right - left) / 2)",
+      "complexity": "O(log n).",
+      "seeAlso": ["typescript/number-limits", "typescript/array-search"]
+    },
+    {
+      "id": "typescript/graph-bfs",
+      "kind": "recipe",
+      "symbol": "BFS",
+      "title": "Breadth-first search recipe",
+      "aliases": ["bfs", "shortest path", "level order", "queue", "visited"],
+      "summary": "Explore a graph level by level with an array queue and head index.",
+      "body": "```ts\nconst queue = [start]\nconst seen = new Set([start])\nlet head = 0\nwhile (head < queue.length) {\n  const node = queue[head++]\n  for (const neighbor of graph.get(node) ?? []) {\n    if (!seen.has(neighbor)) {\n      seen.add(neighbor)\n      queue.push(neighbor)\n    }\n  }\n}\n```\n\nUse a head index instead of `shift()`; `shift()` is O(n). Mark nodes seen when enqueueing.",
+      "example": "const queue = [start]\nconst seen = new Set([start])",
+      "complexity": "O(V + E) time and O(V) space.",
+      "seeAlso": ["typescript/set", "typescript/map"]
+    },
+    {
+      "id": "typescript/generics",
+      "kind": "syntax",
+      "symbol": "generics",
+      "title": "Generics quick reference",
+      "aliases": ["generic type", "type parameter", "constraint", "extends"],
+      "summary": "Write reusable functions with type parameters and constraints.",
+      "body": "```ts\nfunction first<T>(values: T[]): T | undefined {\n  return values[0]\n}\n\nfunction keyOf<T extends object>(value: T): (keyof T)[] {\n  return Object.keys(value) as (keyof T)[]\n}\n```\n\nUse constraints such as `T extends string` to restrict operations. Prefer inferred generics at call sites; specify them only when inference cannot determine the type.",
+      "example": "function first<T>(values: T[]): T | undefined { return values[0] }",
+      "seeAlso": ["typescript/type-vs-interface", "typescript/record-partial"]
+    },
+    {
+      "id": "typescript/array-from",
+      "kind": "function",
+      "symbol": "Array.from",
+      "title": "Array.from and range arrays",
+      "aliases": ["range", "initialize array", "array from length", "sequence"],
+      "summary": "Build an array from an iterable, length, or mapping function.",
+      "body": "```ts\nconst indexes = Array.from({ length: n }, (_, index) => index)\nconst chars = Array.from(\"hello\")\nconst unique = Array.from(new Set(values))\n```\n\n`new Array(n)` creates holes; `Array.from({ length: n }, fn)` creates initialized elements. Use `structuredClone` for deep copies of plain data when available.",
+      "example": "const indexes = Array.from({ length: n }, (_, index) => index)",
+      "seeAlso": ["typescript/array-iteration", "typescript/array-search"]
     }
   ]
 }

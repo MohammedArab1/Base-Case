@@ -36,6 +36,53 @@ describe('ReferenceRepository', () => {
     expect(reference.get('go/container-heap').language).toBe('go')
   })
 
+  it('loads an installed optional reference pack', async () => {
+    process.env.BASE_CASE_CONTENT_PATH = join(process.cwd(), '../../content')
+    const root = mkdtempSync(join(tmpdir(), 'base-case-reference-pack-'))
+    temporaryRoots.push(root)
+    const directory = join(root, 'reference-packs', 'python-extra')
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(
+      join(directory, 'reference-pack.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        id: 'python-extra',
+        name: 'Python extra',
+        version: '1.0.0',
+        license: 'CC-BY-SA-4.0',
+        attribution: 'Original reference material.',
+        files: ['entries.json'],
+      }),
+    )
+    writeFileSync(
+      join(directory, 'entries.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        language: 'python',
+        version: 'Python 3.12',
+        license: 'CC-BY-SA-4.0',
+        attribution: 'Original reference material.',
+        entries: [
+          {
+            id: 'python/extra-test',
+            kind: 'syntax',
+            symbol: 'extra',
+            title: 'Extra entry',
+            aliases: [],
+            summary: 'Optional pack entry.',
+            body: 'Body.',
+            seeAlso: [],
+          },
+        ],
+      }),
+    )
+
+    const reference = new ReferenceRepository()
+    await reference.initialize(join(root, 'reference-packs'))
+
+    expect(reference.get('python/extra-test').title).toBe('Extra entry')
+  })
+
   it('rejects malformed reference data', async () => {
     const root = mkdtempSync(join(tmpdir(), 'base-case-reference-'))
     temporaryRoots.push(root)
@@ -70,6 +117,8 @@ describe('ReferenceIndexRepository', () => {
       expect(index.search('priority queue', 'java')).toContain('java/priority-queue')
       expect(index.search('prio', 'python')).toContain('python/heapq')
       expect(index.search('map lookup', 'go')).toContain('go/map-comma-ok')
+      expect(index.search('dict.get', 'python')[0]).toBe('python/dict-get')
+      expect(index.search('heapq', 'python')[0]).toBe('python/heapq')
       expect(index.search('')).toEqual([])
     } finally {
       database.close()

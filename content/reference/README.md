@@ -47,3 +47,29 @@ would actually type into `aliases` and the summary.
 - Use fenced code blocks for snippets inside `body`; use `example` for the
   primary copyable snippet.
 - The files are licensed CC BY-SA 4.0 under `CONTENT_LICENSE`.
+
+## Optional documentation packs
+
+You can distribute additional reference entries as a ZIP that contains a
+`reference-pack.json` at its root:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "python-extended",
+  "name": "Python extended reference",
+  "version": "1.0.0",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "files": ["python-extended.json"]
+}
+```
+
+Each file in `files` must use the reference-file schema above. Pack IDs must be
+unique. In the app, open **Reference → Documentation packs**, paste a trusted
+HTTP(S) ZIP URL, and choose **Install from URL**. The pack is validated locally,
+stored in the user data folder, and remains available offline. Remove it from the
+same panel.
+
+For a complete Go standard-library pack generated from the local toolchain, see
+[`docs/authoring/reference-packs.md`](../../docs/authoring/reference-packs.md).
