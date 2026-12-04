@@ -505,6 +505,7 @@ async function main() {
   assert(judgeStatus.runtimes?.node?.available === true, 'Node runtime is unavailable')
   assert(judgeStatus.runtimes?.java?.available === true, 'Java runtime is unavailable')
   assert(judgeStatus.runtimes?.javac?.available === true, 'Java compiler is unavailable')
+  assert(judgeStatus.runtimes?.go?.available === true, 'Go runtime is unavailable')
 
   const acceptedCode = `class Solution:
     def pairSum(self, nums, target):
@@ -648,6 +649,35 @@ public class Solution {
   assert(
     javaResult.status === 'accepted' && javaResult.total === 5,
     `The Java sample did not run in the app: ${javaResult.status}`,
+  )
+
+  const goCode = `package main
+
+type Solution struct{}
+
+func (s *Solution) pairSum(nums []int, target int) []int {
+	seen := map[int]int{}
+	for index, value := range nums {
+		if first, ok := seen[target-value]; ok {
+			return []int{first, index}
+		}
+		seen[value] = index
+	}
+	return []int{}
+}
+`
+
+  const goResult = await evaluate(
+    `window.baseCase.judge.run(${JSON.stringify({
+      problemId: 'core/pair-sum',
+      language: 'go',
+      code: goCode,
+      mode: 'sample',
+    })})`,
+  )
+  assert(
+    goResult.status === 'accepted' && goResult.total === 5,
+    `The Go sample did not run in the app: ${goResult.status}`,
   )
 
   const wrongCode = `class Solution {

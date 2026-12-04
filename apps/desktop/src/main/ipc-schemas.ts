@@ -22,7 +22,7 @@ import type {
   TagAttemptInput,
 } from '../shared/types'
 
-export const languageSchema = z.enum(['python', 'typescript', 'java'])
+export const languageSchema = z.enum(['python', 'typescript', 'java', 'go'])
 
 export const problemIdSchema = z.string().min(1).max(200)
 
@@ -38,6 +38,19 @@ export const setLessonCompleteSchema: z.ZodType<SetLessonCompleteInput> = z.obje
 }) as z.ZodType<SetLessonCompleteInput>
 
 export const searchQuerySchema = z.string().max(200)
+
+export const referenceLanguageSchema = z.enum(['python', 'typescript', 'java', 'go']).optional()
+
+export const referenceIdSchema = z
+  .string()
+  .min(3)
+  .max(200)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/)
+
+export const referenceSearchSchema = z.object({
+  query: z.string().max(200),
+  language: referenceLanguageSchema,
+})
 
 export const attemptIdSchema = z.string().uuid()
 

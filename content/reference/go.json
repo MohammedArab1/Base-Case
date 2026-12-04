@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "language": "go",
+  "version": "Go 1.27",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "go/syntax",
+      "kind": "syntax",
+      "symbol": "go",
+      "title": "Go syntax quick reference",
+      "aliases": ["language basics", "struct", "method", "slice", "map", "loop", "error"],
+      "summary": "The Go syntax used most often in interview solutions.",
+      "body": "## Struct and method\n\n```go\ntype Solution struct{}\n\nfunc (s *Solution) solve(nums []int, target int) []int {\n\treturn []int{0, 1}\n}\n```\n\n## Slices and maps\n\n```go\nvalues := []int{1, 2, 3}\nseen := map[int]bool{}\nseen[value] = true\n```\n\n## Loops\n\n```go\nfor index, value := range values {\n\tfmt.Println(index, value)\n}\n```\n\nGo uses `error` values rather than exceptions. Check errors explicitly with `if err != nil`.",
+      "example": "seen := map[int]bool{}\nfor _, value := range nums {\n\tif seen[value] { return true }\n\tseen[value] = true\n}",
+      "seeAlso": ["go/slice-append", "go/map-comma-ok", "go/error-index"]
+    },
+    {
+      "id": "go/slice-append",
+      "kind": "syntax",
+      "symbol": "append / copy",
+      "title": "Slices: append, copy, and capacity",
+      "aliases": ["dynamic array", "append", "copy", "slice", "subslice", "capacity"],
+      "summary": "Slices are views over arrays; append may allocate a new backing array.",
+      "body": "```go\nvalues := []int{1, 2}\nvalues = append(values, 3)\n\ncopyOf := make([]int, len(values))\ncopy(copyOf, values)\n```\n\nA subslice shares the original backing array. When a problem requires an independent copy, allocate and `copy`; otherwise mutations can affect both slices.\n\nUse `slices.Clone` in newer Go versions for a simple copy.",
+      "example": "copyOf := make([]int, len(values))\ncopy(copyOf, values)",
+      "complexity": "Amortized O(1) append; O(n) copy.",
+      "seeAlso": ["go/syntax", "go/container-heap"]
+    },
+    {
+      "id": "go/map-comma-ok",
+      "kind": "syntax",
+      "symbol": "value, ok := m[key]",
+      "title": "Map lookup with comma-ok",
+      "aliases": ["map lookup", "comma ok", "missing key", "zero value", "frequency count"],
+      "summary": "Distinguish a missing key from a key whose value is the zero value.",
+      "body": "```go\ncounts := map[string]int{}\ncount, exists := counts[word]\nif !exists {\n\tcount = 0\n}\ncounts[word] = count + 1\n```\n\nReading a missing map key returns the zero value. `ok` tells you whether the key was present. Writing to a nil map panics, so initialize maps with `make(map[K]V)` before assignment.",
+      "example": "count, exists := counts[word]\nif !exists { count = 0 }",
+      "complexity": "Expected O(1) lookup/insert.",
+      "seeAlso": ["go/syntax", "go/error-nil-map"]
+    },
+    {
+      "id": "go/sort-slice",
+      "kind": "function",
+      "symbol": "sort.Slice",
+      "title": "Sorting slices with sort.Slice",
+      "aliases": ["sort", "custom comparator", "sort by field", "stable sort", "intervals"],
+      "summary": "Sort a slice in place using a less function.",
+      "body": "```go\nsort.Slice(intervals, func(i, j int) bool {\n\treturn intervals[i][0] < intervals[j][0]\n})\n```\n\nUse `sort.SliceStable` when equal elements must preserve their original order. For common scalar types, `sort.Ints`, `sort.Strings`, and `slices.Sort` are simpler.\n\nDo not compare with subtraction in a boolean less function; return a boolean expression.",
+      "example": "sort.Slice(intervals, func(i, j int) bool {\n\treturn intervals[i][0] < intervals[j][0]\n})",
+      "complexity": "O(n log n).",
+      "seeAlso": ["go/sort-search", "go/syntax"]
+    },
+    {
+      "id": "go/sort-search",
+      "kind": "function",
+      "symbol": "sort.Search",
+      "title": "Binary search with sort.Search",
+      "aliases": ["binary search", "lower bound", "insertion point", "monotonic predicate"],
+      "summary": "Find the first index where a monotonic predicate becomes true.",
+      "body": "```go\nindex := sort.Search(len(nums), func(i int) bool {\n\treturn nums[i] >= target\n})\nif index < len(nums) && nums[index] == target {\n\t// found\n}\n```\n\nThe predicate must be false for a prefix and true for the suffix. Check the returned index before indexing.",
+      "example": "index := sort.Search(len(nums), func(i int) bool {\n\treturn nums[i] >= target\n})",
+      "returns": "The smallest index where the predicate is true, or len(nums).",
+      "complexity": "O(log n).",
+      "seeAlso": ["go/sort-slice", "go/container-heap"]
+    },
+    {
+      "id": "go/container-heap",
+      "kind": "type",
+      "symbol": "container/heap",
+      "title": "Priority queue with container/heap",
+      "aliases": ["priority queue", "heap", "min heap", "max heap", "dijkstra", "k smallest"],
+      "summary": "Implement heap.Interface to use Go's generic heap operations.",
+      "body": "```go\ntype Item struct { cost, node int }\ntype MinHeap []Item\n\nfunc (h MinHeap) Len() int { return len(h) }\nfunc (h MinHeap) Less(i, j int) bool { return h[i].cost < h[j].cost }\nfunc (h MinHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }\nfunc (h *MinHeap) Push(x any) { *h = append(*h, x.(Item)) }\nfunc (h *MinHeap) Pop() any {\n\told := *h\n\titem := old[len(old)-1]\n\t*h = old[:len(old)-1]\n\treturn item\n}\n```\n\nThen use `heap.Init`, `heap.Push`, and `heap.Pop`. For a max-heap, reverse `Less`.",
+      "example": "heap.Init(&items)\nheap.Push(&items, Item{cost: 3, node: 1})\nnext := heap.Pop(&items).(Item)",
+      "complexity": "O(log n) push/pop; O(n) init.",
+      "seeAlso": ["go/sort-slice", "go/slice-append"]
+    },
+    {
+      "id": "go/strings-builder",
+      "kind": "type",
+      "symbol": "strings.Builder",
+      "title": "strings.Builder",
+      "aliases": ["build string", "concatenate", "append string", "mutable string", "join"],
+      "summary": "Build a string efficiently without repeated concatenation allocations.",
+      "body": "```go\nvar builder strings.Builder\nbuilder.WriteString(\"hello\")\nbuilder.WriteByte(' ')\nbuilder.WriteString(\"world\")\nresult := builder.String()\n```\n\nFor a fixed slice of strings, `strings.Join(parts, sep)` is simpler. `Builder` is useful in loops and recursive construction.",
+      "example": "var builder strings.Builder\nfor _, value := range values {\n\tbuilder.WriteString(value)\n}",
+      "complexity": "Amortized O(1) writes; O(n) final string.",
+      "seeAlso": ["go/strconv", "go/syntax"]
+    },
+    {
+      "id": "go/strconv",
+      "kind": "function",
+      "symbol": "strconv",
+      "title": "strconv: numbers and strings",
+      "aliases": ["parse int", "itoa", "atoi", "format number", "convert string"],
+      "summary": "Convert between strings and numeric types without fmt overhead.",
+      "body": "```go\nnumber, err := strconv.Atoi(\"42\")\nif err != nil {\n\t// handle invalid input\n}\ntext := strconv.Itoa(number)\nvalue, err := strconv.ParseInt(\"9000000000\", 10, 64)\n```\n\n`Atoi` is shorthand for base-10 `ParseInt` with the machine int size. `FormatInt` and `FormatFloat` give more control when needed.",
+      "example": "number, err := strconv.Atoi(text)",
+      "returns": "The parsed number and an error, or the formatted string.",
+      "seeAlso": ["go/strings-builder", "go/syntax"]
+    },
+    {
+      "id": "go/struct-methods",
+      "kind": "syntax",
+      "symbol": "struct method",
+      "title": "Structs and methods",
+      "aliases": ["class", "object", "receiver", "method", "constructor"],
+      "summary": "Go uses structs and receiver methods instead of classes.",
+      "body": "```go\ntype Counter struct {\n\tcounts map[string]int\n}\n\nfunc NewCounter() *Counter {\n\treturn &Counter{counts: map[string]int{}}\n}\n\nfunc (c *Counter) Add(word string) {\n\tc.counts[word]++\n}\n```\n\nUse a pointer receiver when the method mutates the struct or when copying would be expensive. Value receivers receive a copy.",
+      "example": "type Counter struct { total int }\nfunc (c *Counter) Add(value int) { c.total += value }",
+      "seeAlso": ["go/pointer-receiver", "go/syntax"]
+    },
+    {
+      "id": "go/pointer-receiver",
+      "kind": "syntax",
+      "symbol": "*T receiver",
+      "title": "Pointer and value receivers",
+      "aliases": ["pointer", "receiver", "mutation", "nil receiver", "copy"],
+      "summary": "A pointer receiver can mutate the original value; a value receiver gets a copy.",
+      "body": "```go\nfunc (n *Node) SetValue(value int) {\n\tn.value = value\n}\n```\n\nUse `*T` for mutation, large structs, and linked structures. Use `T` for small immutable values. A nil pointer receiver is valid only if the method handles nil before dereferencing.",
+      "example": "func (node *Node) NextValue() int {\n\tif node == nil { return 0 }\n\treturn node.value\n}",
+      "seeAlso": ["go/struct-methods", "go/syntax"]
+    },
+    {
+      "id": "go/rune-string",
+      "kind": "syntax",
+      "symbol": "rune / byte",
+      "title": "Strings, runes, and bytes",
+      "aliases": ["character", "unicode", "charat", "string index", "utf8", "digit"],
+      "summary": "A string is bytes; range yields runes; indexing yields bytes.",
+      "body": "```go\nfor _, ch := range \"héllo\" {\n\tfmt.Printf(\"%c\", ch)\n}\n\nfirstByte := text[0]\nfirstRune := []rune(text)[0]\n```\n\n`text[index]` returns a byte, not a character. Use `[]rune(text)` or `utf8.DecodeRuneInString` when indexing Unicode characters. For ASCII interview inputs, byte indexing is common and fast.",
+      "example": "firstRune := []rune(text)[0]",
+      "seeAlso": ["go/syntax", "go/strconv"]
+    },
+    {
+      "id": "go/error-index",
+      "kind": "error",
+      "symbol": "index out of range",
+      "title": "Index out of range",
+      "aliases": ["panic", "out of bounds", "empty slice", "off by one", "slice bounds"],
+      "summary": "Raised when a slice, array, or string index is outside its valid range.",
+      "body": "```go\nif index >= 0 && index < len(values) {\n\tvalue := values[index]\n}\n```\n\nSlices panic on an invalid index; slicing with `low:high` panics when bounds are out of order or beyond capacity. Check `len` before indexing, especially in two-pointer and matrix code.",
+      "example": "if index < len(values) { value := values[index] }",
+      "seeAlso": ["go/slice-append", "go/syntax"]
+    },
+    {
+      "id": "go/error-nil-map",
+      "kind": "error",
+      "symbol": "assignment to entry in nil map",
+      "title": "Assignment to entry in nil map",
+      "aliases": ["nil map", "panic", "make map", "initialize map"],
+      "summary": "Reading a nil map is allowed; writing to one panics.",
+      "body": "```go\nvar counts map[string]int\n// counts[\"a\"] = 1 // panic\ncounts = make(map[string]int)\ncounts[\"a\"] = 1\n```\n\nDeclare with `map[string]int{}` or `make(map[string]int)` before writing. A nil map is still useful for read-only lookups and range loops.",
+      "example": "counts := make(map[string]int)",
+      "seeAlso": ["go/map-comma-ok", "go/syntax"]
+    }
+  ]
+}

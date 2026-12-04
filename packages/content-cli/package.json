@@ -1,6 +1,6 @@
 {
   "name": "@base-case/content-cli",
-  "version": "0.2.0-alpha",
+  "version": "0.3.0-alpha",
   "private": true,
   "description": "Validate and test Base Case content packs.",
   "license": "MIT",

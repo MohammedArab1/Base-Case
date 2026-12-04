@@ -13,6 +13,9 @@ import { OnboardingView } from './views/OnboardingView'
 const LearnView = lazy(() =>
   import('./views/LearnView').then((module) => ({ default: module.LearnView })),
 )
+const ReferenceView = lazy(() =>
+  import('./views/ReferenceView').then((module) => ({ default: module.ReferenceView })),
+)
 const CodingView = lazy(() =>
   import('./views/CodingView').then((module) => ({ default: module.CodingView })),
 )
@@ -51,6 +54,12 @@ const sections: readonly Section[] = [
     label: 'Learn',
     title: 'Learn the fundamentals',
     description: 'Short, beginner-friendly lessons with diagrams and linked practice.',
+  },
+  {
+    id: 'reference',
+    label: 'Reference',
+    title: 'Offline reference',
+    description: 'Look up syntax, standard-library APIs, idioms, and common errors.',
   },
   {
     id: 'coding',
@@ -251,7 +260,7 @@ function App(): JSX.Element {
         return
       }
 
-      const index = ['1', '2', '3', '4', '5', '6', '7'].findIndex((key) =>
+      const index = ['1', '2', '3', '4', '5', '6', '7', '8'].findIndex((key) =>
         matchesShortcut(event, { key, meta: true }),
       )
       const target = index >= 0 ? sections[index] : undefined
@@ -312,6 +321,8 @@ function App(): JSX.Element {
             }}
           />
         )
+      case 'reference':
+        return <ReferenceView />
       case 'coding':
         return (
           <CodingView

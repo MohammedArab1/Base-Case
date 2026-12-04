@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "language": "java",
+  "version": "Java 25",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "java/syntax",
+      "kind": "syntax",
+      "symbol": "java",
+      "title": "Java syntax quick reference",
+      "aliases": ["language basics", "class", "method", "generics", "loops", "switch"],
+      "summary": "The Java syntax used most often in interview solutions.",
+      "body": "## Class and method\n\n```java\nclass Solution {\n    public int[] solve(int[] nums, int target) {\n        return new int[] { 0, 1 };\n    }\n}\n```\n\n## Generics and collections\n\n```java\nMap<String, Integer> counts = new HashMap<>();\nList<Integer> values = new ArrayList<>();\nDeque<Integer> queue = new ArrayDeque<>();\n```\n\n## Enhanced loop\n\n```java\nfor (int value : nums) {\n    System.out.println(value);\n}\n```\n\nUse `Integer`/`Long` for collections and `int`/`long` for scalar math. Java indexes are `int`, not `long`.",
+      "example": "Map<Character, Integer> counts = new HashMap<>();\ncounts.merge(ch, 1, Integer::sum);",
+      "seeAlso": ["java/hash-map", "java/array-list", "java/integer-overflow"]
+    },
+    {
+      "id": "java/hash-map",
+      "kind": "type",
+      "symbol": "HashMap",
+      "title": "HashMap and frequency maps",
+      "aliases": ["dictionary", "map", "frequency", "count occurrences", "getordefault", "merge"],
+      "summary": "Key/value lookup with expected O(1) operations.",
+      "body": "## Common operations\n\n```java\nMap<String, Integer> counts = new HashMap<>();\ncounts.put(word, counts.getOrDefault(word, 0) + 1);\ncounts.merge(word, 1, Integer::sum);\n```\n\n`containsKey` distinguishes a missing key from a stored `null`. Use `computeIfAbsent` for adjacency lists or grouped values.\n\n```java\nmap.computeIfAbsent(key, ignored -> new ArrayList<>()).add(value);\n```\n\nIteration order is not specified. Use `LinkedHashMap` when insertion order matters.",
+      "example": "counts.merge(word, 1, Integer::sum);",
+      "complexity": "Expected O(1) get/put; iteration is O(n).",
+      "seeAlso": ["java/hash-set", "java/syntax"]
+    },
+    {
+      "id": "java/hash-set",
+      "kind": "type",
+      "symbol": "HashSet",
+      "title": "HashSet",
+      "aliases": ["unique", "membership", "set", "duplicates", "visited"],
+      "summary": "A collection of unique values with expected O(1) membership checks.",
+      "body": "```java\nSet<Integer> seen = new HashSet<>();\nif (!seen.add(value)) {\n    // value was already present\n}\n```\n\n`add` returns `false` when the value already exists. Use `LinkedHashSet` for insertion order or `TreeSet` for sorted order.",
+      "example": "Set<Integer> seen = new HashSet<>();\nif (!seen.add(value)) return true;",
+      "complexity": "Expected O(1) add/contains; iteration is O(n).",
+      "seeAlso": ["java/hash-map", "java/syntax"]
+    },
+    {
+      "id": "java/array-list",
+      "kind": "type",
+      "symbol": "ArrayList",
+      "title": "ArrayList",
+      "aliases": ["dynamic array", "list", "append", "remove at index"],
+      "summary": "A resizable array-backed list.",
+      "body": "```java\nList<Integer> values = new ArrayList<>();\nvalues.add(10);\nint first = values.get(0);\nvalues.set(0, 20);\nvalues.remove(values.size() - 1);\n```\n\nAccess by index is O(1). Inserting or removing in the middle is O(n). `List.of(...)` creates an immutable list; use `new ArrayList<>(List.of(...))` when you need to modify it.",
+      "example": "List<Integer> values = new ArrayList<>();\nvalues.add(10);",
+      "complexity": "O(1) get; amortized O(1) append; O(n) middle insert/remove.",
+      "seeAlso": ["java/arrays-sort", "java/syntax"]
+    },
+    {
+      "id": "java/priority-queue",
+      "kind": "type",
+      "symbol": "PriorityQueue",
+      "title": "PriorityQueue: min-heap and max-heap",
+      "aliases": ["priority queue", "heap", "min heap", "max heap", "k smallest", "dijkstra"],
+      "summary": "A binary heap whose head is the smallest element by default.",
+      "body": "## Min-heap\n\n```java\nPriorityQueue<Integer> heap = new PriorityQueue<>();\nheap.offer(5);\nheap.offer(2);\nint smallest = heap.poll(); // 2\n```\n\n## Max-heap\n\n```java\nPriorityQueue<Integer> maxHeap = new PriorityQueue<>(Comparator.reverseOrder());\n```\n\nFor tuples, use `int[]` or a record with a comparator. `peek` reads the head without removing it. `PriorityQueue` iteration order is not sorted.",
+      "example": "PriorityQueue<int[]> heap = new PriorityQueue<>(Comparator.comparingInt(item -> item[0]));\nheap.offer(new int[] { cost, node });",
+      "complexity": "O(log n) offer/poll; O(1) peek.",
+      "seeAlso": ["java/comparator", "java/hash-map"]
+    },
+    {
+      "id": "java/array-deque",
+      "kind": "type",
+      "symbol": "ArrayDeque",
+      "title": "ArrayDeque as a stack or queue",
+      "aliases": ["queue", "stack", "bfs", "deque", "popleft", "push", "pop"],
+      "summary": "A fast double-ended queue that works as both a stack and a BFS queue.",
+      "body": "```java\nDeque<Integer> queue = new ArrayDeque<>();\nqueue.offerLast(start);\nint node = queue.pollFirst();\n\nDeque<Integer> stack = new ArrayDeque<>();\nstack.push(value);\nint top = stack.pop();\n```\n\nPrefer `ArrayDeque` over `Stack` and over `LinkedList` for these use cases. `ArrayDeque` does not permit `null` elements.",
+      "example": "Deque<Integer> queue = new ArrayDeque<>();\nqueue.offerLast(start);\nint node = queue.pollFirst();",
+      "complexity": "O(1) at both ends.",
+      "seeAlso": ["java/priority-queue", "java/array-list"]
+    },
+    {
+      "id": "java/arrays-sort",
+      "kind": "function",
+      "symbol": "Arrays.sort",
+      "title": "Arrays.sort and sorting objects",
+      "aliases": ["sort array", "sort ints", "sort objects", "reverse", "comparator"],
+      "summary": "Sort primitive arrays or object arrays in place.",
+      "body": "```java\nint[] nums = {3, 1, 2};\nArrays.sort(nums);\n\nInteger[] values = {3, 1, 2};\nArrays.sort(values, Comparator.reverseOrder());\n```\n\nPrimitive arrays sort ascending; to sort descending, use a boxed array with `Comparator.reverseOrder()` or sort ascending and reverse manually. For a subrange, pass `fromIndex` and `toIndex` (exclusive).",
+      "example": "Arrays.sort(nums);",
+      "complexity": "O(n log n) for object arrays; primitive sorts are typically O(n log n).",
+      "seeAlso": ["java/comparator", "java/array-list"]
+    },
+    {
+      "id": "java/comparator",
+      "kind": "syntax",
+      "symbol": "Comparator",
+      "title": "Comparator and multi-field sorting",
+      "aliases": ["custom sort", "compare", "sort by field", "lambda comparator", "tie break"],
+      "summary": "Define ordering for objects or tuples without implementing Comparable.",
+      "body": "```java\nitems.sort(Comparator.comparingInt((Item item) -> item.priority)\n    .thenComparing(item -> item.name));\n```\n\nAvoid subtraction comparators such as `(a, b) -> a - b`; integer overflow can reverse the result. Use `Integer.compare(a, b)` or `Comparator.comparingInt`.\n\nFor descending order, call `.reversed()` on the comparator.",
+      "example": "items.sort(Comparator.comparingInt((Item item) -> item.priority)\n    .thenComparing(item -> item.name));",
+      "seeAlso": ["java/arrays-sort", "java/priority-queue"]
+    },
+    {
+      "id": "java/string-builder",
+      "kind": "type",
+      "symbol": "StringBuilder",
+      "title": "StringBuilder",
+      "aliases": ["build string", "concatenate", "append", "reverse string", "mutable string"],
+      "summary": "Build or mutate a string without creating a new String per append.",
+      "body": "```java\nStringBuilder builder = new StringBuilder();\nbuilder.append('a');\nbuilder.append(1);\nString result = builder.toString();\n```\n\n`String` concatenation in a loop is O(n²) in the worst case. Use `StringBuilder` for repeated appends. `reverse()` mutates in place.",
+      "example": "StringBuilder builder = new StringBuilder();\nbuilder.append(word);\nreturn builder.reverse().toString();",
+      "complexity": "Amortized O(1) append; O(n) toString.",
+      "seeAlso": ["java/string-methods", "java/syntax"]
+    },
+    {
+      "id": "java/string-methods",
+      "kind": "type",
+      "symbol": "String",
+      "title": "String methods quick reference",
+      "aliases": ["substring", "charat", "split", "join", "equals", "indexof"],
+      "summary": "The String methods used most often in interview code.",
+      "body": "```java\nString text = \"hello\";\nchar first = text.charAt(0);\nString part = text.substring(1, 4);\nboolean same = text.equals(\"hello\");\nint index = text.indexOf('l');\nString[] parts = text.split(\",\");\nString joined = String.join(\"-\", parts);\n```\n\n`substring` uses an exclusive end index. Compare strings with `equals`, not `==`. `String` is immutable; every transformation returns a new string.",
+      "example": "String part = text.substring(1, 4);",
+      "complexity": "Most operations are O(n) in the string length; indexing is O(1).",
+      "seeAlso": ["java/string-builder", "java/char-int"]
+    },
+    {
+      "id": "java/integer-overflow",
+      "kind": "error",
+      "symbol": "int overflow",
+      "title": "Integer overflow and safe comparisons",
+      "aliases": ["overflow", "int max", "long", "min value", "binary search midpoint"],
+      "summary": "Java int arithmetic wraps around; widen or compare without subtracting.",
+      "body": "`Integer.MAX_VALUE + 1` wraps to `Integer.MIN_VALUE`. This commonly breaks binary-search midpoints and comparator subtraction.\n\n```java\nint middle = left + (right - left) / 2;\nlong total = (long) left + right;\n```\n\nUse `long` when sums or products may exceed 32 bits. `Math.addExact` throws instead of wrapping when that is preferable.",
+      "example": "int middle = left + (right - left) / 2;",
+      "seeAlso": ["java/comparator", "java/syntax"]
+    },
+    {
+      "id": "java/char-int",
+      "kind": "syntax",
+      "symbol": "char and int",
+      "title": "Converting between char and int",
+      "aliases": ["charat", "digit", "letter index", "ascii", "character code"],
+      "summary": "A char is a 16-bit UTF-16 code unit and can be used in arithmetic.",
+      "body": "```java\nchar ch = '7';\nint digit = ch - '0';\nchar lower = (char) ('a' + offset);\nboolean isDigit = Character.isDigit(ch);\n```\n\nDo not use `Integer.parseInt(String.valueOf(ch))` in a hot loop when `ch - '0'` is enough. For Unicode code points beyond the basic plane, use `codePointAt` rather than `charAt`.",
+      "example": "int digit = ch - '0';",
+      "seeAlso": ["java/string-methods", "java/hash-map"]
+    },
+    {
+      "id": "java/error-null-pointer",
+      "kind": "error",
+      "symbol": "NullPointerException",
+      "title": "NullPointerException",
+      "aliases": ["npe", "null", "unboxing", "missing value", "containsKey"],
+      "summary": "A reference was null when the code dereferenced or unboxed it.",
+      "body": "Common causes in interview code:\n\n- unboxing a `null` Integer from a map\n- calling a method on a missing map value\n- using `==` on a possibly null object before checking it\n\n```java\nInteger value = counts.get(key);\nif (value != null) {\n    total += value;\n}\n```\n\nUse `getOrDefault`, `containsKey`, or an explicit null check to distinguish missing values.",
+      "example": "Integer value = counts.get(key);\nif (value != null) total += value;",
+      "seeAlso": ["java/hash-map", "java/syntax"]
+    }
+  ]
+}

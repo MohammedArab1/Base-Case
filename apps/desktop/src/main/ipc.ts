@@ -11,6 +11,8 @@ import type { AiService } from './ai'
 import type { ContentRepository } from './content'
 import type { AppDatabase } from './database'
 import { renderDesignAttemptMarkdown } from './design-export'
+import type { ReferenceRepository } from './reference'
+import type { ReferenceIndexRepository } from './repositories/reference-index'
 import { AppError, toIpcError } from './ipc-errors'
 import {
   aiConfigSchema,
@@ -33,6 +35,9 @@ import {
   problemIdSchema,
   problemNoteSchema,
   recentAttemptsSchema,
+  referenceIdSchema,
+  referenceLanguageSchema,
+  referenceSearchSchema,
   requestIdSchema,
   runInputSchema,
   saveDesignDraftSchema,
@@ -64,6 +69,8 @@ import { localDayKey, startOfLocalDay, streakLength } from './time'
 interface Services {
   readonly content: ContentRepository
   readonly contentIndex: ContentIndexRepository
+  readonly reference: ReferenceRepository
+  readonly referenceIndex: ReferenceIndexRepository
   readonly attempts: AttemptsRepository
   readonly drafts: DraftsRepository
   readonly design: DesignRepository
@@ -129,6 +136,8 @@ function sendJudgeEvent(sender: Electron.WebContents, event: JudgeRunEvent): voi
 export function registerIpc({
   content,
   contentIndex,
+  reference,
+  referenceIndex,
   attempts,
   drafts,
   design,
@@ -184,6 +193,16 @@ export function registerIpc({
   register(channels.contentSearch, searchQuerySchema, (query) =>
     content.getSummaries(contentIndex.search(query)),
   )
+
+  register(channels.referenceList, referenceLanguageSchema, (language) => reference.list(language))
+  register(channels.referenceSearch, referenceSearchSchema, ({ query, language }) => {
+    if (!query.trim()) {
+      return reference.list(language)
+    }
+
+    return reference.summaries(referenceIndex.search(query, language))
+  })
+  register(channels.referenceGet, referenceIdSchema, (referenceId) => reference.get(referenceId))
 
   register(channels.learnList, noInputSchema, () => content.listLessons())
   register(channels.learnGet, lessonIdSchema, (lessonId) => {

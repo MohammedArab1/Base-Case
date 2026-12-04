@@ -121,7 +121,7 @@ const solutionSchema = {
   additionalProperties: false,
   required: ['language', 'path', 'time', 'space'],
   properties: {
-    language: { enum: ['python', 'typescript', 'javascript', 'java'] },
+    language: { enum: ['python', 'typescript', 'javascript', 'java', 'go'] },
     path: { type: 'string', minLength: 1 },
     time: { type: 'string', minLength: 1 },
     space: { type: 'string', minLength: 1 },
@@ -484,5 +484,40 @@ export const rubricSchema = {
         },
       },
     },
+  },
+} as const
+
+const referenceIdPattern = '^[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*$'
+
+const referenceEntrySchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['id', 'kind', 'symbol', 'title', 'aliases', 'summary', 'body', 'seeAlso'],
+  properties: {
+    id: { type: 'string', pattern: referenceIdPattern },
+    kind: { enum: ['syntax', 'function', 'method', 'type', 'recipe', 'error'] },
+    symbol: { type: 'string', minLength: 1 },
+    title: { type: 'string', minLength: 1 },
+    aliases: { type: 'array', maxItems: 20, items: { type: 'string', minLength: 1 } },
+    summary: { type: 'string', minLength: 1 },
+    body: { type: 'string', minLength: 1 },
+    example: { type: 'string' },
+    returns: { type: 'string' },
+    complexity: { type: 'string' },
+    seeAlso: { type: 'array', maxItems: 20, items: { type: 'string', minLength: 1 } },
+  },
+} as const
+
+export const referenceFileSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['schemaVersion', 'language', 'version', 'license', 'attribution', 'entries'],
+  properties: {
+    schemaVersion: { const: 1 },
+    language: { enum: ['python', 'typescript', 'java', 'go'] },
+    version: { type: 'string', minLength: 1 },
+    license: { type: 'string', minLength: 1 },
+    attribution: { type: 'string', minLength: 1 },
+    entries: { type: 'array', minItems: 1, items: referenceEntrySchema },
   },
 } as const

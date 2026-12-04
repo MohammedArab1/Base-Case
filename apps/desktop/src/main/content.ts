@@ -89,7 +89,7 @@ export interface JudgeRunParams {
   }[]
 }
 
-function contentRoot(): string {
+export function contentRoot(): string {
   if (process.env.BASE_CASE_CONTENT_PATH) {
     return process.env.BASE_CASE_CONTENT_PATH
   }
@@ -296,9 +296,77 @@ function javaDefault(type: string): string {
   }
 }
 
+function goType(type: string): string {
+  switch (type) {
+    case 'long':
+      return 'int64'
+    case 'double':
+      return 'float64'
+    case 'boolean':
+      return 'bool'
+    case 'char':
+      return 'rune'
+    case 'int[]':
+      return '[]int'
+    case 'long[]':
+      return '[]int64'
+    case 'double[]':
+      return '[]float64'
+    case 'boolean[]':
+      return '[]bool'
+    case 'string[]':
+      return '[]string'
+    case 'int[][]':
+      return '[][]int'
+    case 'string[][]':
+      return '[][]string'
+    case 'ListNode':
+      return '*ListNode'
+    case 'TreeNode':
+      return '*TreeNode'
+    default:
+      return type
+  }
+}
+
+function goDefault(type: string): string {
+  switch (type) {
+    case 'int':
+    case 'char':
+      return '0'
+    case 'long':
+      return '0'
+    case 'double':
+      return '0'
+    case 'boolean':
+      return 'false'
+    case 'string':
+      return '""'
+    case 'int[]':
+      return '[]int{}'
+    case 'long[]':
+      return '[]int64{}'
+    case 'double[]':
+      return '[]float64{}'
+    case 'boolean[]':
+      return '[]bool{}'
+    case 'string[]':
+      return '[]string{}'
+    case 'int[][]':
+      return '[][]int{}'
+    case 'string[][]':
+      return '[][]string{}'
+    case 'ListNode':
+    case 'TreeNode':
+      return 'nil'
+    default:
+      return 'nil'
+  }
+}
+
 function languageTemplates(signature: Signature): Record<Language, string> {
   if (signature.kind !== 'function') {
-    return { python: '', typescript: '', java: '' }
+    return { python: '', typescript: '', java: '', go: '' }
   }
 
   const params = signature.params
@@ -349,7 +417,22 @@ function languageTemplates(signature: Signature): Record<Language, string> {
     '',
   ].join('\n')
 
-  return { python, typescript, java }
+  const goParams = params.map((param) => `${param.name} ${goType(param.type)}`).join(', ')
+  const goReturn = signature.returns === 'void' ? '' : ` ${goType(signature.returns)}`
+  const goBody = signature.returns === 'void' ? '' : `\treturn ${goDefault(signature.returns)}\n`
+  const go = [
+    'package main',
+    '',
+    `type ${signature.className} struct{}`,
+    '',
+    `func (s *${signature.className}) ${signature.method}(${goParams})${goReturn} {`,
+    '\t// Write your solution here',
+    ...(goBody ? [goBody.trimEnd()] : []),
+    '}',
+    '',
+  ].join('\n')
+
+  return { python, typescript, java, go }
 }
 
 export class ContentRepository {

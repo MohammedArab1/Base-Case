@@ -1,0 +1,170 @@
+package main
+
+import (
+	"encoding/json"
+)
+
+type ListNode struct {
+	Val  int
+	Next *ListNode
+}
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
+}
+
+func decodeValue[T any](input map[string]json.RawMessage, name string) T {
+	data, ok := input[name]
+	if !ok {
+		panic("missing input parameter \"" + name + "\"")
+	}
+
+	var value T
+	if err := json.Unmarshal(data, &value); err != nil {
+		panic("decode input \"" + name + "\": " + err.Error())
+	}
+	return value
+}
+
+func decodeChar(input map[string]json.RawMessage, name string) rune {
+	value := decodeValue[string](input, name)
+	for _, runeValue := range value {
+		return runeValue
+	}
+	return 0
+}
+
+func decodeListNode(input map[string]json.RawMessage, name string) *ListNode {
+	data, ok := input[name]
+	if !ok {
+		panic("missing input parameter \"" + name + "\"")
+	}
+	if string(data) == "null" {
+		return nil
+	}
+
+	var values []int
+	if err := json.Unmarshal(data, &values); err != nil {
+		panic("decode input \"" + name + "\": " + err.Error())
+	}
+
+	var head *ListNode
+	var tail *ListNode
+	for _, value := range values {
+		node := &ListNode{Val: value}
+		if head == nil {
+			head = node
+		} else {
+			tail.Next = node
+		}
+		tail = node
+	}
+	return head
+}
+
+func decodeTreeNode(input map[string]json.RawMessage, name string) *TreeNode {
+	data, ok := input[name]
+	if !ok {
+		panic("missing input parameter \"" + name + "\"")
+	}
+	if string(data) == "null" {
+		return nil
+	}
+
+	var values []*int
+	if err := json.Unmarshal(data, &values); err != nil {
+		panic("decode input \"" + name + "\": " + err.Error())
+	}
+	if len(values) == 0 || values[0] == nil {
+		return nil
+	}
+
+	root := &TreeNode{Val: *values[0]}
+	queue := []*TreeNode{root}
+	queueIndex := 0
+	index := 1
+
+	for queueIndex < len(queue) && index < len(values) {
+		node := queue[queueIndex]
+		queueIndex++
+
+		if index < len(values) {
+			if values[index] != nil {
+				node.Left = &TreeNode{Val: *values[index]}
+				queue = append(queue, node.Left)
+			}
+			index++
+		}
+
+		if index < len(values) {
+			if values[index] != nil {
+				node.Right = &TreeNode{Val: *values[index]}
+				queue = append(queue, node.Right)
+			}
+			index++
+		}
+	}
+
+	return root
+}
+
+func encodeValue(value any) any {
+	switch typed := value.(type) {
+	case *ListNode:
+		return dumpList(typed)
+	case *TreeNode:
+		return dumpTree(typed)
+	case rune:
+		return string(typed)
+	default:
+		return value
+	}
+}
+
+func dumpList(node *ListNode) []int {
+	values := []int{}
+	seen := map[*ListNode]bool{}
+	for node != nil {
+		if seen[node] {
+			break
+		}
+		seen[node] = true
+		values = append(values, node.Val)
+		node = node.Next
+	}
+	return values
+}
+
+func dumpTree(root *TreeNode) []any {
+	values := []any{}
+	if root == nil {
+		return values
+	}
+
+	queue := []*TreeNode{root}
+	seen := map[*TreeNode]bool{}
+	index := 0
+
+	for index < len(queue) {
+		node := queue[index]
+		index++
+
+		if node == nil {
+			values = append(values, nil)
+			continue
+		}
+		if seen[node] {
+			break
+		}
+		seen[node] = true
+		values = append(values, node.Val)
+		queue = append(queue, node.Left, node.Right)
+	}
+
+	for len(values) > 0 && values[len(values)-1] == nil {
+		values = values[:len(values)-1]
+	}
+	return values
+}

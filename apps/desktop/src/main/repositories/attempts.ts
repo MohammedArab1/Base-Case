@@ -238,7 +238,10 @@ function toLanguage(language: string): Language {
   if (language === 'typescript') {
     return 'typescript'
   }
-  return language === 'java' ? 'java' : 'python'
+  if (language === 'java') {
+    return 'java'
+  }
+  return language === 'go' ? 'go' : 'python'
 }
 
 function toMode(mode: string): AttemptMode {

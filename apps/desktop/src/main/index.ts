@@ -9,6 +9,7 @@ import { JudgeClient } from './judge'
 import { configureLogger, getLogger } from './logger'
 import { installApplicationMenu } from './menu'
 import { PackManager } from './pack-manager'
+import { ReferenceRepository } from './reference'
 import { AiFeedbackRepository } from './repositories/ai-feedback'
 import { AiProviderRepository } from './repositories/ai-providers'
 import { AttemptsRepository } from './repositories/attempts'
@@ -18,6 +19,7 @@ import { DraftsRepository } from './repositories/drafts'
 import { LessonProgressRepository } from './repositories/lessons'
 import { MistakesRepository } from './repositories/mistakes'
 import { ProblemNotesRepository } from './repositories/notes'
+import { ReferenceIndexRepository } from './repositories/reference-index'
 import { ReviewRepository } from './repositories/review'
 import { SettingsRepository } from './repositories/settings'
 import { UserDataRepository } from './repositories/user-data'
@@ -199,6 +201,8 @@ app
     const content = new ContentRepository()
     const database = new AppDatabase(userDataPath)
     const contentIndex = new ContentIndexRepository(database)
+    const reference = new ReferenceRepository()
+    const referenceIndex = new ReferenceIndexRepository(database)
     const settingsRepository = new SettingsRepository(database)
     const settings = new SettingsStore(settingsRepository)
 
@@ -209,6 +213,8 @@ app
         userDataPath,
         settings.get().enabledBundledPacks,
       )
+      await reference.initialize()
+      referenceIndex.replace(reference.indexRows())
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       logger.error('content.load.failed', { message })
@@ -241,6 +247,8 @@ app
     registerIpc({
       content,
       contentIndex,
+      reference,
+      referenceIndex,
       attempts,
       drafts,
       design,

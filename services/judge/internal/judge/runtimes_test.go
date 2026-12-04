@@ -42,14 +42,16 @@ func TestBundledRuntimePaths(t *testing.T) {
 	nodeBinary := filepath.Join(root, "node", "node.exe")
 	javaBinary := filepath.Join(root, "java", "bin", "java.exe")
 	javacBinary := filepath.Join(root, "java", "bin", "javac.exe")
+	goBinary := filepath.Join(root, "go", "bin", "go.exe")
 	if runtime.GOOS != "windows" {
 		pythonBinary = filepath.Join(root, "python", "bin", "python3")
 		nodeBinary = filepath.Join(root, "node", "bin", "node")
 		javaBinary = filepath.Join(root, "java", "bin", "java")
 		javacBinary = filepath.Join(root, "java", "bin", "javac")
+		goBinary = filepath.Join(root, "go", "bin", "go")
 	}
 
-	for _, path := range []string{pythonBinary, nodeBinary, javaBinary, javacBinary} {
+	for _, path := range []string{pythonBinary, nodeBinary, javaBinary, javacBinary, goBinary} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatalf("mkdir: %v", err)
 		}
@@ -70,6 +72,9 @@ func TestBundledRuntimePaths(t *testing.T) {
 	if got := bundledJavac(root); got != javacBinary {
 		t.Fatalf("expected %s, got %s", javacBinary, got)
 	}
+	if got := bundledGo(root); got != goBinary {
+		t.Fatalf("expected %s, got %s", goBinary, got)
+	}
 }
 
 func TestNewRunnerPrefersBundledRuntimes(t *testing.T) {
@@ -79,14 +84,16 @@ func TestNewRunnerPrefersBundledRuntimes(t *testing.T) {
 	nodeBinary := filepath.Join(root, "node", "node.exe")
 	javaBinary := filepath.Join(root, "java", "bin", "java.exe")
 	javacBinary := filepath.Join(root, "java", "bin", "javac.exe")
+	goBinary := filepath.Join(root, "go", "bin", "go.exe")
 	if runtime.GOOS != "windows" {
 		pythonBinary = filepath.Join(root, "python", "bin", "python3")
 		nodeBinary = filepath.Join(root, "node", "bin", "node")
 		javaBinary = filepath.Join(root, "java", "bin", "java")
 		javacBinary = filepath.Join(root, "java", "bin", "javac")
+		goBinary = filepath.Join(root, "go", "bin", "go")
 	}
 
-	for _, path := range []string{pythonBinary, nodeBinary, javaBinary, javacBinary} {
+	for _, path := range []string{pythonBinary, nodeBinary, javaBinary, javacBinary, goBinary} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatalf("mkdir: %v", err)
 		}
@@ -100,6 +107,7 @@ func TestNewRunnerPrefersBundledRuntimes(t *testing.T) {
 	t.Setenv("BASE_CASE_NODE", "")
 	t.Setenv("BASE_CASE_JAVA", "")
 	t.Setenv("BASE_CASE_JAVAC", "")
+	t.Setenv("BASE_CASE_GO", "")
 
 	runner := NewRunner()
 
@@ -114,5 +122,8 @@ func TestNewRunnerPrefersBundledRuntimes(t *testing.T) {
 	}
 	if runner.JavacPath != javacBinary || runner.JavacSource != "bundled" {
 		t.Fatalf("unexpected javac runtime: %s (%s)", runner.JavacPath, runner.JavacSource)
+	}
+	if runner.GoPath != goBinary || runner.GoSource != "bundled" {
+		t.Fatalf("unexpected go runtime: %s (%s)", runner.GoPath, runner.GoSource)
 	}
 }

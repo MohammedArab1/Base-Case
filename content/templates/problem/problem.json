@@ -43,6 +43,12 @@
       "path": "solutions/java.java",
       "time": "O(n)",
       "space": "O(1)"
+    },
+    {
+      "language": "go",
+      "path": "solutions/go.go",
+      "time": "O(n)",
+      "space": "O(1)"
     }
   ],
   "explanation": "explanation.md",

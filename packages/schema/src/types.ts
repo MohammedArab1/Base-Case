@@ -1,6 +1,33 @@
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
-export type ProblemLanguage = 'python' | 'typescript' | 'javascript' | 'java'
+export type ProblemLanguage = 'python' | 'typescript' | 'javascript' | 'java' | 'go'
+
+export type ReferenceLanguage = 'python' | 'typescript' | 'java' | 'go'
+
+export type ReferenceKind = 'syntax' | 'function' | 'method' | 'type' | 'recipe' | 'error'
+
+export interface ReferenceEntry {
+  readonly id: string
+  readonly kind: ReferenceKind
+  readonly symbol: string
+  readonly title: string
+  readonly aliases: readonly string[]
+  readonly summary: string
+  readonly body: string
+  readonly example?: string
+  readonly returns?: string
+  readonly complexity?: string
+  readonly seeAlso: readonly string[]
+}
+
+export interface ReferenceFile {
+  readonly schemaVersion: 1
+  readonly language: ReferenceLanguage
+  readonly version: string
+  readonly license: string
+  readonly attribution: string
+  readonly entries: readonly ReferenceEntry[]
+}
 
 export type ValueType =
   | 'int'

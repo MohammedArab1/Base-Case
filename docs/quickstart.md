@@ -14,14 +14,14 @@ For the operating-system warnings on unsigned builds and checksum steps, see
   expected and for the older “unidentified developer” wording.
 - **Windows:** run the `.exe`, choose **More info → Run anyway** on the
   SmartScreen prompt, and finish the installer.
-- Both installers bundle Python, Node, and Java. You do not need any of them on
-  the machine, and you do not need an account or a network connection.
+- Both installers bundle Python, Node, Java, and Go. You do not need any of them
+  on the machine, and you do not need an account or a network connection.
 
 ## 2. First run (about two minutes)
 
 1. On the welcome screen, choose **Get started**.
-2. Pick **Python**, **TypeScript**, or **Java**. You can change this later in
-   Settings.
+2. Pick **Python**, **TypeScript**, **Java**, or **Go**. You can change this
+   later in Settings.
 3. Pick a daily goal. Fifteen minutes is enough for the first day.
 4. Leave AI set to **None**. The app is fully usable without it, and you can
    configure a provider later.
@@ -46,9 +46,12 @@ For the operating-system warnings on unsigned builds and checksum steps, see
    first; hints are progressive and reveal level 4 only when you ask for it.
 3. Choose **Run samples**. Sample runs are for iteration and do not count as a
    submission.
-4. Fix the failing case, then choose **Submit**. Hidden tests run locally in the
+4. Need a syntax or standard-library refresher? Press `F1` or choose
+   **Reference** in the editor toolbar. Search offline, then copy or insert an
+   example without leaving the problem.
+5. Fix the failing case, then choose **Submit**. Hidden tests run locally in the
    judge sidecar.
-5. Read the explanation, tag the mistake you actually made, and write one note
+6. Read the explanation, tag the mistake you actually made, and write one note
    about the pattern you want to remember.
 
 The first submission creates a review card. Later submissions update the card

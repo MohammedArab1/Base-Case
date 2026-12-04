@@ -8,6 +8,7 @@ import {
   lessonSchema,
   packSchema,
   problemSchema,
+  referenceFileSchema,
   rubricSchema,
   testCaseSchema,
 } from './schemas.js'
@@ -18,6 +19,7 @@ import type {
   PackManifest,
   Problem,
   ProblemLanguage,
+  ReferenceFile,
   Rubric,
   TestCase,
 } from './types.js'
@@ -57,6 +59,40 @@ const validateLessonManifest = ajv.compile(lessonSchema)
 const validateHints = ajv.compile(hintsSchema)
 const validateRubric = ajv.compile(rubricSchema)
 const validateTestCase = ajv.compile(testCaseSchema)
+const validateReferenceFileSchema = ajv.compile(referenceFileSchema)
+
+export interface ReferenceValidationResult {
+  readonly ok: boolean
+  readonly value?: ReferenceFile
+  readonly issues: readonly ValidationIssue[]
+}
+
+export function validateReferenceFile(
+  value: unknown,
+  label = 'reference file',
+): ReferenceValidationResult {
+  const issues: ValidationIssue[] = []
+
+  if (!applyValidator(validateReferenceFileSchema, value, label, issues)) {
+    return { ok: false, issues }
+  }
+
+  const reference = value as ReferenceFile
+  const seen = new Set<string>()
+
+  for (const [index, entry] of reference.entries.entries()) {
+    if (seen.has(entry.id)) {
+      issues.push({
+        code: 'duplicate-id',
+        path: `${label}/entries[${index}]`,
+        message: `Duplicate reference id "${entry.id}"`,
+      })
+    }
+    seen.add(entry.id)
+  }
+
+  return issues.length === 0 ? { ok: true, value: reference, issues } : { ok: false, issues }
+}
 
 export function resolveWithinRoot(root: string, relativePath: string): string | null {
   if (relativePath.includes('\0') || isAbsolute(relativePath)) {

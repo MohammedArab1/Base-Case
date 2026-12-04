@@ -32,7 +32,7 @@ function dependencies(overrides: Partial<DiagnosticsDependencies> = {}): Diagnos
   } as unknown as DiagnosticsDependencies['content']
 
   return {
-    appVersion: '0.2.0-alpha',
+    appVersion: '0.3.0-alpha',
     platform: 'test',
     arch: 'test',
     database,
@@ -86,7 +86,7 @@ describe('runDiagnostics', () => {
     const byId = new Map(report.checks.map((check) => [check.id, check]))
 
     expect(report.ok).toBe(true)
-    expect(report.appVersion).toBe('0.2.0-alpha')
+    expect(report.appVersion).toBe('0.3.0-alpha')
     expect(byId.get('database')?.status).toBe('pass')
     expect(byId.get('content')?.detail).toContain(
       '2 coding problems, 1 design scenarios, and 1 lessons',

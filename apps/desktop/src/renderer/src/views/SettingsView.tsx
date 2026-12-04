@@ -658,13 +658,16 @@ export function SettingsView(): JSX.Element {
                       ? 'typescript'
                       : event.target.value === 'java'
                         ? 'java'
-                        : 'python',
+                        : event.target.value === 'go'
+                          ? 'go'
+                          : 'python',
                 })
               }
             >
               <option value="python">Python</option>
               <option value="typescript">TypeScript</option>
               <option value="java">Java</option>
+              <option value="go">Go</option>
             </select>
           </label>
 
@@ -1094,8 +1097,8 @@ export function SettingsView(): JSX.Element {
           <div>
             <h2>Judge runtimes</h2>
             <p className="muted">
-              Release builds bundle pinned Python, Node, and Java runtimes. Development builds may
-              use an override or the host system.
+              Release builds bundle pinned Python, Node, Java, and Go runtimes. Development builds
+              may use an override or the host system.
             </p>
           </div>
           <button

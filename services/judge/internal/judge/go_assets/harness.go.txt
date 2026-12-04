@@ -1,0 +1,124 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"runtime/debug"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type harnessError struct {
+	Type     string `json:"type"`
+	Message  string `json:"message"`
+	Stack    string `json:"stack"`
+	UserLine int    `json:"userLine"`
+}
+
+type harnessResponse struct {
+	OK         bool           `json:"ok"`
+	Result     any            `json:"result"`
+	Mutated    map[string]any `json:"mutated"`
+	Error      *harnessError  `json:"error,omitempty"`
+	DurationMs float64        `json:"durationMs"`
+}
+
+func main() {
+	started := time.Now()
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			writeError(recovered, debug.Stack(), started)
+		}
+	}()
+
+	raw, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		panic(err)
+	}
+
+	var envelope struct {
+		Input map[string]json.RawMessage `json:"input"`
+	}
+	if err := json.Unmarshal(raw, &envelope); err != nil {
+		panic(err)
+	}
+	input := envelope.Input
+	_ = input
+
+__DECODE__
+	solution := &__CLASS__{}
+__CALL__
+	mutated := map[string]any{}
+__MUTATED__
+	writeResponse(harnessResponse{
+		OK:         true,
+		Result:     encodeValue(result),
+		Mutated:    mutated,
+		DurationMs: elapsed(started),
+	})
+}
+
+func writeError(value any, stack []byte, started time.Time) {
+	writeResponse(harnessResponse{
+		OK:      false,
+		Mutated: map[string]any{},
+		Error: &harnessError{
+			Type:     fmt.Sprintf("%T", value),
+			Message:  fmt.Sprint(value),
+			Stack:    filterStack(stack),
+			UserLine: userLine(stack),
+		},
+		DurationMs: elapsed(started),
+	})
+}
+
+func writeResponse(response harnessResponse) {
+	data, err := json.Marshal(response)
+	if err != nil {
+		data = []byte(`{"ok":false,"result":null,"mutated":{},"error":{"type":"InternalError","message":"could not encode result","stack":"","userLine":0},"durationMs":0}`)
+	}
+	_ = os.WriteFile("result.json", data, 0o600)
+}
+
+func elapsed(started time.Time) float64 {
+	return float64(time.Since(started).Microseconds()) / 1000.0
+}
+
+func filterStack(stack []byte) string {
+	lines := strings.Split(string(stack), "\n")
+	kept := make([]string, 0, len(lines))
+
+	for _, line := range lines {
+		if strings.Contains(line, "harness.go") || strings.Contains(line, "judge_types.go") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+
+	return strings.Join(kept, "\n")
+}
+
+func userLine(stack []byte) int {
+	for _, line := range strings.Split(string(stack), "\n") {
+		index := strings.Index(line, "solution.go:")
+		if index < 0 {
+			continue
+		}
+
+		rest := line[index+len("solution.go:"):]
+		end := 0
+		for end < len(rest) && rest[end] >= '0' && rest[end] <= '9' {
+			end++
+		}
+		if end == 0 {
+			continue
+		}
+		if lineNumber, err := strconv.Atoi(rest[:end]); err == nil {
+			return lineNumber
+		}
+	}
+	return 0
+}

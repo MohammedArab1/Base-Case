@@ -160,6 +160,72 @@
           }
         }
       }
+    },
+    "go": {
+      "version": "1.27.4",
+      "license": "BSD-3-Clause",
+      "archives": {
+        "darwin-arm64": {
+          "url": "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz",
+          "sha256": "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4",
+          "size": 68231011,
+          "root": "go",
+          "binary": "bin/go",
+          "licensePath": "LICENSE",
+          "strip": [
+            "src/cmd",
+            "test",
+            "api",
+            "doc",
+            "misc",
+            "bin/gofmt",
+            "pkg/tool/darwin_arm64/cgo",
+            "pkg/tool/darwin_arm64/vet",
+            "pkg/tool/darwin_arm64/cover",
+            "pkg/tool/darwin_arm64/preprofile"
+          ]
+        },
+        "darwin-x64": {
+          "url": "https://go.dev/dl/go1.27.4.darwin-amd64.tar.gz",
+          "sha256": "2b799377704ef12db39bd254995d5c348c9cc8d86562ca817724390e56c38f43",
+          "size": 71756705,
+          "root": "go",
+          "binary": "bin/go",
+          "licensePath": "LICENSE",
+          "strip": [
+            "src/cmd",
+            "test",
+            "api",
+            "doc",
+            "misc",
+            "bin/gofmt",
+            "pkg/tool/darwin_amd64/cgo",
+            "pkg/tool/darwin_amd64/vet",
+            "pkg/tool/darwin_amd64/cover",
+            "pkg/tool/darwin_amd64/preprofile"
+          ]
+        },
+        "win32-x64": {
+          "url": "https://go.dev/dl/go1.27.4.windows-amd64.zip",
+          "sha256": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e",
+          "size": 79077744,
+          "root": "go",
+          "binary": "bin/go.exe",
+          "licensePath": "LICENSE",
+          "strip": [
+            "src/cmd",
+            "test",
+            "api",
+            "doc",
+            "misc",
+            "bin/gofmt.exe",
+            "pkg/tool/windows_amd64/cgo.exe",
+            "pkg/tool/windows_amd64/vet.exe",
+            "pkg/tool/windows_amd64/cover.exe",
+            "pkg/tool/windows_amd64/preprofile.exe"
+          ]
+        }
+      }
     }
   }
 }

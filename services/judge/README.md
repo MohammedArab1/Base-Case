@@ -2,7 +2,7 @@
 
 The judge is a standalone Go executable that owns compilation, execution,
 resource limits, sandboxing, and result comparison. It currently supports
-Python, TypeScript/JavaScript, and Java function signatures.
+Python, TypeScript/JavaScript, Java, and Go function signatures.
 
 ## Build and test
 
@@ -42,7 +42,7 @@ Methods in protocol version 1:
 | `version` | Same as `hello` |
 | `ping` | `{"pong":true}` |
 | `shutdown` | Stops the sidecar |
-| `doctor` | Reports resolved Python, Node, Java, and javac runtimes |
+| `doctor` | Reports resolved Python, Node, Java, javac, and Go runtimes |
 | `run` | Compiles/imports the solution and runs the supplied tests |
 
 Errors are structured:

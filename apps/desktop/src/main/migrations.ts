@@ -216,4 +216,19 @@ export const migrations: readonly Migration[] = [
         ON lesson_progress (updated_at);
     `,
   },
+  {
+    version: 9,
+    sql: `
+      CREATE VIRTUAL TABLE IF NOT EXISTS reference_search USING fts5(
+        reference_id UNINDEXED,
+        language UNINDEXED,
+        kind UNINDEXED,
+        title,
+        symbol,
+        aliases,
+        body,
+        tokenize = 'unicode61 remove_diacritics 2'
+      );
+    `,
+  },
 ]

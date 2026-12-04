@@ -22,6 +22,9 @@ type Runner struct {
 	JavaSource       string
 	JavacPath        string
 	JavacSource      string
+	GoPath           string
+	GoSource         string
+	GoCache          string
 	TempRoot         string
 	OutputLimitBytes int
 	Sandbox          bool
@@ -93,6 +96,18 @@ func NewRunner() *Runner {
 		javacSource = "system"
 	}
 
+	goPath := os.Getenv("BASE_CASE_GO")
+	goSource := "env"
+	if goPath == "" {
+		goPath = bundledGo(runtimeRoot)
+		goSource = "bundled"
+	}
+	if goPath == "" {
+		goPath = firstWorkingRuntime("go")
+		goSource = "system"
+	}
+	goCache := resolveGoCache()
+
 	return &Runner{
 		PythonPath:       pythonPath,
 		PythonSource:     pythonSource,
@@ -102,6 +117,9 @@ func NewRunner() *Runner {
 		JavaSource:       javaSource,
 		JavacPath:        javacPath,
 		JavacSource:      javacSource,
+		GoPath:           goPath,
+		GoSource:         goSource,
+		GoCache:          goCache,
 		TempRoot:         os.Getenv("BASE_CASE_JUDGE_TMP"),
 		OutputLimitBytes: 1024 * 1024,
 		Sandbox:          true,
@@ -183,6 +201,33 @@ func bundledJavac(root string) string {
 	)
 }
 
+func bundledGo(root string) string {
+	if root == "" {
+		return ""
+	}
+
+	return firstExistingFile(
+		filepath.Join(root, "go", "bin", "go"),
+		filepath.Join(root, "go", "bin", "go.exe"),
+	)
+}
+
+func resolveGoCache() string {
+	candidates := []string{}
+
+	if configured := os.Getenv("BASE_CASE_GO_CACHE"); configured != "" {
+		candidates = append(candidates, configured)
+	}
+	candidates = append(candidates, filepath.Join(os.TempDir(), "base-case-go-cache"))
+
+	for _, candidate := range candidates {
+		if err := os.MkdirAll(candidate, 0o700); err == nil {
+			return candidate
+		}
+	}
+	return ""
+}
+
 func siblingJavac(javaPath string) string {
 	candidate := filepath.Join(filepath.Dir(javaPath), javacExecutableName())
 	if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
@@ -256,6 +301,11 @@ func (r *Runner) runtimeFor(language string) (string, error) {
 			return "", ErrRuntimeMissing
 		}
 		return r.JavaPath, nil
+	case "go":
+		if r.GoPath == "" {
+			return "", ErrRuntimeMissing
+		}
+		return r.GoPath, nil
 	default:
 		return "", ErrInvalidRequest
 	}
@@ -276,6 +326,7 @@ func (r *Runner) Doctor(ctx context.Context) map[string]RuntimeInfo {
 		"node":   r.runtimeInfo(ctx, "node", r.NodePath, r.NodeSource, "--version"),
 		"java":   r.runtimeInfo(ctx, "java", r.JavaPath, r.JavaSource, "-version"),
 		"javac":  r.runtimeInfo(ctx, "javac", r.JavacPath, r.JavacSource, "-version"),
+		"go":     r.runtimeInfo(ctx, "go", r.GoPath, r.GoSource, "version"),
 	}
 }
 

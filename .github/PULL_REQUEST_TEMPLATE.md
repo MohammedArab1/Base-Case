@@ -23,7 +23,7 @@
 - [ ] Statement, examples, constraints, and tests are original.
 - [ ] No LeetCode or other copyrighted content was copied.
 - [ ] License and attribution fields are present.
-- [ ] Python and TypeScript reference solutions pass every test (Java is optional but runs when listed).
+- [ ] Python and TypeScript reference solutions pass every test (Java and Go are optional but run when listed).
 - [ ] Tests are deterministic and independent.
 - [ ] Hints do not reveal full code before level 4.
 - [ ] A maintainer reviewed technical correctness.

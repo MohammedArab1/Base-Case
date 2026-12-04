@@ -11,6 +11,7 @@ problems/<slug>/
 ├─ solutions/python.py
 ├─ solutions/typescript.ts
 ├─ solutions/java.java        # optional but supported
+├─ solutions/go.go            # optional but supported
 └─ tests/
    ├─ sample.jsonl
    └─ hidden.jsonl
@@ -133,8 +134,8 @@ Never put full code before level 4. Use the same terminology as the statement.
 ## Reference solutions
 
 - Provide Python and TypeScript.
-- Java is supported and optional. If you add one, list it in `problem.json`;
-  `pnpm content:test` runs every listed language.
+- Java and Go are supported and optional. If you add one, list it in
+  `problem.json`; `pnpm content:test` runs every listed language.
 - Ideally provide a brute-force and an optimal solution.
 - Every solution must pass every sample and hidden test.
 - Do not include debug prints or non-deterministic behavior.
@@ -142,6 +143,9 @@ Never put full code before level 4. Use the same terminology as the statement.
 - Java solutions use the default package, a public class matching
   `signature.className`, and the generated `ListNode`/`TreeNode` types. Do not
   add a `package` declaration.
+- Go solutions use `package main`, a `Solution` struct with a method matching
+  `signature.method`, and the generated `ListNode`/`TreeNode` types. The judge
+  compiles the file with the bundled Go toolchain and standard library only.
 
 If you are packaging multiple problems, start from the core pack layout
 (`content/packs/core/`) and see `docs/authoring/pack-import.md` for the pack

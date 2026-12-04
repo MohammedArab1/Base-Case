@@ -5,6 +5,7 @@ import { AiPanel } from './AiPanel'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/Tabs'
+import { ReferenceView } from '../views/ReferenceView'
 
 interface InspectorProps {
   readonly problemId: string
@@ -17,6 +18,8 @@ interface InspectorProps {
   readonly priorHints?: readonly string[]
   readonly aiTrigger: number
   readonly aiDisabledReason?: string
+  readonly referenceTrigger: number
+  readonly onInsertCode: (code: string) => void
   readonly onRestore: (code: string, plan: string) => void
   readonly onAttemptsChanged?: () => void
   readonly onClose: () => void
@@ -33,10 +36,20 @@ export function Inspector({
   priorHints,
   aiTrigger,
   aiDisabledReason,
+  referenceTrigger,
+  onInsertCode,
   onRestore,
   onAttemptsChanged,
   onClose,
 }: InspectorProps): JSX.Element {
+  const [tab, setTab] = useState('ai')
+
+  useEffect(() => {
+    if (referenceTrigger > 0) {
+      setTab('reference')
+    }
+  }, [referenceTrigger])
+
   return (
     <aside
       id="problem-inspector"
@@ -57,9 +70,10 @@ export function Inspector({
         </Button>
       </div>
 
-      <Tabs defaultValue="ai" className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
         <TabsList className="mx-3 mt-3 justify-start self-start">
           <TabsTrigger value="ai">AI</TabsTrigger>
+          <TabsTrigger value="reference">Reference</TabsTrigger>
           <TabsTrigger value="notes">Notes</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
@@ -77,6 +91,9 @@ export function Inspector({
               disabledReason={aiDisabledReason}
               onAttemptsChanged={onAttemptsChanged}
             />
+          </TabsContent>
+          <TabsContent value="reference" className="pt-0">
+            <ReferenceView compact language={language} onInsertCode={onInsertCode} />
           </TabsContent>
           <TabsContent value="notes" className="pt-0">
             <NotesTab problemId={problemId} problemTitle={problemTitle} />

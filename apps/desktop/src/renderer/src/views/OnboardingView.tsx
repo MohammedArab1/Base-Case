@@ -157,7 +157,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
             <ul className="space-y-2 text-sm text-bc-text">
               <li className="flex gap-2">
                 <span className="text-bc-success">✓</span>A real Go judge for Python, TypeScript,
-                and Java
+                Java, and Go
               </li>
               <li className="flex gap-2">
                 <span className="text-bc-success">✓</span>
@@ -191,7 +191,7 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
                 This sets the default editor language. You can switch per problem.
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <ChoiceCard
                 selected={language === 'python'}
                 title="Python"
@@ -212,6 +212,13 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
                 description="Statically typed and common in large-company interviews."
                 onClick={() => setLanguage('java')}
                 testId="onboarding-language-java"
+              />
+              <ChoiceCard
+                selected={language === 'go'}
+                title="Go"
+                description="Fast, small binaries and a simple standard library."
+                onClick={() => setLanguage('go')}
+                testId="onboarding-language-go"
               />
             </div>
             <div className="flex justify-between gap-2 pt-1">
@@ -329,7 +336,9 @@ export function OnboardingView({ onFinish }: OnboardingViewProps): JSX.Element {
                     ? 'Python'
                     : language === 'typescript'
                       ? 'TypeScript'
-                      : 'Java'}
+                      : language === 'java'
+                        ? 'Java'
+                        : 'Go'}
                 </dd>
               </div>
               <div>

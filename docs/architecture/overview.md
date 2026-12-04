@@ -28,6 +28,7 @@ no application backend, no accounts, and no telemetry.
 │                                              │ spawn         │
 │                                  ┌───────────▼────────────┐  │
 │                                  │ Python / Node / JVM    │  │
+│                                  │ / Go binary            │  │
 │                                  │ (user code, sandboxed) │  │
 │                                  └────────────────────────┘  │
 └──────────────────────────────────────────────────────────────┘

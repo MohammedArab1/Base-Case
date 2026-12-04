@@ -1,9 +1,9 @@
 # Progress Log
 
-> Last updated: 2026-11-30
-> Current phase: Phase 9 — MVP expansion (81 + 8 content, optional 88-problem extension, 60-lesson Learn library with a HelloInterview-structured system-design track, Grind 75 and 150 Essential Problems collection filters, importer, polish, platform, AI, Java judge, performance, security, docs, and demo media complete; v0.2.0-alpha checks passed, tag pending)
-> Overall status: On track — the expanded 81-problem coding pack, optional 88-problem extension for the 150 Essential Problems collection, 75-problem Grind 75 collection, 8 design scenarios, 60 offline lessons with linked practice and a 38-lesson system-design track organized into In a Hurry, Core Concepts, Key Technologies, Common Patterns, Question Breakdowns, Advanced Topics, and In the Wild, lesson completion, optional lesson clarification, dual-arch macOS packaging, AI mistake suggestions and explain-back, a real-model bug-zoo eval, a clean production dependency audit, packaged performance measurements, generated screenshots, and a 10-second GIF/MP4 walkthrough are in place. Java is fully wired through the judge, runtime packs, editor, onboarding, settings, drafts, and attempts. Remaining Phase 9 work is the v0.2.0-alpha tag and post-tag artifact verification. B1–B12 are closed or accepted by the owner; no blockers remain.
-> Next milestone: tag `v0.2.0-alpha` when the owner is ready; no blockers remain.
+> Last updated: 2026-12-03
+> Current phase: Phase 9 — MVP expansion (81 + 8 content, optional 88-problem extension, 60-lesson Learn library with a HelloInterview-structured system-design track, Grind 75 and 150 Essential Problems collection filters, importer, polish, platform, AI, Java and Go judges, an offline Reference library, performance, security, docs, and demo media complete; v0.3.0-alpha release preparation)
+> Overall status: On track — the expanded 81-problem coding pack, optional 88-problem extension for the 150 Essential Problems collection, 75-problem Grind 75 collection, 8 design scenarios, 60 offline lessons with linked practice and a 38-lesson system-design track organized into In a Hurry, Core Concepts, Key Technologies, Common Patterns, Question Breakdowns, Advanced Topics, and In the Wild, lesson completion, optional lesson clarification, dual-arch macOS packaging, AI mistake suggestions and explain-back, a real-model bug-zoo eval, a clean production dependency audit, packaged performance measurements, generated screenshots, and a 10-second GIF/MP4 walkthrough are in place. Java and Go are fully wired through the judge, runtime packs, editor, onboarding, settings, drafts, and attempts. The offline Reference library covers syntax, APIs, recipes, and errors across all four languages. The installer budget is now 500 MB. Next work is the `v0.3.0-alpha` tag and artifact verification. B1–B12 are closed or accepted by the owner; no blockers remain.
+> Next milestone: tag `v0.3.0-alpha` when the owner is ready.
 
 This is the living status document for the project. `PLAN.md` describes the intended work; this file records what is actually done, what is in progress, what is blocked, and what comes next. Update it at the end of every work session and whenever a phase, section, or significant task is completed. See `PLAN.md` Section 0.1 for the full rules and template.
 
@@ -20,13 +20,13 @@ This is the living status document for the project. `PLAN.md` describes the inte
 | Phase 5 — System design | Done | 2026-10-25 | Four scenarios (URL Shortener, Rate Limiter, Chat System, News Feed) with prompts, seven-dimension rubrics, references, checklists, canvas, notes, attempts, design FSRS cards, and Markdown+PNG export. Optional reference scenes and a native-dialog export test remain as polish |
 | Phase 6 — AI tutor | Done | 2026-10-28 | Provider abstraction, token-budgeted context, structured outputs, guardrails, per-feature toggles, design-note review, follow-up interviewer, local feedback, and bug-zoo evals are complete. Real-model eval: `deepseek-v4.1-flash`, 59/60 cases reviewed, 100% diagnosis accuracy, 4.9/5 helpfulness, 0 leaks; one provider-truncated hint documented. Optional local history remains post-MVP |
 | Phase 7 — Content production | Done | 2026-10-30 | 81 coding problems, 8 design scenarios, and 39 lessons are complete; 162/162 reference solutions pass. B4 and B8 are closed by owner decision. Optional content-cli lint/package/import work is not a phase gate. |
-| Phase 8 — Alpha release | In progress | 2026-11-30 | Installers, checksums, diagnostics, docs, feedback/triage, and the tag-driven release job exist. `v0.1.0-alpha` was tagged; `v0.2.0-alpha` is the current release tag. Installer build/verification before tagging was intentionally skipped by the owner. The private-beta gate is closed by owner decision. |
-| Phase 9 — MVP expansion | In progress | 2026-11-30 | Content, Learn library, importer, AI, Java judge, performance, security, docs, screenshots, and demo media are complete; 163/163 core reference solutions and 176/176 optional reference solutions pass. Feature-complete; the remaining task is the `v0.2.0-alpha` tag and artifact verification. |
+| Phase 8 — Alpha release | In progress | 2026-12-03 | Installers, checksums, diagnostics, docs, feedback/triage, and the tag-driven release job exist. `v0.1.0-alpha` and `v0.2.0-alpha` were tagged; the Go-focused `v0.3.0-alpha` release is pending. |
+| Phase 9 — MVP expansion | In progress | 2026-12-03 | Content, Learn library, importer, AI, Java and Go judges, performance, security, docs, screenshots, and demo media are complete; 164/164 core reference solutions and 176/176 optional reference solutions pass. Feature-complete; the remaining task is the `v0.3.0-alpha` tag and artifact verification. |
 | Phase 10 — v1.0 release | Not started | — | Stable release and community |
 
 ## Next up
 
-1. Tag `v0.2.0-alpha` when ready; the tag workflow builds the installers and publishes a pre-release.
+1. Tag `v0.3.0-alpha` when ready; the tag workflow builds the installers and publishes a pre-release.
 2. Immediately download and verify the generated artifacts/checksums, then install-test both platforms.
 3. Review the published release notes and promote it.
 4. Add optional local AI history with a clear delete button (privacy default stays off).
@@ -53,6 +53,60 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 - **No open blockers.** B8 reference scenes are closed as not needed.
 
 ## Work log (newest first)
+
+### 2026-12-04 — Offline reference library
+
+- Status: done
+- Done:
+  - Added a validated reference content format and curated entries for Python,
+    TypeScript, Java, and Go.
+  - Added an FTS5 reference index, repository, IPC API, Reference workspace, and
+    an in-editor Reference tab.
+  - Added example copy/insert actions and `F1` access from coding.
+  - Added reference schema validation and loader/index tests.
+- Tests run:
+  - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`
+  - `pnpm --filter @base-case/desktop test`
+  - Playwright reference workflow
+- Files/PRs:
+  - `content/reference/`, `packages/schema`, `apps/desktop/src/main/reference.ts`,
+    `apps/desktop/src/renderer/src/views/ReferenceView.tsx`,
+    `apps/desktop/src/renderer/src/components/Inspector.tsx`
+- Next:
+  - Expand curated entries and add optional full documentation packs.
+- Notes/decisions:
+  - The first version is deliberately curated and original rather than a raw
+    copy of official documentation.
+
+### 2026-12-03 — Go judge language and 500 MB installer budget
+
+- Status: done
+- Done:
+  - Added Go 1.27.4 as a judge language with a stripped bundled toolchain,
+    compile-once `go build`, a generated Go harness, and one fresh binary per
+    test.
+  - Added Go starter generation for every function-style problem, Go content
+    and editor support, onboarding/settings/drafts/attempts, and a Go reference
+    solution for Pair Sum.
+  - Added Go conformance, runtime, sandbox, desktop, content, smoke, and
+    Playwright coverage.
+  - Raised the documented installer budget from 350 MB to 500 MB (ADR-0014) and
+    documented the Go runtime decision (ADR-0015).
+- Tests run:
+  - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`
+  - `pnpm --filter @base-case/desktop test`
+  - Go judge tests with the bundled toolchain
+  - `pnpm content:test:core` (164/164 reference solutions)
+  - Packaged content smoke with Python, TypeScript, Java, and Go
+- Next:
+  - Measure the Go-expanded macOS and Windows installers.
+  - Add Go reference solutions selectively where useful.
+- Notes/decisions:
+  - The Go toolchain is stripped to about 157 MB extracted; the raw distribution
+    is about 270 MB. Go compilation uses a shared temporary `GOCACHE`, no
+    external modules, and `CGO_ENABLED=0`.
+  - Packaged 0.3.0 sizes: macOS arm64 329.8 MB DMG / 334.1 MB ZIP; x64 341.8 MB
+    DMG / 346.1 MB ZIP; app bundle 927.0 MB. All are under the 500 MB budget.
 
 ### 2026-11-30 — Java judge language
 
@@ -82,7 +136,7 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
   - Re-check first-launch cold start on a clean machine.
 - Notes/decisions:
   - Java uses a jlink Temurin runtime built from host JDK + target JMODs during
-    `runtimes:fetch`; the macOS installers remain under the 350 MB budget
+    `runtimes:fetch`; the macOS installers remain under the 500 MB budget
     (arm64 DMG 284.1 MB, x64 DMG 293.5 MB).
 
 ### 2026-11-08 — Restructured the system-design curriculum around HelloInterview

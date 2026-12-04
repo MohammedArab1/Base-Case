@@ -274,12 +274,12 @@ MVP:
 - Python 3.12+ (bundled standalone runtime).
 - TypeScript and JavaScript (bundled Node runtime; TypeScript transpiled to JS, no type checking in the judge).
 - Java (added in 0.1.0-alpha with a bundled Temurin 25 JDK; compile once, run each test in a fresh JVM).
+- Go (added in 2026-12 with a bundled stripped Go 1.27 toolchain; compile once, run each test in a fresh binary).
 
 Post-MVP, in rough priority order:
 
 1. C++
-2. Go
-3. Rust
+2. Rust
 
 Each new language is a separate adapter + harness + conformance suite + runtime pack. Do not add a language until the existing ones are rock solid.
 
@@ -291,11 +291,13 @@ Each new language is a separate adapter + harness + conformance suite + runtime 
 | Python | Yes | Yes | Yes |
 | TypeScript/JS | Yes | Yes | Yes |
 | Java | Yes | Yes | Yes |
+| Go | Yes | Yes | Yes |
 | Sample + hidden tests | Yes | Yes | Yes |
 | Structured failures | Yes | Yes | Yes |
 | Hints + solutions | Yes | Yes | Yes |
 | FSRS review | Yes | Yes | Yes |
 | Offline learning library | Yes | Yes | More lessons |
+| Offline reference lookup | Yes | Yes | More docs |
 | Lesson AI clarification | Yes | Yes | Yes |
 | Mistake tags | Basic | Yes | AI-assisted |
 | System design canvas | 4 scenarios | 8 scenarios | 15+ |
@@ -1235,7 +1237,8 @@ Language-specific notes:
 - Node: set `--max-old-space-size`, disable warnings, use a clean environment. Node/V8 needs JIT; code signing/hardened runtime may require JIT entitlements when distributing.
 - TypeScript: transpile only; no type checking during runs.
 - Java: set `-Xmx`, `-XX:ActiveProcessorCount=1`, `-XX:+UseSerialGC`, and use a larger memory multiplier.
-- Go/Rust (post-MVP): compile once, run the binary; compilation has a separate limit.
+- Go: compile once, run the binary with a persistent build cache and a separate compile limit.
+- Rust (post-MVP): compile once, run the binary; compilation has a separate limit.
 
 Residual risks to document in the UI and README:
 
@@ -2274,7 +2277,7 @@ Every screen needs:
 | Judge overhead per test | < 100 ms |
 | Canvas with 100 elements | 60 fps |
 | Idle memory | < 500 MB (Electron + runtimes not running) |
-| Installer size | < 350 MB |
+| Installer size | < 500 MB |
 | AI first token | < 3 s (provider-dependent) |
 | DB query (list/filter) | < 50 ms |
 

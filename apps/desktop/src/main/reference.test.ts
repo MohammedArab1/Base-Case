@@ -1,0 +1,78 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('electron', () => ({
+  app: {
+    isPackaged: false,
+    getAppPath: () => process.cwd(),
+  },
+}))
+
+import { AppDatabase } from './database'
+import { ReferenceRepository } from './reference'
+import { ReferenceIndexRepository } from './repositories/reference-index'
+
+const temporaryRoots: string[] = []
+
+afterEach(() => {
+  delete process.env.BASE_CASE_CONTENT_PATH
+  for (const root of temporaryRoots.splice(0)) {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+describe('ReferenceRepository', () => {
+  it('loads the bundled reference library', async () => {
+    process.env.BASE_CASE_CONTENT_PATH = join(process.cwd(), '../../content')
+    const reference = new ReferenceRepository()
+
+    await reference.initialize()
+
+    expect(reference.count()).toBeGreaterThan(30)
+    expect(reference.list('python').length).toBeGreaterThan(5)
+    expect(reference.get('python/dict-get').title).toBe('dict.get(key, default)')
+    expect(reference.get('go/container-heap').language).toBe('go')
+  })
+
+  it('rejects malformed reference data', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'base-case-reference-'))
+    temporaryRoots.push(root)
+    process.env.BASE_CASE_CONTENT_PATH = root
+    mkdirSync(join(root, 'reference'))
+    writeFileSync(
+      join(root, 'reference', 'bad.json'),
+      JSON.stringify({ schemaVersion: 1, language: 'python', entries: [] }),
+    )
+
+    await expect(new ReferenceRepository().initialize()).rejects.toThrow(
+      'Reference file is invalid',
+    )
+  })
+})
+
+describe('ReferenceIndexRepository', () => {
+  it('searches by symbol, alias, and language', async () => {
+    process.env.BASE_CASE_CONTENT_PATH = join(process.cwd(), '../../content')
+    const reference = new ReferenceRepository()
+    await reference.initialize()
+
+    const directory = mkdtempSync(join(tmpdir(), 'base-case-reference-index-'))
+    temporaryRoots.push(directory)
+    const database = new AppDatabase(directory)
+
+    try {
+      const index = new ReferenceIndexRepository(database)
+      index.replace(reference.indexRows())
+
+      expect(index.count()).toBe(reference.count())
+      expect(index.search('priority queue', 'java')).toContain('java/priority-queue')
+      expect(index.search('prio', 'python')).toContain('python/heapq')
+      expect(index.search('map lookup', 'go')).toContain('go/map-comma-ok')
+      expect(index.search('')).toEqual([])
+    } finally {
+      database.close()
+    }
+  })
+})

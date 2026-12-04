@@ -94,7 +94,7 @@ async function seriousAxeViolations(page: Page, view: string): Promise<unknown[]
 
 async function completeOnboarding(
   page: Page,
-  language: 'python' | 'typescript' | 'java',
+  language: 'python' | 'typescript' | 'java' | 'go',
 ): Promise<void> {
   await page.getByTestId('onboarding-start').click()
   await page.getByTestId(`onboarding-language-${language}`).click()
@@ -894,6 +894,99 @@ test('runs a Java solution through the judge', async () => {
     await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible({
       timeout: 60_000,
     })
+  } finally {
+    await launched?.app.close().catch(() => undefined)
+    rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  }
+})
+
+test('runs a Go solution through the judge', async () => {
+  const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-go-'))
+  let launched: LaunchedApp | null = null
+
+  try {
+    launched = await launchApp(userDataDirectory)
+    const page = launched.page
+
+    await completeOnboarding(page, 'go')
+
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Coding' })
+      .click()
+    await page.getByRole('button', { name: /Pair Sum/ }).click()
+    await expect(page.getByRole('heading', { name: 'Pair Sum', level: 2 })).toBeVisible()
+    await expect(page.locator('.cm-content')).toContainText('package main')
+
+    const editor = page.locator('.cm-content')
+    await editor.click()
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+    await page.keyboard.insertText(
+      [
+        'package main',
+        '',
+        'type Solution struct{}',
+        '',
+        'func (s *Solution) pairSum(nums []int, target int) []int {',
+        '\tseen := map[int]int{}',
+        '\tfor index, value := range nums {',
+        '\t\tif first, ok := seen[target-value]; ok {',
+        '\t\t\treturn []int{first, index}',
+        '\t\t}',
+        '\t\tseen[value] = index',
+        '\t}',
+        '\treturn []int{}',
+        '}',
+      ].join('\n'),
+    )
+
+    await page.getByRole('button', { name: 'Run samples' }).click()
+    await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible({
+      timeout: 60_000,
+    })
+  } finally {
+    await launched?.app.close().catch(() => undefined)
+    rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  }
+})
+
+test('searches the offline reference and inserts an example', async () => {
+  const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-reference-'))
+  let launched: LaunchedApp | null = null
+
+  try {
+    launched = await launchApp(userDataDirectory)
+    const page = launched.page
+
+    await completeOnboarding(page, 'python')
+
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Reference' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Reference library' })).toBeVisible()
+
+    await page.getByRole('searchbox', { name: 'Search reference' }).fill('priority queue')
+    await page.getByRole('button', { name: /heapq: min-heap and max-heap/ }).click()
+    await expect(page.getByRole('heading', { name: 'heapq: min-heap and max-heap' })).toBeVisible()
+    await expect(page.getByText('O(log n) push/pop')).toBeVisible()
+
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Coding' })
+      .click()
+    await page.getByRole('button', { name: /Pair Sum/ }).click()
+    await expect(page.locator('.editor-toolbar')).toBeVisible()
+    await page.keyboard.press('F1')
+    await expect(page.getByRole('tab', { name: 'Reference' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    await page.getByRole('searchbox', { name: 'Search reference' }).fill('dict.get')
+    await page.getByRole('button', { name: /dict.get/ }).click()
+    await page.getByRole('button', { name: 'Insert into editor' }).click()
+    await expect(page.locator('.cm-content')).toContainText('counts.get(word, 0) + 1')
   } finally {
     await launched?.app.close().catch(() => undefined)
     rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })

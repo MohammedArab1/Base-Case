@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "language": "typescript",
+  "version": "TypeScript 5.9 / Node 24",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "typescript/syntax",
+      "kind": "syntax",
+      "symbol": "typescript",
+      "title": "TypeScript syntax quick reference",
+      "aliases": [
+        "language basics",
+        "types",
+        "interfaces",
+        "classes",
+        "generics",
+        "arrow functions"
+      ],
+      "summary": "The TypeScript syntax used most often in interview solutions.",
+      "body": "## Types and functions\n\n```ts\ntype Pair = [number, number]\n\nfunction solve(nums: number[], target: number): Pair | null {\n  return null\n}\n```\n\n## Interfaces and classes\n\n```ts\ninterface Item {\n  readonly cost: number\n  value: string\n}\n\nclass Solution {\n  solve(nums: number[]): number {\n    return nums.length\n  }\n}\n```\n\n## Generics\n\n```ts\nfunction first<T>(values: T[]): T | undefined {\n  return values[0]\n}\n```\n\nUse `unknown` for untrusted values and narrow before using them. Avoid `any` in solution code; it hides mistakes the judge cannot catch.",
+      "example": "const pairs: Array<[number, number]> = [[0, 1]]\nconst total = pairs.reduce((sum, [a, b]) => sum + a + b, 0)",
+      "seeAlso": [
+        "typescript/type-vs-interface",
+        "typescript/optional-chaining",
+        "typescript/number-limits"
+      ]
+    },
+    {
+      "id": "typescript/map",
+      "kind": "type",
+      "symbol": "Map",
+      "title": "Map: key/value lookup",
+      "aliases": ["dictionary", "hash map", "frequency", "count occurrences", "get", "set"],
+      "summary": "A key/value collection with insertion order and O(1) expected operations.",
+      "body": "```ts\nconst counts = new Map<string, number>()\ncounts.set(word, (counts.get(word) ?? 0) + 1)\n\nif (counts.has(word)) {\n  const count = counts.get(word)!\n}\n```\n\n`get` returns `undefined` for a missing key. Use `??` to supply a default. `Map` keys are compared by value semantics for primitives and by identity for objects.",
+      "example": "counts.set(word, (counts.get(word) ?? 0) + 1)",
+      "complexity": "Expected O(1) get/set; iteration is O(n).",
+      "seeAlso": ["typescript/set", "typescript/array-iteration"]
+    },
+    {
+      "id": "typescript/set",
+      "kind": "type",
+      "symbol": "Set",
+      "title": "Set: unique values",
+      "aliases": ["unique", "membership", "duplicates", "visited", "has", "add"],
+      "summary": "A collection of unique values with O(1) expected membership checks.",
+      "body": "```ts\nconst seen = new Set<number>()\nif (seen.has(value)) {\n  // duplicate\n}\nseen.add(value)\n```\n\nUse `new Set(values)` to deduplicate an array and `[...set]` to turn it back into an array. Object identity matters: two equal object literals are different keys.",
+      "example": "const unique = [...new Set(values)]",
+      "complexity": "Expected O(1) add/has; iteration is O(n).",
+      "seeAlso": ["typescript/map", "typescript/array-search"]
+    },
+    {
+      "id": "typescript/array-sort",
+      "kind": "method",
+      "symbol": "Array.sort",
+      "title": "Array.sort with a numeric comparator",
+      "aliases": ["sort numbers", "custom sort", "comparator", "sort by field", "stable sort"],
+      "summary": "JavaScript sorts strings by default; pass a comparator for numbers or objects.",
+      "body": "```ts\nconst nums = [10, 2, 1]\nnums.sort((a, b) => a - b)\n\nitems.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))\n```\n\nWithout a comparator, `[10, 2, 1].sort()` gives `[1, 10, 2]` because values become strings. Sort is stable in modern V8/ECMAScript. `toSorted()` returns a copy instead of mutating in place.",
+      "example": "nums.sort((a, b) => a - b)",
+      "complexity": "O(n log n) typical.",
+      "seeAlso": ["typescript/array-iteration", "typescript/number-limits"]
+    },
+    {
+      "id": "typescript/array-iteration",
+      "kind": "method",
+      "symbol": "map / filter / reduce",
+      "title": "map, filter, reduce, and for...of",
+      "aliases": ["transform array", "sum array", "loop array", "functional", "accumulator"],
+      "summary": "The common array transformation and aggregation methods.",
+      "body": "```ts\nconst doubled = nums.map((value) => value * 2)\nconst positives = nums.filter((value) => value > 0)\nconst total = nums.reduce((sum, value) => sum + value, 0)\n\nfor (const value of nums) {\n  console.log(value)\n}\n```\n\n`reduce` needs an initial value to avoid surprising empty-array behavior. `map` and `filter` allocate new arrays; use a loop when performance is critical and allocation matters.",
+      "example": "const total = nums.reduce((sum, value) => sum + value, 0)",
+      "complexity": "O(n) per pass.",
+      "seeAlso": ["typescript/array-search", "typescript/array-sort"]
+    },
+    {
+      "id": "typescript/array-search",
+      "kind": "method",
+      "symbol": "find / some / every / includes",
+      "title": "Searching arrays",
+      "aliases": ["find item", "includes", "some", "every", "indexof", "binary search"],
+      "summary": "Choose the right predicate helper for a linear scan.",
+      "body": "```ts\nconst item = items.find((entry) => entry.id === target)\nconst hasMatch = items.some((entry) => entry.id === target)\nconst allValid = items.every((entry) => entry.value > 0)\nconst exists = nums.includes(target)\n```\n\nThese are O(n) scans. Use a `Set` or `Map` when the same lookup happens repeatedly or inside a loop.",
+      "example": "const item = items.find((entry) => entry.id === target)",
+      "complexity": "O(n) per scan.",
+      "seeAlso": ["typescript/set", "typescript/array-iteration"]
+    },
+    {
+      "id": "typescript/string-methods",
+      "kind": "type",
+      "symbol": "String",
+      "title": "String methods quick reference",
+      "aliases": ["substring", "slice", "split", "join", "replace", "charat", "char code"],
+      "summary": "The String methods used most often in interview code.",
+      "body": "```ts\nconst text = 'hello'\nconst part = text.slice(1, 4)\nconst parts = text.split('')\nconst joined = parts.join('-')\nconst code = text.charCodeAt(0)\nconst char = String.fromCharCode(97)\n```\n\n`slice` accepts negative indexes; `substring` does not. Strings are immutable. `text[index]` returns a string character, not a byte.",
+      "example": "const part = text.slice(1, 4)",
+      "complexity": "Most operations are O(n) in the string length.",
+      "seeAlso": ["typescript/syntax", "typescript/number-limits"]
+    },
+    {
+      "id": "typescript/optional-chaining",
+      "kind": "syntax",
+      "symbol": "?. and ??",
+      "title": "Optional chaining and nullish coalescing",
+      "aliases": [
+        "optional chaining",
+        "nullish",
+        "null",
+        "undefined",
+        "default value",
+        "safe access"
+      ],
+      "summary": "Read nested properties safely and supply defaults for null or undefined.",
+      "body": "```ts\nconst name = user?.profile?.name ?? 'anonymous'\nconst first = values[0] ?? 0\n```\n\n`??` only falls back for `null` or `undefined`; `||` also falls back for `0`, `''`, and `false`. That difference matters for numeric defaults.\n\nOptional chaining does not protect against a missing intermediate value if you then call a method without a guard.",
+      "example": "const first = values[0] ?? 0",
+      "seeAlso": ["typescript/syntax", "typescript/type-vs-interface"]
+    },
+    {
+      "id": "typescript/type-vs-interface",
+      "kind": "syntax",
+      "symbol": "type / interface",
+      "title": "type aliases versus interfaces",
+      "aliases": ["type alias", "interface", "union", "intersection", "object type"],
+      "summary": "Use type aliases for unions and computed types; interfaces for extendable object shapes.",
+      "body": "```ts\ntype Result = { value: number } | null\n\ninterface Item {\n  readonly id: string\n  value: number\n}\n```\n\nBoth can describe objects. `type` can also express unions, tuples, and mapped types. `interface` supports declaration merging and is often used for public object APIs. Pick one style and stay consistent.",
+      "example": "type Result = { value: number } | null",
+      "seeAlso": ["typescript/record-partial", "typescript/syntax"]
+    },
+    {
+      "id": "typescript/record-partial",
+      "kind": "syntax",
+      "symbol": "Record / Partial",
+      "title": "Record and Partial utility types",
+      "aliases": ["record", "partial", "dictionary type", "optional fields", "mapped type"],
+      "summary": "Describe key/value maps and objects with optional properties.",
+      "body": "```ts\ntype Counts = Record<string, number>\nconst counts: Counts = {}\n\ninterface Config {\n  theme: string\n  fontSize: number\n}\n\nconst patch: Partial<Config> = { theme: 'dark' }\n```\n\n`Record<K, V>` expresses a map from keys to values. `Partial<T>` makes every property optional, which is useful for update payloads. Use `Required<T>` for the inverse.",
+      "example": "type Counts = Record<string, number>",
+      "seeAlso": ["typescript/type-vs-interface", "typescript/map"]
+    },
+    {
+      "id": "typescript/json",
+      "kind": "function",
+      "symbol": "JSON.parse / JSON.stringify",
+      "title": "JSON parsing and serialization",
+      "aliases": ["json", "parse json", "stringify", "serialize", "clone"],
+      "summary": "Convert between JSON text and JavaScript values.",
+      "body": "```ts\nconst value: unknown = JSON.parse(text)\nif (typeof value === 'object' && value !== null && 'name' in value) {\n  const name = String(value.name)\n}\n\nconst encoded = JSON.stringify({ name: 'Ada' })\n```\n\n`JSON.parse` returns `any` in older code; treat it as `unknown` and validate before use. `JSON.stringify` drops `undefined` object fields and cannot serialize circular references. A JSON clone is convenient for plain data, not class instances.",
+      "example": "const value: unknown = JSON.parse(text)",
+      "seeAlso": ["typescript/type-vs-interface", "typescript/syntax"]
+    },
+    {
+      "id": "typescript/number-limits",
+      "kind": "error",
+      "symbol": "Number.MAX_SAFE_INTEGER",
+      "title": "Number limits and integer overflow",
+      "aliases": ["safe integer", "bigint", "precision", "overflow", "max integer", "32 bit"],
+      "summary": "JavaScript numbers are doubles; integers above 2^53 lose precision.",
+      "body": "```ts\nconsole.log(2 ** 53 + 1 === 2 ** 53) // true\nconsole.log(Number.MAX_SAFE_INTEGER) // 9007199254740991\n\nconst big = 9007199254740993n\nconst total = big + 1n\n```\n\nUse `BigInt` for exact integers beyond the safe range. Bitwise operators coerce values to signed 32-bit integers, so they are not a substitute for 64-bit arithmetic. Interview constraints usually keep values within the safe range.",
+      "example": "const big = 9007199254740993n",
+      "seeAlso": ["typescript/syntax", "typescript/string-methods"]
+    },
+    {
+      "id": "typescript/error-undefined",
+      "kind": "error",
+      "symbol": "Cannot read properties of undefined",
+      "title": "Cannot read properties of undefined",
+      "aliases": ["undefined", "null", "typeerror", "optional chaining", "missing value"],
+      "summary": "Code accessed a property or call on an undefined value.",
+      "body": "Common causes are an out-of-range array index, a missing map lookup, or an uninitialized variable. Check the value before using it.\n\n```ts\nconst value = map.get(key)\nif (value === undefined) {\n  return 0\n}\nreturn value.length\n```\n\nOptional chaining (`value?.length`) is useful when the absence is expected. Do not use `!` to silence the compiler unless the invariant is genuinely guaranteed.",
+      "example": "const value = map.get(key)\nif (value === undefined) return 0",
+      "seeAlso": ["typescript/optional-chaining", "typescript/map"]
+    }
+  ]
+}

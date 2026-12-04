@@ -30,11 +30,19 @@ need work outside this repository are tracked in `project/open-blockers.md`.
   and `void`. Other types fail validation.
 - Memory limits are enforced by the runtime and the operating system; reported
   usage can differ slightly between platforms.
-- Python, TypeScript, and Java are the judge languages. Go, C++, and Rust are
+- Python, TypeScript, Java, and Go are the judge languages. C++ and Rust are
   not supported. Java is compiled once per run with the bundled Temurin JDK;
-  each test starts a fresh JVM.
+  each test starts a fresh JVM. Go is compiled once per run with the bundled
+  toolchain; each test starts a fresh Go binary. Go solutions can use the
+  bundled standard library only; external modules and cgo are unavailable. The
+  first Go build after launch may take a few seconds while the shared build
+  cache warms.
 
 ## Content
+
+- The offline reference is a curated subset of syntax, standard-library APIs,
+  recipes, and errors. It is not the complete official documentation for any
+  language, and new APIs or edge cases may be missing.
 
 - The default core pack has 81 coding problems, 8 design scenarios, and 60
   lessons. An optional bundled extension pack adds 88 coding problems for the

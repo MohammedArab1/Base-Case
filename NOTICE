@@ -26,6 +26,7 @@ the lockfile and packaged notices before release):
 | Python (python-build-standalone) | PSF-2.0 | Bundled Python runtime |
 | Node.js | MIT | Bundled JavaScript runtime |
 | Eclipse Temurin / OpenJDK | GPL-2.0-only WITH Classpath-exception-2.0 | Bundled Java runtime and compiler |
+| Go toolchain | BSD-3-Clause | Bundled Go compiler and standard library |
 | Google Gson | Apache-2.0 | Java harness JSON encoding and decoding |
 | JetBrains Mono (optional) | OFL-1.1 | Bundled monospace font |
 

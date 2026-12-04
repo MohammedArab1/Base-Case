@@ -38,6 +38,9 @@ import type {
   ProblemProgressEntry,
   ProblemSummary,
   ProgressSummary,
+  ReferenceEntry,
+  ReferenceLanguage,
+  ReferenceSummary,
   ReviewPreview,
   ReviewQueue,
   RunInput,
@@ -97,6 +100,13 @@ const api: BaseCaseApi = {
     progress: () => invoke<LessonProgress[]>(channels.learnProgress),
     setComplete: (input: SetLessonCompleteInput) =>
       invoke<LessonProgress>(channels.learnSetComplete, input),
+  },
+  reference: {
+    list: (language?: ReferenceLanguage) =>
+      invoke<ReferenceSummary[]>(channels.referenceList, language),
+    search: (query: string, language?: ReferenceLanguage) =>
+      invoke<ReferenceSummary[]>(channels.referenceSearch, { query, language }),
+    get: (referenceId: string) => invoke<ReferenceEntry>(channels.referenceGet, referenceId),
   },
   judge: {
     run: (input: RunInput) => invoke<RunResult>(channels.judgeRun, input),

@@ -12,12 +12,12 @@ The alpha builds are unsigned. macOS Gatekeeper and Windows SmartScreen warn
 about any unsigned app. Follow the per-app steps in `install.md`. Do not disable
 Gatekeeper or SmartScreen globally.
 
-## Do I need Python, Node, or Java installed?
+## Do I need Python, Node, Java, or Go installed?
 
-No. Release installers bundle pinned Python 3.12, Node 24, and Temurin 25
-runtimes (including `javac`). Settings → Diagnostics reports whether each
-runtime is `bundled`, `system`, or unavailable. Development builds may fall back
-to the host system.
+No. Release installers bundle pinned Python 3.12, Node 24, Temurin 25, and Go
+1.27 runtimes (including `javac` and the Go toolchain). Settings → Diagnostics
+reports whether each runtime is `bundled`, `system`, or unavailable.
+Development builds may fall back to the host system.
 
 ## The judge says a runtime is missing. What now?
 

@@ -20,7 +20,8 @@ Java introduces two costs that Python and Node do not:
   once per run.
 - A fresh JVM has more startup and non-heap memory overhead than Python or Node.
 
-The installer budget is 350 MB. The pre-Java macOS package was about 252 MB.
+The installer budget is now 500 MB (raised in ADR-0014). The pre-Java macOS
+package was about 252 MB.
 
 ## Decision
 
@@ -57,14 +58,14 @@ Positive:
   signature, and Java reference solutions are optional.
 - The judge protocol and checkers stay unchanged.
 - macOS Seatbelt compatibility and JVM startup were verified in a spike.
-- The jlink image keeps the installer well under the 350 MB budget and supports
+- The jlink image keeps the installer well under the 500 MB budget and supports
   cross-architecture packaging without running target binaries.
 
 Negative:
 
 - Installer and app-bundle size grow. The measured macOS arm64 package is
   284.1 MB DMG / 284.2 MB ZIP, and the x64 package is 293.5 MB DMG / 293.6 MB
-  ZIP, both under the 350 MB budget. The Java runtime adds about 68 MB to the app
+  ZIP, both under the 500 MB budget. The Java runtime adds about 68 MB to the app
   bundle and about 32–41 MB to the compressed installer.
 - The first launch after packaging included a one-time macOS validation scan and
   took 4252 ms; subsequent launches took about 695 ms. Re-check this on clean

@@ -119,6 +119,39 @@ describe('ContentRepository optional bundles', () => {
     expect(listProblem.languageTemplates.java).toContain('return null;')
   }, 60_000)
 
+  it('generates a Go starter from the problem signature', async () => {
+    process.env.BASE_CASE_CONTENT_PATH = fileURLToPath(
+      new URL('../../../../content', import.meta.url),
+    )
+    const content = new ContentRepository()
+
+    await content.initialize()
+    const problem = content.getProblem('core/pair-sum')
+
+    expect(problem.languageTemplates.go).toContain('package main')
+    expect(problem.languageTemplates.go).toContain('type Solution struct{}')
+    expect(problem.languageTemplates.go).toContain(
+      'func (s *Solution) pairSum(nums []int, target int) []int {',
+    )
+    expect(problem.languageTemplates.go).toContain('return []int{}')
+
+    const voidProblem = content.getProblem('core/color-sort')
+    expect(voidProblem.languageTemplates.go).toContain(
+      'func (s *Solution) sortColors(nums []int) {',
+    )
+
+    const treeProblem = content.getProblem('core/tree-depth')
+    expect(treeProblem.languageTemplates.go).toContain(
+      'func (s *Solution) maxDepth(root *TreeNode) int {',
+    )
+
+    const listProblem = content.getProblem('core/reverse-chain')
+    expect(listProblem.languageTemplates.go).toContain(
+      'func (s *Solution) reverseChain(head *ListNode) *ListNode {',
+    )
+    expect(listProblem.languageTemplates.go).toContain('return nil')
+  }, 60_000)
+
   it('merges the core and extension study-list collection when enabled', async () => {
     process.env.BASE_CASE_CONTENT_PATH = fileURLToPath(
       new URL('../../../../content', import.meta.url),

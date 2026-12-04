@@ -86,6 +86,7 @@ func (r *Runner) run(
 		runtimePath,
 		compilerPath,
 		javaSolutionName(request.Signature),
+		r.GoCache,
 	)
 
 	result := RunResult{
@@ -208,7 +209,7 @@ var supportedReturnTypes = map[string]struct{}{
 func validateRequest(request RunRequest) error {
 	language := normalizeLanguage(request.Language)
 	if language != "python" && language != "typescript" && language != "javascript" &&
-		language != "java" {
+		language != "java" && language != "go" {
 		return fmt.Errorf("%w: unsupported language %q", ErrInvalidRequest, request.Language)
 	}
 
@@ -236,6 +237,18 @@ func validateRequest(request RunRequest) error {
 		}
 	}
 
+	if language == "go" {
+		if !isGoIdentifier(request.Signature.ClassName) {
+			return fmt.Errorf("%w: signature.className is not a valid Go identifier", ErrInvalidRequest)
+		}
+		if isGoReservedTypeName(request.Signature.ClassName) {
+			return fmt.Errorf("%w: signature.className conflicts with a judge type", ErrInvalidRequest)
+		}
+		if !isGoIdentifier(request.Signature.Method) {
+			return fmt.Errorf("%w: signature.method is not a valid Go identifier", ErrInvalidRequest)
+		}
+	}
+
 	params := make(map[string]bool, len(request.Signature.Params))
 	for _, param := range request.Signature.Params {
 		if strings.TrimSpace(param.Name) == "" {
@@ -243,6 +256,9 @@ func validateRequest(request RunRequest) error {
 		}
 		if language == "java" && !isJavaIdentifier(param.Name) {
 			return fmt.Errorf("%w: parameter name %q is not a valid Java identifier", ErrInvalidRequest, param.Name)
+		}
+		if language == "go" && !isGoIdentifier(param.Name) {
+			return fmt.Errorf("%w: parameter name %q is not a valid Go identifier", ErrInvalidRequest, param.Name)
 		}
 		if _, ok := supportedParamTypes[param.Type]; !ok {
 			return fmt.Errorf("%w: unsupported parameter type %q", ErrInvalidRequest, param.Type)
@@ -300,6 +316,13 @@ func javaSolutionName(signature Signature) string {
 	return signature.ClassName + ".java"
 }
 
+func goBinaryName() string {
+	if runtime.GOOS == "windows" {
+		return "solution.exe"
+	}
+	return "solution.bin"
+}
+
 func isJavaIdentifier(value string) bool {
 	if value == "" || isJavaKeyword(value) {
 		return false
@@ -355,6 +378,57 @@ func isJavaKeyword(value string) bool {
 	}
 }
 
+func isGoIdentifier(value string) bool {
+	if value == "" || value == "_" || isGoKeyword(value) {
+		return false
+	}
+
+	for index, char := range value {
+		if index == 0 {
+			if !isGoIdentifierStart(char) {
+				return false
+			}
+			continue
+		}
+		if !isGoIdentifierPart(char) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func isGoIdentifierStart(char rune) bool {
+	return char == '_' ||
+		(char >= 'A' && char <= 'Z') ||
+		(char >= 'a' && char <= 'z')
+}
+
+func isGoIdentifierPart(char rune) bool {
+	return isGoIdentifierStart(char) || (char >= '0' && char <= '9')
+}
+
+func isGoReservedTypeName(name string) bool {
+	switch name {
+	case "ListNode", "TreeNode":
+		return true
+	default:
+		return false
+	}
+}
+
+func isGoKeyword(value string) bool {
+	switch value {
+	case "break", "default", "func", "interface", "select", "case", "defer",
+		"go", "map", "struct", "chan", "else", "goto", "package", "switch",
+		"const", "fallthrough", "if", "range", "type", "continue", "for",
+		"import", "return", "var", "nil", "true", "false", "iota":
+		return true
+	default:
+		return false
+	}
+}
+
 func writeWorkspace(workspace, language string, request RunRequest) error {
 	var solutionName string
 	var harnessName string
@@ -381,12 +455,25 @@ func writeWorkspace(workspace, language string, request RunRequest) error {
 			return fmt.Errorf("%w: %v", ErrInvalidRequest, generateErr)
 		}
 		harness = generated
+	case "go":
+		solutionName = "solution.go"
+		harnessName = "harness.go"
+		generated, generateErr := goHarness(request.Signature)
+		if generateErr != nil {
+			return fmt.Errorf("%w: %v", ErrInvalidRequest, generateErr)
+		}
+		harness = generated
 	default:
 		return fmt.Errorf("%w: unsupported language %q", ErrInvalidRequest, language)
 	}
 
 	if language == "java" {
 		if err := writeJavaSupport(workspace); err != nil {
+			return err
+		}
+	}
+	if language == "go" {
+		if err := writeGoSupport(workspace); err != nil {
 			return err
 		}
 	}
@@ -437,6 +524,22 @@ func writeJavaSupport(workspace string) error {
 	return nil
 }
 
+func writeGoSupport(workspace string) error {
+	if err := os.WriteFile(
+		filepath.Join(workspace, "judge_types.go"),
+		[]byte(goJudgeTypesSource),
+		0o600,
+	); err != nil {
+		return fmt.Errorf("write Go judge types: %w", err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(workspace, "gopath"), 0o700); err != nil {
+		return fmt.Errorf("create Go workspace directory: %w", err)
+	}
+
+	return nil
+}
+
 func (r *Runner) runTest(
 	parent context.Context,
 	workspace string,
@@ -464,7 +567,7 @@ func (r *Runner) runTest(
 	testContext, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 
-	command := commandFor(language, runtimePath, request)
+	command := commandFor(language, runtimePath, workspace, request)
 	command.Dir = workspace
 	command.Env = sanitizedEnv(workspace, filepath.Dir(runtimePath))
 	command.Stdin = bytes.NewReader(inputEnvelope)
@@ -475,9 +578,18 @@ func (r *Runner) runTest(
 	command.Stderr = stderr
 
 	if r.Sandbox {
-		command = sandboxCommand(command, workspace, runtimePath)
+		sandboxRoot := runtimePath
+		// A compiled Go binary lives in the workspace, not the Go runtime tree.
+		if language == "go" {
+			sandboxRoot = workspace
+		}
+		command = sandboxCommand(command, workspace, sandboxRoot)
 	}
 	configureProcess(command)
+
+	if language == "go" {
+		_ = os.Remove(filepath.Join(workspace, "result.json"))
+	}
 
 	started := time.Now()
 	if err := command.Start(); err != nil {
@@ -620,7 +732,14 @@ func (r *Runner) runTest(
 		}
 	}
 
-	response, ok := parseHarnessOutput(userStdout)
+	response, ok := harnessResponse{}, false
+	if language == "go" {
+		if data, readErr := os.ReadFile(filepath.Join(workspace, "result.json")); readErr == nil {
+			response, ok = parseHarnessBytes(data)
+		}
+	} else {
+		response, ok = parseHarnessOutput(userStdout)
+	}
 	if !ok {
 		status := StatusRuntimeError
 		message := "The program exited without producing a harness result."
@@ -636,6 +755,13 @@ func (r *Runner) runTest(
 			MemoryBytes: peakMemory,
 			Message:     message,
 		}
+	}
+
+	if language == "go" {
+		// Go writes the result envelope to result.json so user stdout remains
+		// ordinary program output. Attach the process output to the response.
+		response.UserStdout = userStdout
+		response.UserStderr = userStderr
 	}
 
 	if !response.OK {
@@ -706,9 +832,13 @@ func (r *Runner) runTest(
 	}
 }
 
-func commandFor(language, runtimePath string, request RunRequest) *exec.Cmd {
+func commandFor(language, runtimePath, workspace string, request RunRequest) *exec.Cmd {
 	if language == "python" {
 		return exec.Command(runtimePath, "-I", "-B", "harness.py")
+	}
+
+	if language == "go" {
+		return exec.Command(filepath.Join(workspace, goBinaryName()))
 	}
 
 	if language == "java" {
@@ -748,6 +878,17 @@ func commandFor(language, runtimePath string, request RunRequest) *exec.Cmd {
 	return exec.Command(runtimePath, args...)
 }
 
+func parseHarnessBytes(data []byte) (harnessResponse, bool) {
+	var response harnessResponse
+	if err := json.Unmarshal(data, &response); err != nil {
+		return harnessResponse{}, false
+	}
+	if response.OK || response.Error != nil {
+		return response, true
+	}
+	return harnessResponse{}, false
+}
+
 func parseHarnessOutput(output string) (harnessResponse, bool) {
 	lines := strings.Split(output, "\n")
 
@@ -757,11 +898,8 @@ func parseHarnessOutput(output string) (harnessResponse, bool) {
 			continue
 		}
 
-		var response harnessResponse
-		if err := json.Unmarshal([]byte(line), &response); err == nil {
-			if response.OK || response.Error != nil {
-				return response, true
-			}
+		if response, ok := parseHarnessBytes([]byte(line)); ok {
+			return response, true
 		}
 	}
 

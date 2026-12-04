@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning once releases begin.
 
+## [Unreleased]
+
+## [0.3.0-alpha] — 2026-12-03
+
+### Added
+
+- An offline Reference library with FTS5 search over curated Python,
+  TypeScript, Java, and Go syntax, standard-library APIs, recipes, and errors.
+  Includes a Reference workspace, an in-editor lookup tab, example copying and
+  insertion, and `F1` access.
+- Go as a judge language with a bundled stripped Go 1.27 toolchain, compile-once
+  execution, Go starter generation, CodeMirror Go syntax support, and Go in
+  onboarding, settings, drafts, and attempts.
+- Raised the installer budget from 350 MB to 500 MB to support additional
+  language runtimes (ADR-0014).
+
 ## [0.2.0-alpha] — 2026-11-30
 
 ### Added

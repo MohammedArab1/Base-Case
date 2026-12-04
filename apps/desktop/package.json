@@ -1,6 +1,6 @@
 {
   "name": "@base-case/desktop",
-  "version": "0.2.0-alpha",
+  "version": "0.3.0-alpha",
   "private": true,
   "description": "Base Case desktop application.",
   "author": "Base Case contributors",
@@ -26,6 +26,7 @@
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-java": "^6.0.2",
     "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-go": "^6.0.1",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
     "@codemirror/lint": "^6.9.7",

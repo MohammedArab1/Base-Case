@@ -1,4 +1,4 @@
-export type Language = 'python' | 'typescript' | 'java'
+export type Language = 'python' | 'typescript' | 'java' | 'go'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
@@ -79,7 +79,33 @@ export const defaultAppSettings: AppSettings = {
   enabledBundledPacks: [],
 }
 
-export type SectionId = 'today' | 'learn' | 'coding' | 'design' | 'review' | 'progress' | 'settings'
+export type SectionId =
+  'today' | 'learn' | 'reference' | 'coding' | 'design' | 'review' | 'progress' | 'settings'
+
+export type ReferenceLanguage = 'python' | 'typescript' | 'java' | 'go'
+
+export type ReferenceKind = 'syntax' | 'function' | 'method' | 'type' | 'recipe' | 'error'
+
+export interface ReferenceSummary {
+  readonly id: string
+  readonly language: ReferenceLanguage
+  readonly kind: ReferenceKind
+  readonly symbol: string
+  readonly title: string
+  readonly summary: string
+  readonly aliases: readonly string[]
+  readonly version: string
+}
+
+export interface ReferenceEntry extends ReferenceSummary {
+  readonly body: string
+  readonly example?: string
+  readonly returns?: string
+  readonly complexity?: string
+  readonly seeAlso: readonly string[]
+  readonly license: string
+  readonly attribution: string
+}
 
 export interface ProblemSummary {
   readonly id: string
@@ -944,6 +970,11 @@ export interface BaseCaseApi {
     get(lessonId: string): Promise<LessonDetail>
     progress(): Promise<LessonProgress[]>
     setComplete(input: SetLessonCompleteInput): Promise<LessonProgress>
+  }
+  readonly reference: {
+    list(language?: ReferenceLanguage): Promise<ReferenceSummary[]>
+    search(query: string, language?: ReferenceLanguage): Promise<ReferenceSummary[]>
+    get(referenceId: string): Promise<ReferenceEntry>
   }
   readonly judge: {
     run(input: RunInput): Promise<RunResult>

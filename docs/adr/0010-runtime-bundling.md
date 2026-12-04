@@ -108,3 +108,9 @@ bundled `Resources/runtimes` layout. The macOS arm64 package measures:
 Windows packaging is produced by the `Build installers` workflow; the projected
 installer is ~255 MiB. The budget has ~98 MB of macOS headroom, so the decision
 is **Accepted**.
+
+## Budget addendum (2026-12-03)
+
+The owner raised the installer budget to **500 MB** to support Java and Go
+without sacrificing runtime quality. The 350 MB measurements above remain
+historical; see ADR-0014.

@@ -13,6 +13,8 @@ export const shortcuts = {
   explainFailure: { key: 'e', meta: true },
   toggleAiPanel: { key: 'j', meta: true },
   searchProblems: { key: 'p', meta: true },
+  reference: { key: 'r', alt: true },
+  referenceHelp: { key: 'F1' },
 } as const satisfies Record<string, Shortcut>
 
 export type ShortcutId = keyof typeof shortcuts

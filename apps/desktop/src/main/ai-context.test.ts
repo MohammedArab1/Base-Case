@@ -23,6 +23,7 @@ const problem = {
     python: 'def pair_sum(nums, target):\n    pass',
     typescript: 'function pairSum(nums: number[], target: number): number[] {}',
     java: 'class Solution { int[] pairSum(int[] nums, int target) { return new int[0]; } }',
+    go: 'type Solution struct{}',
   },
   hints: [],
   testCounts: { sample: 1, hidden: 2 },

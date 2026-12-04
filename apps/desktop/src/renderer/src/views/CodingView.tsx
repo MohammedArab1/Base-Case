@@ -15,7 +15,7 @@ import { Inspector } from '../components/Inspector'
 import { CodeEditor } from '../components/CodeEditor'
 import { Markdown } from '../components/Markdown'
 import { ResultsPanel } from '../components/ResultsPanel'
-import { matchesShortcut, shortcuts } from '../lib/shortcuts'
+import { matchesShortcut, shortcutLabel, shortcuts } from '../lib/shortcuts'
 import { useSettings } from '../settings'
 import { Button } from '../ui/Button'
 
@@ -108,7 +108,7 @@ function describeJudgeError(error: unknown): string {
   }
 
   if (/Judge sidecar (failed to start|is not running)/i.test(unwrapped)) {
-    return 'The judge could not start. Check that Python, Node, and Java are installed, then restart the app.'
+    return 'The judge could not start. Check that Python, Node, Java, and Go are installed, then restart the app.'
   }
 
   return unwrapped
@@ -579,6 +579,7 @@ function ProblemWorkspace({
   const [inspectorWidth, setInspectorWidth] = useState(initialInspectorWidth)
   const [attemptRefreshKey, setAttemptRefreshKey] = useState(0)
   const [aiTrigger, setAiTrigger] = useState(0)
+  const [referenceTrigger, setReferenceTrigger] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -813,6 +814,34 @@ function ProblemWorkspace({
     setAiTrigger((current) => current + 1)
   }
 
+  const openReference = useCallback((): void => {
+    setInspectorOpen(true)
+    persistInspectorOpen(true)
+    setReferenceTrigger((current) => current + 1)
+  }, [])
+
+  const insertReferenceCode = useCallback((snippet: string): void => {
+    setCode((current) => {
+      const trimmed = current.trimEnd()
+      return trimmed.length > 0 ? `${trimmed}\n\n${snippet}\n` : `${snippet}\n`
+    })
+  }, [])
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent): void => {
+      if (
+        matchesShortcut(event, shortcuts.referenceHelp) ||
+        matchesShortcut(event, shortcuts.reference)
+      ) {
+        event.preventDefault()
+        openReference()
+      }
+    }
+
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [openReference])
+
   const startInspectorResize = (event: React.PointerEvent<HTMLDivElement>): void => {
     event.preventDefault()
     const startX = event.clientX
@@ -998,8 +1027,24 @@ function ProblemWorkspace({
                 >
                   Java
                 </button>
+                <button
+                  type="button"
+                  aria-pressed={language === 'go'}
+                  onClick={() => changeLanguage('go')}
+                >
+                  Go
+                </button>
               </div>
               <div className="toolbar-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={openReference}
+                  aria-keyshortcuts="F1"
+                  title={`Search the offline reference (${shortcutLabel(shortcuts.reference)})`}
+                >
+                  Reference
+                </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1154,6 +1199,8 @@ function ProblemWorkspace({
                 .filter((hint) => revealedHints.has(hint.level))
                 .map((hint) => hint.body)}
               aiTrigger={aiTrigger}
+              referenceTrigger={referenceTrigger}
+              onInsertCode={insertReferenceCode}
               aiDisabledReason={
                 isReview
                   ? 'AI is unavailable in review mode. Re-solve the problem, then grade the review.'
