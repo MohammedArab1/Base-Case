@@ -124,20 +124,6 @@ Two different keys can land in the same bucket. The table handles this by storin
 
 In an interview, say "average `O(1)`" and move on. You do not need to implement a hash function unless the problem asks. If the interviewer wants the worst case, say that collisions can make it `O(n)`.
 
-## Algorithms to learn with hash maps
-
-A hash map is a supporting structure more often than the star of the problem. These are the patterns worth connecting to it:
-
-- **Frequency counting** — Count occurrences in one pass, then answer questions about duplicates, majorities, or anagrams. Practice with **Letter Tally** and **Majority Value**.
-- **Complement lookup** — Store what you have seen and check for the value that completes the current one. This is **Pair Sum** and many variants.
-- **Seen sets and deduplication** — Remember visited values or nodes so you never process the same thing twice. This appears in **Duplicate Check**, cycle detection, and graph traversal.
-- **Grouping by a computed key** — Build a key such as a sorted word or a remainder, then group values that share it. This is the idea behind anagram grouping.
-- **Prefix-sum lookup** — Store running totals and their frequencies to count subarrays that hit a target. This is **Target Totals**.
-- **Memoization** — Store the answer to a repeated subproblem so recursion does not recompute it. This is the bridge to dynamic programming.
-- **Adjacency sets** — Store each graph node's neighbors in a set when you need fast edge membership. Adjacency lists and graphs use this heavily.
-
-If you can count, remember, and look up by key, you have the core skill those algorithms need.
-
 ## When a hash map is the wrong choice
 
 A hash map is not sorted. If you need the smallest key, the next key, or a range of keys, a sorted array or a balanced tree is a better fit. If memory is extremely tight, the overhead of a hash table may matter. And if the input is already sorted, two pointers can sometimes solve the same problem with `O(1)` extra space.

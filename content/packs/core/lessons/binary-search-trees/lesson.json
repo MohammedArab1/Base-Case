@@ -10,6 +10,10 @@
   "order": 14,
   "tags": ["binary-search-tree", "trees", "search", "inorder"],
   "prerequisites": ["trees", "binary-search"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["binary-search", "recursion-and-backtracking"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "In a BST, every value in the left subtree is smaller and every value in the right subtree is larger.",

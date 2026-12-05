@@ -16,6 +16,10 @@
     "hash-maps",
     "matrix-traversal"
   ],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "hash-maps", "trees"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "DP applies when subproblems repeat and an optimal answer can be built from smaller optimal answers.",

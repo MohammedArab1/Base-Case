@@ -10,6 +10,10 @@
   "order": 13,
   "tags": ["trees", "dfs", "bfs", "recursion", "traversal"],
   "prerequisites": ["recursion-and-backtracking", "queues-and-deques"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["recursion-and-backtracking", "dynamic-programming"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A tree has a root, parent/child edges, leaves, depth, and height; there are no cycles.",

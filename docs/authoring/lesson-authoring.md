@@ -78,21 +78,32 @@ a remote URL.
 
 ## Connecting structures and algorithms
 
-The coding track should make the dependency between a data structure and its
-algorithms visible inside the lesson, not only in the lesson list.
+The coding track makes the relationship between a data structure and its
+algorithms visible in the lesson sidebar.
 
-- A **data-structure lesson** must include a section such as
-  `## Algorithms to learn with this structure`. Name the algorithms, explain
-  what each one uses the structure for, and point to the practice problems.
-- An **algorithm lesson** must include a section such as
-  `## Data structures to know first`. Name the structures, explain why each one
-  matters for the algorithm, and, where the ordering allows it, add the
-  structure lessons to `prerequisites` so the app shows them under "Read first."
-- If a relevant structure appears later in the track, label it as a preview or
-  optional tool instead of adding a prerequisite that would create a cycle.
-- Keep the sections concrete. "Hash maps help with lookups" is too vague;
-  "Use a hash map to store each value's index so Pair Sum becomes one pass" is
-  useful.
+Use the optional `connections` object in `lesson.json`:
+
+```json
+"connections": {
+  "dataStructures": [],
+  "algorithms": ["two-pointers", "sliding-window", "sorting"]
+}
+```
+
+- A **data-structure lesson** puts its associated algorithm lesson slugs in
+  `connections.algorithms`. The sidebar renders them as clickable
+  “Algorithms that use this structure” links.
+- An **algorithm lesson** puts its supporting structure lesson slugs in
+  `connections.dataStructures`. The sidebar renders them as clickable
+  “Data structures to know first” links.
+- Both arrays must be present. Use `[]` for the unused side.
+- Every slug must be another lesson in the same pack, and a lesson cannot link
+  to itself.
+- Keep `prerequisites` for reading order and `connections` for the explicit
+  topic relationship. If a structure appears later in the track, it can be a
+  connection without becoming a prerequisite that would create a cycle.
+- The prose should still explain the relationship, but the clickable list lives
+  in the sidebar rather than as a trailing section at the bottom of the lesson.
 
 ## lesson.json
 
@@ -105,6 +116,8 @@ Required fields:
 - `order`: the position in the suggested path. Keep orders unique.
 - `tags`: searchable labels.
 - `prerequisites`: lesson slugs from the same pack.
+- `connections`: optional `dataStructures` and `algorithms` lesson slugs shown
+  as clickable links in the lesson sidebar.
 - `content`: the Markdown filename.
 - `keyPoints`: 3–6 short takeaways shown in the side panel.
 - `complexity`: at least one row with `operation`, `time`, and `space`. For

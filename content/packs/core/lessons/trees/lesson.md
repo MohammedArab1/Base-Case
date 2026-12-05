@@ -151,15 +151,3 @@ To reconstruct a tree from traversals, read the root from preorder, split the in
 > "Is this a binary tree, a binary search tree, or a general tree?"
 
 A binary tree limits each node to two children. A binary search tree adds an ordering rule. A general tree can have any number of children. The ordering rule is the difference between an `O(n)` search and an `O(log n)` one.
-
-## Algorithms to learn with trees
-
-- **Depth-first traversals** — Preorder, inorder, and postorder are the base for copying, searching, and combining child results.
-- **Breadth-first level order** — Process one depth at a time with a queue. Practice with **Level Lines** and **Right View**.
-- **Tree height and diameter** — Combine child heights at each node. The diameter problem shows why a recursive function may return one value while tracking another globally.
-- **Lowest common ancestor** — Use the tree structure to find where two paths meet.
-- **Path sums** — Carry a running total down the recursion and record it at leaves.
-- **Tree rebuild** — Reconstruct a tree from traversal orders by splitting around the root.
-- **Serialize and deserialize** — Encode a tree into a sequence and rebuild it; the traversal order is part of the format.
-
-If you can write the recursive template and choose a traversal order, most tree problems become variations on the same shape.

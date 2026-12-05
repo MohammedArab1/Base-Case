@@ -111,13 +111,3 @@ No matter what comes after `5`, adding more positive values cannot bring the sum
 Any recursion can be rewritten with an explicit stack. Sometimes that is clearer; sometimes it is worse. Use recursion when the problem naturally splits into smaller copies, and use an explicit stack when you need to pause, resume, or limit depth.
 
 In an interview, say what each recursive call represents. "This call returns the number of ways to climb the remaining stairs" is much clearer than "this function recurses on i + 1."
-
-## Data structures to know first
-
-- **Stacks** — The call stack is a stack. Understanding push/pop makes recursion's space cost and backtracking's undo step much easier to see.
-- **Arrays and Strings** — Most backtracking paths are built from array or string choices, and you need to copy or undo those choices correctly.
-- **Hash Maps and Sets** — Use them for `used` sets, frequency counts, and memoization of repeated states.
-- **Trees** — A tree is a recursive structure. Once recursion feels natural, tree traversals become a direct application of the same idea.
-- **Graphs** — DFS is recursion over neighbors, and backtracking on a graph needs a visited set to avoid loops.
-
-If you can write a base case and a smaller recursive call, you are ready. The rest is practice in choosing what to undo.

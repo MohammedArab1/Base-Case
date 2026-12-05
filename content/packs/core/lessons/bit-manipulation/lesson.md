@@ -125,12 +125,3 @@ Read the language before assuming a bit trick behaves like the textbook.
 - A number's binary representation is the input, such as **Binary Sum**.
 
 If none of those apply, ordinary data structures are usually clearer. Bit code is compact but easy to misread; use it when the compactness buys something.
-
-## Data structures to know first
-
-- **Arrays and Strings** — Most bit problems give you an array of numbers or a binary string, so you need to scan and index a sequence.
-- **Hash Maps and Sets** — A set is the straightforward alternative for "seen" and duplicate problems. Knowing the set version makes it clear when XOR is actually simpler.
-
-You should also be comfortable with **Complexity and Big O**: bit operations are constant-time on fixed-width integers, but iterating over 32 bits is still a cost you should be able to state. If you continue to bitmask DP, the **Dynamic Programming** lesson uses an integer as a compact set of chosen items.
-
-If you can read binary, apply a mask, and explain XOR pairing, you have the 20% that covers most interview bit problems.

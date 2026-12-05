@@ -10,6 +10,10 @@
   "order": 15,
   "tags": ["heap", "priority-queue", "top-k", "streaming"],
   "prerequisites": ["trees", "arrays-and-strings"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["sorting", "greedy-and-intervals"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A heap keeps the min or max at the root without fully sorting the data.",

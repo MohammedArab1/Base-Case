@@ -10,6 +10,10 @@
   "order": 17,
   "tags": ["graphs", "dfs", "bfs", "grids", "connected-components"],
   "prerequisites": ["trees", "recursion-and-backtracking", "queues-and-deques", "hash-maps"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["graph-algorithms", "matrix-traversal", "dynamic-programming"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A graph is nodes plus edges; edges can be directed or undirected, weighted or unweighted.",

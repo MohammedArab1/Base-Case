@@ -10,6 +10,10 @@
   "order": 16,
   "tags": ["trie", "prefix", "strings", "autocomplete"],
   "prerequisites": ["trees", "hash-maps", "arrays-and-strings"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["recursion-and-backtracking", "bit-manipulation", "dynamic-programming"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A trie stores words along shared character paths; each node represents a prefix.",

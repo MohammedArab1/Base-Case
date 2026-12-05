@@ -452,6 +452,50 @@ function LessonWorkspace({
             </ul>
           </section>
 
+          {lesson.connections.algorithms.length > 0 ? (
+            <section className="lesson-card">
+              <h3>Algorithms that use this structure</h3>
+              <p className="muted small">
+                Follow these lessons to see the associated algorithms in action.
+              </p>
+              <div className="lesson-connections">
+                {lesson.connections.algorithms.map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    className="lesson-connection"
+                    onClick={() => onOpenLesson(link.id)}
+                  >
+                    <span>{link.title}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {lesson.connections.dataStructures.length > 0 ? (
+            <section className="lesson-card">
+              <h3>Data structures to know first</h3>
+              <p className="muted small">
+                These lessons explain the storage and operations this algorithm relies on.
+              </p>
+              <div className="lesson-connections">
+                {lesson.connections.dataStructures.map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    className="lesson-connection"
+                    onClick={() => onOpenLesson(link.id)}
+                  >
+                    <span>{link.title}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <section className="lesson-card">
             <h3>Complexity cheatsheet</h3>
             <div className="lesson-table-wrap">

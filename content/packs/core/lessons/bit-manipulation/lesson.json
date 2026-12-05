@@ -10,6 +10,10 @@
   "order": 20,
   "tags": ["bit-manipulation", "xor", "binary", "masks"],
   "prerequisites": ["arrays-and-strings", "complexity-and-big-o", "hash-maps"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "hash-maps"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Each bit represents a power of two; binary 1101 is 8 + 4 + 1.",

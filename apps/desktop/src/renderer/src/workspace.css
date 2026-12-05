@@ -1826,6 +1826,40 @@ pre {
   font-weight: 600;
 }
 
+.lesson-connections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lesson-connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-connection:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.lesson-connection span:last-child {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .lesson-check {
   margin-top: 28px;
   padding-top: 16px;

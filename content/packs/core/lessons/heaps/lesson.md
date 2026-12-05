@@ -107,15 +107,3 @@ Every value enters and leaves once, and each heap operation is `O(log k)`. The t
 ## When not to use a heap
 
 If you need the full sorted order, sort. If you need arbitrary lookups by key, use a hash map. If you need range queries, a balanced tree or sorted array may be better. A heap answers one question extremely well: **what is the current extreme?**
-
-## Algorithms to learn with heaps
-
-- **Heapify** — Build a heap from an array in `O(n)` by bubbling down from the middle. This is the preprocessing step for many heap problems.
-- **Top-k selection** — Keep a size-`k` heap instead of sorting everything. Use a min-heap for the `k` largest and a max-heap for the `k` smallest.
-- **K-way merge** — Put the head of each sorted list in a heap and repeatedly take the smallest. This merges `k` streams in `O(n log k)`.
-- **Scheduling and greedy choices** — Use a heap when you repeatedly need the earliest deadline, cheapest option, or shortest job. **Join Sticks** is one example.
-- **Median stream** — Keep a max-heap for the lower half and a min-heap for the upper half; balance their sizes after each insertion.
-- **Dijkstra's shortest path** — A min-heap of `(distance, node)` pairs repeatedly extracts the closest unvisited node. This is the weighted-graph extension of BFS.
-- **Best-first search** — Heaps are the engine behind algorithms that always expand the most promising candidate next.
-
-If the problem says "smallest," "largest," "closest," "next best," or "merge sorted streams," a heap is a strong candidate.

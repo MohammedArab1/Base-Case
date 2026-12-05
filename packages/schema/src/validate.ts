@@ -621,6 +621,29 @@ async function validateLesson(
     }
   }
 
+  const relatedSlugs = [
+    ...(lesson.connections?.dataStructures ?? []),
+    ...(lesson.connections?.algorithms ?? []),
+  ]
+
+  for (const related of relatedSlugs) {
+    if (!lessonSlugs.has(related)) {
+      issues.push({
+        code: 'schema',
+        path: manifestPath,
+        message: `Related lesson "${related}" is not listed in lessons`,
+      })
+    }
+
+    if (related === slug) {
+      issues.push({
+        code: 'schema',
+        path: manifestPath,
+        message: 'A lesson cannot link to itself',
+      })
+    }
+  }
+
   for (const problem of lesson.exercises.problems) {
     if (!manifest.problems.includes(problem)) {
       issues.push({

@@ -355,6 +355,25 @@ export const lessonSchema = {
       uniqueItems: true,
       items: { type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' },
     },
+    connections: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['dataStructures', 'algorithms'],
+      properties: {
+        dataStructures: {
+          type: 'array',
+          maxItems: 12,
+          uniqueItems: true,
+          items: { type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' },
+        },
+        algorithms: {
+          type: 'array',
+          maxItems: 12,
+          uniqueItems: true,
+          items: { type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' },
+        },
+      },
+    },
     content: { type: 'string', pattern: relativeFilePathPattern },
     keyPoints: { type: 'array', minItems: 3, items: { type: 'string', minLength: 1 } },
     complexity: {

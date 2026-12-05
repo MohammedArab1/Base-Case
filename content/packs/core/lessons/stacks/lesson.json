@@ -10,6 +10,10 @@
   "order": 9,
   "tags": ["stack", "monotonic-stack", "parsing", "next-greater"],
   "prerequisites": ["arrays-and-strings"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["recursion-and-backtracking", "graph-algorithms", "matrix-traversal"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A stack exposes only the most recent item: push, pop, and peek are O(1).",

@@ -10,6 +10,10 @@
   "order": 11,
   "tags": ["linked-list", "pointers", "two-pointers", "dummy-node"],
   "prerequisites": ["arrays-and-strings", "two-pointers"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["two-pointers", "sorting", "recursion-and-backtracking"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Each node stores a value and a next pointer; there is no index arithmetic.",

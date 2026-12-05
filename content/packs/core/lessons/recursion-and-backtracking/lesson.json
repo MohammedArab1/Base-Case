@@ -10,6 +10,16 @@
   "order": 12,
   "tags": ["recursion", "backtracking", "subsets", "permutations", "pruning"],
   "prerequisites": ["stacks", "complexity-and-big-o", "arrays-and-strings", "hash-maps"],
+  "connections": {
+    "dataStructures": [
+      "stacks",
+      "arrays-and-strings",
+      "hash-maps",
+      "trees",
+      "graphs-and-traversal"
+    ],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Every recursive function needs a base case and a recursive case that makes progress.",

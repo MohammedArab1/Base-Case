@@ -10,6 +10,15 @@
   "order": 21,
   "tags": ["matrix", "simulation", "grids", "bfs", "dfs"],
   "prerequisites": ["graphs-and-traversal", "arrays-and-strings", "queues-and-deques"],
+  "connections": {
+    "dataStructures": [
+      "arrays-and-strings",
+      "graphs-and-traversal",
+      "queues-and-deques",
+      "hash-maps"
+    ],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A matrix is an array of rows; index it as grid[row][column].",

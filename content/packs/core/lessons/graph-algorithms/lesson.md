@@ -135,14 +135,3 @@ Union-find does not preserve distances or paths. If the question asks "how far" 
 > Topological sort answers "what order?" Union-find answers "same group?"
 
 If you can name which of those two questions the problem is asking, the algorithm choice is usually settled.
-
-## Data structures to know first
-
-- **Graphs and Traversal** — You need adjacency lists, directed edges, indegree, and the DFS/BFS mental model. This is the direct prerequisite.
-- **Queues and Deques** — Kahn's algorithm uses a queue of ready nodes.
-- **Stacks** — DFS-based topological sort uses recursion or an explicit stack.
-- **Hash Maps and Sets** — Adjacency maps, visited sets, and grouping structures are all hash-based.
-- **Arrays** — Indegree counts and union-find parent arrays are indexed arrays.
-- **Heaps** — Not required for topological sort or union-find, but Dijkstra's shortest path uses a priority queue. If you continue to weighted graphs, heaps are the next structure to review.
-
-If you know how to build an adjacency list and run BFS or DFS, you have the foundation for both algorithms.

@@ -145,15 +145,3 @@ Before you change a pointer, answer two questions:
 2. Have I saved a reference to them?
 
 If the answer to the first is "the rest of the list" and the second is "no," save `current.next` first. Most linked-list bugs are lost references, not complicated logic.
-
-## Algorithms to learn with linked lists
-
-- **Reversal** — Change each `next` pointer while saving the rest of the list. This is the foundation for many pointer problems.
-- **Merge two sorted lists** — Compare heads and relink nodes. This is the merge step in merge sort.
-- **Fast and slow pointers** — Find the middle, detect a cycle, or locate the start of a cycle. This is a specialized two-pointer scan.
-- **Dummy-node deletion** — Remove nodes without special-casing the head. The dummy gives the first real node a predecessor.
-- **Palindrome and reorder checks** — Combine fast/slow pointers with reversal or a stack to compare the two halves.
-- **LRU cache** — A hash map plus a doubly linked list gives `O(1)` lookup and `O(1)` move-to-front. This is a common design exercise.
-- **Merge sort on linked lists** — Splitting and merging works naturally because the merge step only changes pointers.
-
-If a problem gives you a chain of nodes and asks you to rearrange, remove, or compare pieces, start by drawing the pointers.

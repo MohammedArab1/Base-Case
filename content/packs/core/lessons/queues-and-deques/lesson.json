@@ -10,6 +10,10 @@
   "order": 10,
   "tags": ["queue", "deque", "bfs", "sliding-window"],
   "prerequisites": ["arrays-and-strings", "sliding-window"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": ["graph-algorithms", "sliding-window", "matrix-traversal"]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A queue adds at the back and removes from the front: FIFO.",

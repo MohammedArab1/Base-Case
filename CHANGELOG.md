@@ -22,9 +22,9 @@ semantic versioning once releases begin.
 - Reference search prioritizes exact symbol matches, and large reference packs
   are capped in the unfiltered list until the user searches.
 - Rewrote the 22 foundation, data-structure, and algorithm lessons in clearer,
-  more contextual language. Data-structure lessons now list the algorithms that
-  use them, algorithm lessons list the data structures to learn first, and
-  prerequisite links were expanded to match.
+  more contextual language. Data-structure lessons now link to their associated
+  algorithms in the lesson sidebar, and algorithm lessons link to the data
+  structures they rely on. Prerequisite links were expanded to match.
 
 ### Fixed
 

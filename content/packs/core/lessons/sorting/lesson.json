@@ -10,6 +10,10 @@
   "order": 7,
   "tags": ["sorting", "divide-and-conquer", "comparators", "stability"],
   "prerequisites": ["complexity-and-big-o", "arrays-and-strings"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "linked-lists", "heaps"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Sorting usually costs O(n log n) and unlocks binary search, two pointers, and adjacent-duplicate checks.",

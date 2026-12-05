@@ -10,6 +10,10 @@
   "order": 4,
   "tags": ["two-pointers", "arrays", "strings", "linked-list"],
   "prerequisites": ["arrays-and-strings"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "linked-lists", "hash-maps"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Two pointers work when moving one pointer can safely discard a whole set of candidates.",

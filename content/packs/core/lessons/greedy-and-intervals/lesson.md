@@ -89,13 +89,3 @@ In those cases use dynamic programming or a graph algorithm.
 > "I sort by ______, then greedily take ______. This is safe because ______."
 
 If the last blank is hard to fill, you have found the real problem: the greedy choice is a guess.
-
-## Data structures to know first
-
-- **Arrays and Strings** — Intervals are usually arrays of pairs, and most greedy scans read them in order.
-- **Hash Maps and Sets** — Frequency counting and "seen" checks support greedy decisions.
-- **Heaps** — When you repeatedly need the earliest deadline, smallest cost, or shortest remaining job, a min-heap is the natural tool.
-
-The algorithm lessons that pair with these are **Sorting** (to create order), **Two Pointers** (for interval scans), and **Dynamic Programming** (the fallback when greediness fails).
-
-If you can sort the data and state the exchange argument, you are ready to test a greedy idea.

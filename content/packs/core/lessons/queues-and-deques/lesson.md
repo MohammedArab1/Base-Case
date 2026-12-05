@@ -115,14 +115,3 @@ You rarely need to implement one in an interview, but recognizing the idea helps
 ## Queues in system design
 
 Queues are not only for graph traversal. A message queue between services smooths bursts, retries failed work, and decouples producers from consumers. The same FIFO idea becomes a reliability tool. You will see it again in the system design lessons.
-
-## Algorithms to learn with queues and deques
-
-- **Breadth-first search** — Visit a graph in distance order and find shortest paths when every edge has the same cost. This is the main use of a queue in coding interviews.
-- **Level-order tree traversal** — Process one depth at a time by capturing the queue size. Practice with **Level Lines** and **Right View**.
-- **Multi-source BFS** — Put every starting point in the queue at once. This computes distance to the nearest source, as in **Orange Rot** and **Nearest Zero**.
-- **Topological sort with Kahn's algorithm** — Repeatedly take nodes with no remaining prerequisites; the queue holds the ready nodes. This appears in the graph-algorithms lesson.
-- **Sliding-window maximum** — A monotonic deque keeps the largest candidate at the front while stale indices leave from the back. Practice with **Window Max**.
-- **Task scheduling and rate limiting** — A queue or deque can model work waiting for a worker or requests waiting for a time slot.
-
-If the problem says "process in arrival order," "shortest number of steps," or "one level at a time," a queue should be one of your first guesses.

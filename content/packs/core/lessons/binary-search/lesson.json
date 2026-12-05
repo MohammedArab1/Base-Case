@@ -10,6 +10,10 @@
   "order": 8,
   "tags": ["binary-search", "sorted", "search-space", "off-by-one"],
   "prerequisites": ["sorting", "complexity-and-big-o", "arrays-and-strings"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "binary-search-trees"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Binary search needs a monotonic property: one side can be ruled out at every step.",

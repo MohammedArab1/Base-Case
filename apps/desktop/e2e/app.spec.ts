@@ -677,6 +677,49 @@ test('learns a lesson, asks for clarification, and opens linked practice', async
   }
 })
 
+test('opens related lessons from the lesson sidebar', async () => {
+  const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-related-'))
+  let launched: LaunchedApp | null = null
+
+  try {
+    launched = await launchApp(userDataDirectory)
+    const page = launched.page
+
+    await completeOnboarding(page, 'python')
+
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Learn' })
+      .click()
+    await page.getByRole('searchbox', { name: 'Search lessons' }).fill('trie')
+    await page.getByRole('button', { name: /Tries/ }).click()
+
+    await expect(page.getByRole('heading', { name: 'Tries', level: 2, exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Algorithms that use this structure' }),
+    ).toBeVisible()
+    await page
+      .locator('.lesson-connections')
+      .getByRole('button', { name: /Bit Manipulation/ })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'Bit Manipulation', level: 2, exact: true }),
+    ).toBeVisible()
+
+    await expect(page.getByRole('heading', { name: 'Data structures to know first' })).toBeVisible()
+    await page
+      .locator('.lesson-connections')
+      .getByRole('button', { name: /Hash Maps and Sets/ })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'Hash Maps and Sets', level: 2, exact: true }),
+    ).toBeVisible()
+  } finally {
+    await launched?.app.close().catch(() => undefined)
+    rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  }
+})
+
 test('renders Mermaid diagrams in lessons', async () => {
   const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-mermaid-'))
   let launched: LaunchedApp | null = null

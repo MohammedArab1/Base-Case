@@ -10,6 +10,16 @@
   "order": 3,
   "tags": ["hash-map", "hash-set", "counting", "lookup"],
   "prerequisites": ["arrays-and-strings"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": [
+      "two-pointers",
+      "sliding-window",
+      "prefix-sums",
+      "recursion-and-backtracking",
+      "dynamic-programming"
+    ]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A hash map stores key-value pairs and gives average O(1) lookup, insert, and delete.",

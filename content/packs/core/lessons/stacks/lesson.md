@@ -102,14 +102,3 @@ A monotonic increasing stack gives both boundaries in one pass. When a shorter b
 ## A stack is a behavior, not a specific type
 
 In Python, a list is a stack with `append` and `pop`. In JavaScript, an array is a stack with `push` and `pop`. In a linked list, the head is the top. The important part is the rule: **only the most recent item is visible**.
-
-## Algorithms to learn with stacks
-
-- **Balanced brackets** — Push openers and pop on closers. The stack remembers what still needs to be closed.
-- **Expression evaluation** — Postfix and prefix expressions are evaluated by pushing operands and popping them for operators. Practice with **Postfix Ledger**.
-- **Monotonic stack** — Find the next greater or smaller element, daily temperatures, or the largest rectangle in a histogram. Practice with **Warmer Days** and **Histogram Area**.
-- **Iterative depth-first search** — Replace recursion with an explicit stack when you want to control the traversal order or avoid call-stack limits. This connects to the graph and tree lessons.
-- **Backtracking and undo** — The call stack and an explicit choice stack both follow LIFO. The recursion lesson uses this idea heavily.
-- **Tree traversals** — Preorder, inorder, and postorder can all be written with an explicit stack. The recursive versions are usually easier, but the stack version shows what the call stack is doing.
-
-If a problem asks for the nearest previous item, the most recent unmatched item, or a nested match, a stack is usually the right first guess.

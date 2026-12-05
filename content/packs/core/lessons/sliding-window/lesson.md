@@ -136,12 +136,3 @@ Before coding, say:
 > "The window is the longest/shortest range such that ______, and I can update ______ when an item enters or leaves."
 
 If the blank is not cheap to update, the sliding window is not the right tool yet.
-
-## Data structures to know first
-
-- **Arrays and Strings** — You need a sequence with a left and right index, and you need to be comfortable with index ranges and loops.
-- **Hash Maps and Sets** — Most character-count windows use a frequency map. If hash-map lookups still feel unfamiliar, review that lesson before this one.
-- **Queues and Deques** — Not required for every window, but a monotonic deque is the clean way to solve window maximum. The queues lesson comes later in the track; you can treat the deque part as a preview.
-- **Two Pointers** — A sliding window is a special kind of two-pointer scan. The difference is that both pointers move in the same direction and the range between them is the thing you care about.
-
-If you know how to scan an array and update a count map, you have enough to start.

@@ -16,6 +16,16 @@
     "hash-maps",
     "arrays-and-strings"
   ],
+  "connections": {
+    "dataStructures": [
+      "graphs-and-traversal",
+      "queues-and-deques",
+      "stacks",
+      "hash-maps",
+      "arrays-and-strings"
+    ],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A topological order places every directed edge from earlier to later; cycles make it impossible.",

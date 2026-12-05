@@ -60,16 +60,17 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 - Done:
   - Rewrote all 22 foundation, data-structure, and algorithm lessons with more
     context, plain-language explanations, and a “20% you need” summary.
-  - Added explicit “Algorithms to learn with this structure” sections to every
-    data-structure lesson.
-  - Added “Data structures to know first” sections to every algorithm lesson.
+  - Added structured `connections` data to the coding lessons and rendered it
+    as clickable “Algorithms that use this structure” and “Data structures to
+    know first” cards in the lesson sidebar.
   - Expanded prerequisite links, summaries, key points, and reading times to
     match the new content.
-  - Documented the connection requirement in the lesson authoring guide.
+  - Documented the connection field and sidebar behavior in the lesson
+    authoring guide.
 - Tests run:
   - `pnpm content:validate`, `pnpm mermaid:check`
   - `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`
-  - Playwright Learn and Mermaid lesson flows
+  - Playwright Learn, related-lesson navigation, and Mermaid flows
 - Files:
   - `content/packs/core/lessons/*/lesson.md`
   - `content/packs/core/lessons/*/lesson.json`

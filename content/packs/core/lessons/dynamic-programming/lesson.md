@@ -145,14 +145,3 @@ Do not optimize until the full version is correct. A correct `O(n * m)` table is
 6. Then optimize space.
 
 If the state sentence is fuzzy, stop and fix it. Most DP bugs are actually state-definition bugs.
-
-## Data structures to know first
-
-- **Arrays and Strings** — Most DP tables are indexed by position, and many problems operate on sequences.
-- **Hash Maps and Sets** — Memoization often uses a map keyed by the state; frequency maps also appear in counting problems.
-- **Matrix Traversal** — 2D DP is a table walk. If nested rows and columns still feel awkward, practice grid traversal first.
-- **Heaps** — Not required for basic DP, but some optimization problems combine DP with a priority queue or shortest-path idea.
-
-You should also be comfortable with **Recursion and Backtracking** and **Complexity and Big O**: DP starts as a recursive idea, and you need to count states and transitions to estimate the total cost.
-
-If you can write a recursive solution and say what each call represents, you are ready to turn it into a table.

@@ -92,11 +92,3 @@ For a prefix array with a leading zero:
 > `prefix[i]` is the total of the first `i` items, and the range `[left, right)` is `prefix[right] - prefix[left]`.
 
 If you write that sentence down first, the off-by-one errors mostly disappear.
-
-## Data structures to know first
-
-- **Arrays and Strings** — You need to build an array of running totals and index it carefully.
-- **Hash Maps and Sets** — The subarray-counting version stores prefix sums in a frequency map. If map lookups and counts are still fuzzy, review hash maps first.
-- **Matrix Traversal** — The same idea becomes a 2D prefix sum when you need to sum a rectangle inside a grid. You do not need it for this lesson, but it is a natural extension.
-
-If you can build a running total and subtract two positions, you are ready.

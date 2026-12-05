@@ -10,6 +10,10 @@
   "order": 6,
   "tags": ["prefix-sum", "prefix-product", "arrays", "subarrays"],
   "prerequisites": ["arrays-and-strings", "hash-maps"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "hash-maps"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "prefix[i] is the sum of the first i items; the leading zero represents the empty prefix.",

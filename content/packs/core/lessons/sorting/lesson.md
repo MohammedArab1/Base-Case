@@ -110,13 +110,3 @@ Keep comparators simple. A comparator must be consistent: if `a < b` and `b < c`
 After sorting, equal or nearby values are adjacent. That makes duplicates easy to find, binary search possible, and two pointers safe. The cost is usually `O(n log n)` time and, depending on the algorithm, `O(n)` extra space.
 
 If you sort, say so. Then update your complexity and explain what the order lets you do. "I sort by start so overlapping intervals become adjacent" is a complete thought. "I sort because it is usually helpful" is not.
-
-## Data structures to know first
-
-- **Arrays and Strings** — Sorting operates on a sequence, and most interview sorting is done on arrays. You need index access and the ability to compare values.
-- **Linked Lists** — Merge sort works naturally on linked lists because merging only changes pointers. The linked-list lesson is not required for this one, but it shows the same merge idea in a different layout.
-- **Heaps** — A heap is not a sorting algorithm by itself, but it is the tool behind priority queues and `k`-way merge. When sorting everything is wasteful, a heap can keep only the best few items.
-
-You should also be comfortable with **Complexity and Big O**, since sorting is usually the first `O(n log n)` step in a solution.
-
-If you understand how to compare and move items in an array, you can start with this lesson. The rest is about choosing the right order.

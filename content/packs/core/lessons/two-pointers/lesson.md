@@ -83,13 +83,3 @@ Before you write the loop, finish this sentence:
 > "When I move this pointer, I know that ______ can never be part of the answer."
 
 If you cannot fill in the blank, the pointer movement is probably a guess. In an interview, say the invariant out loud. It makes the code easier to trust and easier to review.
-
-## Data structures to know first
-
-Two pointers are simple, but they depend on the layout of the data:
-
-- **Arrays and Strings** — The core requirement. You need index access, a known direction, and often sorted order. If you are comfortable scanning a sequence from both ends, this lesson will feel natural.
-- **Linked Lists** — Fast and slow pointers are one of the main linked-list techniques. The data structure lesson covers the node-and-pointer mechanics; this lesson covers the pattern.
-- **Hash Maps and Sets** — Not required for the classic two-pointer scan, but useful when you need to remember values while scanning, or when order does not help and you need a different approach.
-
-Later, **Sorting** and **Binary Search** build directly on the idea that order lets you discard work.

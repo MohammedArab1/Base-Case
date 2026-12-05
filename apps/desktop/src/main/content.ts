@@ -21,6 +21,7 @@ import type {
   Language,
   LessonDetail,
   LessonExercise,
+  LessonLink,
   LessonSummary,
   ProblemDetail,
   ProblemSummary,
@@ -529,6 +530,17 @@ export class ContentRepository {
       .sort((left, right) => left.order - right.order || left.title.localeCompare(right.title))
   }
 
+  private lessonLinks(packId: string, slugs: readonly string[]): LessonLink[] {
+    return slugs
+      .map((slug) => this.lessons.get(`${packId}/${slug}`))
+      .filter((entry): entry is LoadedLesson => entry !== undefined)
+      .map((entry) => ({
+        id: entry.manifest.id,
+        slug: entry.manifest.slug,
+        title: entry.manifest.title,
+      }))
+  }
+
   getLesson(lessonId: string): LessonDetail {
     const lesson = this.lessons.get(lessonId)
 
@@ -537,14 +549,11 @@ export class ContentRepository {
     }
 
     const packId = lesson.packId
-    const prerequisites = lesson.manifest.prerequisites
-      .map((slug) => this.lessons.get(`${packId}/${slug}`))
-      .filter((entry): entry is LoadedLesson => entry !== undefined)
-      .map((entry) => ({
-        id: entry.manifest.id,
-        slug: entry.manifest.slug,
-        title: entry.manifest.title,
-      }))
+    const prerequisites = this.lessonLinks(packId, lesson.manifest.prerequisites)
+    const connections = lesson.manifest.connections ?? {
+      dataStructures: [],
+      algorithms: [],
+    }
 
     const exercises: LessonExercise[] = [
       ...lesson.manifest.exercises.problems
@@ -575,6 +584,10 @@ export class ContentRepository {
       ...this.lessonSummary(lesson),
       content: lesson.content,
       prerequisites,
+      connections: {
+        dataStructures: this.lessonLinks(packId, connections.dataStructures),
+        algorithms: this.lessonLinks(packId, connections.algorithms),
+      },
       keyPoints: lesson.manifest.keyPoints,
       complexity: lesson.manifest.complexity,
       exercises,

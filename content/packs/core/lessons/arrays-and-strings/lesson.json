@@ -10,6 +10,17 @@
   "order": 2,
   "tags": ["arrays", "strings", "in-place", "complexity"],
   "prerequisites": ["complexity-and-big-o"],
+  "connections": {
+    "dataStructures": [],
+    "algorithms": [
+      "two-pointers",
+      "sliding-window",
+      "prefix-sums",
+      "sorting",
+      "binary-search",
+      "matrix-traversal"
+    ]
+  },
   "content": "lesson.md",
   "keyPoints": [
     "An array stores items in contiguous order, so reading or writing by index is O(1).",

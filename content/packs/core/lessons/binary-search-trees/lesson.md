@@ -132,15 +132,3 @@ The successor is the next value in sorted order, so replacing with it preserves 
 ## The practical warning
 
 A BST is useful when you need ordered operations and the tree stays reasonably balanced. In production, self-balancing variants such as AVL or red-black trees maintain `O(log n)` height. In an interview, say "assuming the tree is balanced" when you quote `O(log n)`, or state the height-based bound `O(h)`.
-
-## Algorithms to learn with binary search trees
-
-- **Search, insert, and delete** — Follow the ordering rule down one path. Deletion is the one with three cases, so practice the two-child case.
-- **Validation** — Carry an allowed range. This is a tree-shaped version of checking that every value is in the right interval.
-- **Kth smallest** — Use inorder traversal, or subtree sizes when the tree supports them.
-- **Successor and predecessor** — Find the next or previous value in sorted order. These are useful for range queries and ordered iteration.
-- **Range queries** — Return all values between two bounds by pruning subtrees that cannot intersect the range.
-- **Lowest common ancestor** — Use the ordering rule to decide which side both values are on.
-- **Balanced-tree operations** — AVL and red-black trees are the production versions that keep height logarithmic. You rarely implement them in an interview, but you should know why they exist.
-
-If the problem asks for ordered data with fast search, insert, and delete, a balanced BST is the general-purpose answer. If balance is not guaranteed, state the height bound honestly.

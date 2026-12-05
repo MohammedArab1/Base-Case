@@ -10,6 +10,10 @@
   "order": 5,
   "tags": ["sliding-window", "strings", "hash-map", "deque"],
   "prerequisites": ["two-pointers", "hash-maps"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "hash-maps", "queues-and-deques"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "A window is a contiguous range; the goal is to update its state when one item enters and one leaves.",

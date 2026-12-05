@@ -127,14 +127,3 @@ The board is the graph; the word is the path constraint.
 4. Is this BFS for distance, DFS for regions, or DP for counts?
 
 Answer those before writing the nested loops.
-
-## Data structures to know first
-
-- **Arrays and Strings** — A matrix is an array of arrays. You need nested indexing and careful row/column ordering.
-- **Graphs and Traversal** — Grid BFS and DFS are graph traversals with cell coordinates as nodes.
-- **Queues and Deques** — BFS uses a queue; multi-source BFS adds every source before the loop starts.
-- **Hash Maps and Sets** — A visited set or a set of blocked cells keeps track of where you have been.
-
-You should also be comfortable with **Recursion and Backtracking** for word-search paths and **Dynamic Programming** for path-counting tables. Those lessons build on the traversal patterns here.
-
-If you can write a bounds check and a four-direction loop, you can start with matrix traversal. The rest is choosing the right traversal shape.

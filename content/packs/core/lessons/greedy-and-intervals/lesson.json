@@ -10,6 +10,10 @@
   "order": 19,
   "tags": ["greedy", "intervals", "sorting", "scheduling"],
   "prerequisites": ["sorting", "two-pointers", "arrays-and-strings", "hash-maps", "heaps"],
+  "connections": {
+    "dataStructures": ["arrays-and-strings", "hash-maps", "heaps"],
+    "algorithms": []
+  },
   "content": "lesson.md",
   "keyPoints": [
     "Greedy works only when you can prove a local choice can be part of an optimal solution.",

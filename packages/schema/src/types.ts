@@ -202,6 +202,11 @@ export interface LessonExerciseRefs {
   readonly designs: readonly string[]
 }
 
+export interface LessonConnections {
+  readonly dataStructures: readonly string[]
+  readonly algorithms: readonly string[]
+}
+
 export interface Lesson {
   readonly schemaVersion: 1
   readonly id: string
@@ -216,6 +221,7 @@ export interface Lesson {
   readonly section?: string
   readonly tags: readonly string[]
   readonly prerequisites: readonly string[]
+  readonly connections?: LessonConnections
   readonly content: string
   readonly keyPoints: readonly string[]
   readonly complexity: readonly LessonComplexityRow[]

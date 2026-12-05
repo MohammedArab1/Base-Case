@@ -119,16 +119,3 @@ If the characters match all the way to the middle, the string is a palindrome. T
 - Is the array sorted? If yes, can I exploit that?
 
 Those four questions usually decide whether the solution is a simple scan, a counting pass, or a two-pointer walk.
-
-## Algorithms to learn with arrays and strings
-
-Arrays and strings are the raw material for several algorithm lessons. You do not need to master all of them before starting, but knowing what each one is for makes the later lessons easier to place.
-
-- **Two Pointers** — Walk from both ends or move two markers at different speeds. Use it for palindromes, pair sums on sorted data, and partitioning. Practice with **Pair Sum**, **Triplet Sum**, and **Color Sort**.
-- **Sliding Window** — Keep a contiguous range and update its state as it moves. Use it for longest/shortest substrings, fixed-size windows, and running statistics. Practice with **Longest Unique Stretch** and **Window Max**.
-- **Prefix Sums** — Precompute running totals so a range sum becomes one subtraction. Use it for repeated range queries and subarray counts. Practice with **Range Ledger** and **Target Totals**.
-- **Sorting** — Put the sequence in order so duplicates become adjacent and binary search or two pointers become possible. Use it whenever order unlocks a simpler scan.
-- **Binary Search** — Halve a sorted range instead of scanning it. Use it for lookup, lower bounds, and answer-space searches.
-- **Matrix Traversal** — Treat a grid as an array of rows and move through it with bounds checks and direction arrays.
-
-If you can comfortably scan a sequence, count values, and update a small amount of state, you are ready for those lessons.

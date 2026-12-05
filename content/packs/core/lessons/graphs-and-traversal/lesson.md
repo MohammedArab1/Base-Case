@@ -160,15 +160,3 @@ Before traversing, write down:
 4. Is the graph a grid?
 
 Those answers choose between DFS, BFS, and a specialized algorithm.
-
-## Algorithms to learn with graphs
-
-- **DFS** — Explore deeply, count components, detect cycles, and enumerate paths.
-- **BFS** — Find shortest paths in unweighted graphs and process nodes by distance.
-- **Multi-source BFS** — Start from every source at once to compute nearest-source distances.
-- **Topological sort** — Order a directed acyclic graph so dependencies come first. The graph-algorithms lesson covers Kahn's algorithm.
-- **Union-find** — Track connected groups and merge them efficiently. The graph-algorithms lesson covers it.
-- **Dijkstra** — Find shortest paths when edges have non-negative weights; the heap lesson explains the priority queue behind it.
-- **Grid flood fill and traversal** — Treat a matrix as a graph of cells. The matrix-traversal lesson builds on this one.
-
-If you can write DFS and BFS from memory and explain when each is appropriate, you have the foundation for the rest of the graph material.

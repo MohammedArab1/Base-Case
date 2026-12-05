@@ -221,9 +221,15 @@ export interface LessonCheckQuestion {
   readonly answer: string
 }
 
+export interface LessonConnections {
+  readonly dataStructures: readonly LessonLink[]
+  readonly algorithms: readonly LessonLink[]
+}
+
 export interface LessonDetail extends LessonSummary {
   readonly content: string
   readonly prerequisites: readonly LessonLink[]
+  readonly connections: LessonConnections
   readonly keyPoints: readonly string[]
   readonly complexity: readonly LessonComplexityRow[]
   readonly exercises: readonly LessonExercise[]

@@ -117,12 +117,3 @@ Before coding, complete this:
 > "Everything before `low` is ______, and everything from `high` onward is ______."
 
 For a standard search, the blanks are "too small" and "too large." For a lower-bound search, the blank might be "known to be less than the target." If you cannot fill them in, the loop condition is not ready yet.
-
-## Data structures to know first
-
-- **Arrays and Strings** — The basic version searches an indexed, sorted sequence. You need to read values by index and move two boundaries.
-- **Trees and Binary Search Trees** — A BST is the tree-shaped version of the same "discard half" idea. You do not need it for this lesson, but it is a natural next step.
-
-You should also be comfortable with **Sorting** and **Complexity and Big O**: binary search only works when order gives you a monotonic range, and its cost is logarithmic because each step halves the work.
-
-If you can maintain two boundaries and state what is true outside them, you are ready.
