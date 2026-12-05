@@ -135,7 +135,7 @@ export class JudgeClient {
   async status(): Promise<JudgeStatus> {
     try {
       await this.ensureStarted()
-      const runtimes = await this.request<Record<string, RuntimeInfo>>('doctor', {}, 10_000)
+      const runtimes = await this.request<Record<string, RuntimeInfo>>('doctor', {}, 30_000)
       const hello = this.hello
 
       if (!hello) {
@@ -265,7 +265,9 @@ export class JudgeClient {
     })
 
     try {
-      const hello = await this.send<HelloResult>('hello', {}, 5_000)
+      // The sidecar probes system runtimes before answering hello. Allow a
+      // cold Windows JVM start to finish instead of reporting the judge as down.
+      const hello = await this.send<HelloResult>('hello', {}, 30_000)
 
       if (!isSupportedProtocolVersion(hello.protocolVersion)) {
         throw new JudgeProtocolError(
