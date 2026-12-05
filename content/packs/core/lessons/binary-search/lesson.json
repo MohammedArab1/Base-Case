@@ -4,18 +4,19 @@
   "slug": "binary-search",
   "title": "Binary Search",
   "category": "algorithm",
-  "summary": "Halve the search range at every step, whether you are looking through a sorted array or through a range of possible answers.",
+  "summary": "How to halve a search space safely, whether you are looking for an index in a sorted array or the smallest answer that satisfies a condition.",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 15,
   "order": 8,
   "tags": ["binary-search", "sorted", "search-space", "off-by-one"],
-  "prerequisites": ["sorting", "complexity-and-big-o"],
+  "prerequisites": ["sorting", "complexity-and-big-o", "arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "Binary search needs a range where one side is definitely wrong and the other may contain the answer.",
-    "Use a half-open range [low, high) or a closed range [low, high], and keep the same convention throughout.",
-    "Compute the midpoint without overflowing in fixed-width languages.",
-    "The same pattern can search for a threshold answer, not just an index."
+    "Binary search needs a monotonic property: one side can be ruled out at every step.",
+    "Choose half-open [low, high) or closed [low, high] and keep the same convention throughout.",
+    "Use low + (high - low) / 2 to avoid overflow in fixed-width languages.",
+    "The answer-space version searches possible values, not array indices, and needs a monotonic check.",
+    "Write the invariant sentence before the loop; most bugs are range-convention mistakes."
   ],
   "complexity": [
     {

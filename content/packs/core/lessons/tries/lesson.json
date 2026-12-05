@@ -4,18 +4,19 @@
   "slug": "tries",
   "title": "Tries",
   "category": "data-structure",
-  "summary": "A tree of characters that makes prefix questions and autocomplete natural.",
+  "summary": "How a prefix tree stores words character by character, making prefix queries independent of dictionary size, and when a hash set is simpler.",
   "difficulty": "medium",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 14,
   "order": 16,
   "tags": ["trie", "prefix", "strings", "autocomplete"],
-  "prerequisites": ["trees", "hash-maps"],
+  "prerequisites": ["trees", "hash-maps", "arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "Each edge in a trie represents one character; a path from the root spells a prefix.",
-    "A node can mark the end of a word or store a count of words that pass through it.",
-    "Insert, search, and prefix checks cost O(L), where L is the length of the word or prefix.",
-    "Tries share prefixes, so many words can be stored with less duplication than a list of full strings."
+    "A trie stores words along shared character paths; each node represents a prefix.",
+    "Insert and search cost O(L) for a word of length L.",
+    "A terminal flag marks a complete word; a counter can count words under a prefix.",
+    "Tries shine for autocomplete, prefix counts, word search, and XOR bit queries.",
+    "For exact membership only, a hash set is usually simpler and smaller."
   ],
   "complexity": [
     {

@@ -4,18 +4,20 @@
   "slug": "heaps",
   "title": "Heaps and Priority Queues",
   "category": "data-structure",
-  "summary": "Keep the smallest or largest item available without keeping the whole collection sorted.",
+  "summary": "How a priority queue keeps the current extreme cheap, and the patterns—top-k, k-way merge, scheduling, shortest paths—that rely on it.",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 15,
   "order": 15,
   "tags": ["heap", "priority-queue", "top-k", "streaming"],
   "prerequisites": ["trees", "arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "A min-heap keeps the smallest item at the root; a max-heap keeps the largest.",
+    "A heap keeps the min or max at the root without fully sorting the data.",
     "Push and pop are O(log n); peek is O(1).",
-    "A heap is a complete binary tree stored in an array, so it needs no node objects.",
-    "A size-k heap is the standard way to find the top k items in O(n log k) time."
+    "A complete binary tree can be stored in an array using parent/child index arithmetic.",
+    "A size-k heap finds the k largest or smallest values in O(n log k).",
+    "Heaps power top-k, k-way merge, scheduling, median streams, and Dijkstra.",
+    "If you need the full sorted order, sort; a heap is for the current extreme."
   ],
   "complexity": [
     {

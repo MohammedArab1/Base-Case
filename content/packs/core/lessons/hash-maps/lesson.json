@@ -4,18 +4,20 @@
   "slug": "hash-maps",
   "title": "Hash Maps and Sets",
   "category": "data-structure",
-  "summary": "How to turn a slow search into a fast lookup by remembering what you have already seen.",
+  "summary": "How to replace repeated searching with one lookup, and the patterns—complements, counts, groups, and prefix sums—that depend on it.",
   "difficulty": "easy",
-  "estimatedMinutes": 11,
+  "estimatedMinutes": 14,
   "order": 3,
   "tags": ["hash-map", "hash-set", "counting", "lookup"],
   "prerequisites": ["arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "A hash map stores key-value pairs and usually gives average O(1) lookup, insert, and delete.",
-    "A hash set is a hash map that only remembers keys; use it for membership questions.",
-    "The worst case is O(n) when many keys collide, but well-distributed keys make that rare.",
-    "The common interview move is to store each value as you scan so you never need to scan backwards."
+    "A hash map stores key-value pairs and gives average O(1) lookup, insert, and delete.",
+    "A hash set is just the keys; use it when the question is “have I seen this?”",
+    "The average bound depends on a good hash function; collisions can degrade it to O(n).",
+    "Store the smallest useful value: a boolean for seen, an index for position, a count for frequency.",
+    "Check before insert when the current item must not pair with itself.",
+    "The usual interview move is to remember something on the first pass so you never scan backwards."
   ],
   "complexity": [
     {

@@ -4,18 +4,19 @@
   "slug": "recursion-and-backtracking",
   "title": "Recursion and Backtracking",
   "category": "algorithm",
-  "summary": "Solve a problem by solving a smaller copy of itself, then undo choices when you need to explore alternatives.",
+  "summary": "How to solve a problem by trusting a smaller copy of itself, and how to explore choices without losing track of what you have already used.",
   "difficulty": "medium",
-  "estimatedMinutes": 13,
+  "estimatedMinutes": 16,
   "order": 12,
   "tags": ["recursion", "backtracking", "subsets", "permutations", "pruning"],
-  "prerequisites": ["stacks", "complexity-and-big-o"],
+  "prerequisites": ["stacks", "complexity-and-big-o", "arrays-and-strings", "hash-maps"],
   "content": "lesson.md",
   "keyPoints": [
-    "Every recursive function needs a base case and a smaller recursive case.",
-    "The call stack uses O(depth) space even when you allocate nothing explicitly.",
+    "Every recursive function needs a base case and a recursive case that makes progress.",
+    "The call stack stores the waiting calls; recursion uses O(depth) extra space.",
     "Backtracking is choose, explore, then unchoose.",
-    "Pruning skips branches that cannot produce a valid answer, often turning an impossible search into a practical one."
+    "Copy a mutable path before saving it, or every answer will point to the same list.",
+    "Pruning cuts branches that cannot possibly succeed."
   ],
   "complexity": [
     {

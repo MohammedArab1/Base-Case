@@ -4,18 +4,20 @@
   "slug": "linked-lists",
   "title": "Linked Lists",
   "category": "data-structure",
-  "summary": "Nodes connected by pointers: cheap to rearrange, expensive to index, and full of pointer-update traps.",
+  "summary": "How pointer-connected nodes trade index access for cheap local rearrangements, and the pointer patterns that prevent lost nodes and cycles.",
   "difficulty": "easy",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "order": 11,
   "tags": ["linked-list", "pointers", "two-pointers", "dummy-node"],
-  "prerequisites": ["arrays-and-strings"],
+  "prerequisites": ["arrays-and-strings", "two-pointers"],
   "content": "lesson.md",
   "keyPoints": [
-    "Each node stores a value and a pointer to the next node; there is no index arithmetic.",
-    "Finding a node by position is O(n), but inserting or removing after a known node is O(1).",
-    "A dummy head removes special cases when the first node may change.",
-    "Fast and slow pointers find the middle and detect cycles without extra memory."
+    "Each node stores a value and a next pointer; there is no index arithmetic.",
+    "Access by position is O(n), but inserting or removing after a known node is O(1).",
+    "Save current.next before changing it, or you lose the rest of the list.",
+    "A dummy head removes special cases when the first node can change.",
+    "Fast and slow pointers find the middle and detect cycles without extra memory.",
+    "Draw the nodes and arrows before coding; pointer bugs are easier to see on paper."
   ],
   "complexity": [
     {

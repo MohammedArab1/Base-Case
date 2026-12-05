@@ -648,7 +648,7 @@ test('learns a lesson, asks for clarification, and opens linked practice', async
 
     await page.getByRole('searchbox', { name: 'Search lessons' }).fill('trie')
     await page.getByRole('button', { name: /Tries/ }).click()
-    await expect(page.getByRole('heading', { name: 'Tries', level: 2 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Tries', level: 2, exact: true })).toBeVisible()
     await expect(page.locator('.lesson-article')).toContainText('prefix tree')
     await expect(page.getByText('Complexity cheatsheet')).toBeVisible()
 

@@ -4,19 +4,19 @@
   "slug": "prefix-sums",
   "title": "Prefix Sums and Prefix Products",
   "category": "algorithm",
-  "summary": "Precompute running totals so any range sum becomes a subtraction instead of a scan.",
+  "summary": "How a running total turns repeated range-sum questions into one subtraction, and how a map extends the idea to counting subarrays.",
   "difficulty": "medium",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 14,
   "order": 6,
   "tags": ["prefix-sum", "prefix-product", "arrays", "subarrays"],
   "prerequisites": ["arrays-and-strings", "hash-maps"],
   "content": "lesson.md",
   "keyPoints": [
-    "A prefix array stores the total of everything before each index.",
-    "The sum of a range is prefix[right] - prefix[left], which is O(1) after O(n) preprocessing.",
-    "Prefix arrays use half-open ranges: [left, right) is prefix[right] - prefix[left].",
-    "A prefix sum plus a hash map counts subarrays with a target sum in one pass.",
-    "Prefix and suffix products can replace division when zeroes make division unsafe."
+    "prefix[i] is the sum of the first i items; the leading zero represents the empty prefix.",
+    "The sum of [left, right) is prefix[right] - prefix[left].",
+    "With a frequency map of earlier prefixes, you can count subarrays that sum to a target in one pass.",
+    "The same left/right pass idea avoids division in Product Except.",
+    "Write the invariant first; most prefix-sum bugs are off-by-one errors."
   ],
   "complexity": [
     {

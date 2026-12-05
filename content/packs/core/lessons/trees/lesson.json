@@ -4,18 +4,19 @@
   "slug": "trees",
   "title": "Trees and Traversals",
   "category": "data-structure",
-  "summary": "A hierarchy of nodes that turns nested structure into simple recursive questions.",
+  "summary": "How hierarchical data is organized, how the three depth-first orders differ, and how to choose between DFS and level-order BFS.",
   "difficulty": "easy",
-  "estimatedMinutes": 13,
+  "estimatedMinutes": 17,
   "order": 13,
   "tags": ["trees", "dfs", "bfs", "recursion", "traversal"],
   "prerequisites": ["recursion-and-backtracking", "queues-and-deques"],
   "content": "lesson.md",
   "keyPoints": [
-    "A tree has a root and no cycles; every non-root node has exactly one parent.",
-    "Preorder, inorder, and postorder traversals differ in when the current node is visited.",
-    "Level-order traversal uses a queue and visits nodes by depth.",
-    "Most tree problems are a recursive question about the left and right subtrees plus a decision at the current node."
+    "A tree has a root, parent/child edges, leaves, depth, and height; there are no cycles.",
+    "Preorder visits node-first, inorder visits left-node-right, and postorder visits children-first.",
+    "Inorder on a BST produces sorted values.",
+    "Level order uses a queue and processes one depth at a time.",
+    "Most tree problems combine a base case, two recursive calls, and a rule for combining their results."
   ],
   "complexity": [
     {

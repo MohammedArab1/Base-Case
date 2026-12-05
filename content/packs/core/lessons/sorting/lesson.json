@@ -4,19 +4,19 @@
   "slug": "sorting",
   "title": "Sorting",
   "category": "algorithm",
-  "summary": "Put data in order so that comparisons, merging, and searching become simple and fast.",
+  "summary": "Why ordering the input is often the first move, how merge, quick, and counting sort differ, and how to choose a comparator without subtle bugs.",
   "difficulty": "medium",
-  "estimatedMinutes": 13,
+  "estimatedMinutes": 16,
   "order": 7,
   "tags": ["sorting", "divide-and-conquer", "comparators", "stability"],
   "prerequisites": ["complexity-and-big-o", "arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "Comparison sorting cannot beat O(n log n) in the general case.",
-    "Merge sort splits, sorts, and merges; it is stable and predictable at O(n log n).",
-    "Quick sort partitions around a pivot; it is fast in practice but has an O(n²) worst case.",
-    "Counting sort avoids comparisons when values come from a small integer range.",
-    "A custom comparator is often the whole solution to an interval or scheduling problem."
+    "Sorting usually costs O(n log n) and unlocks binary search, two pointers, and adjacent-duplicate checks.",
+    "Merge sort splits, sorts, and merges; it is stable and guarantees O(n log n).",
+    "Quick sort partitions around a pivot; average O(n log n), worst O(n²) with bad pivots.",
+    "Counting sort is linear when the value range is small.",
+    "A comparator must be consistent; sort by start or end depending on the question."
   ],
   "complexity": [
     {

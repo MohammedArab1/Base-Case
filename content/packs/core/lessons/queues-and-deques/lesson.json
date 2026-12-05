@@ -4,18 +4,19 @@
   "slug": "queues-and-deques",
   "title": "Queues and Deques",
   "category": "data-structure",
-  "summary": "First in, first out for fair ordering and breadth-first search; two-ended access for window extremes.",
+  "summary": "How first-in-first-out storage makes breadth-first search fair, and how a deque adds both-end access for sliding-window and scheduling problems.",
   "difficulty": "easy",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 15,
   "order": 10,
   "tags": ["queue", "deque", "bfs", "sliding-window"],
   "prerequisites": ["arrays-and-strings", "sliding-window"],
   "content": "lesson.md",
   "keyPoints": [
-    "A queue adds at the back and removes from the front, so the earliest item is handled first.",
-    "Breadth-first search uses a queue to visit nodes in order of distance.",
-    "A deque supports push and pop at both ends in O(1).",
-    "A monotonic deque keeps window maxima or minima without rescanning."
+    "A queue adds at the back and removes from the front: FIFO.",
+    "BFS uses a queue to visit nodes in order of distance.",
+    "Mark nodes visited when enqueuing, not when dequeuing, to avoid duplicate work.",
+    "Capture the queue size to process a tree level by level.",
+    "A deque supports both ends and powers the monotonic window maximum."
   ],
   "complexity": [
     {

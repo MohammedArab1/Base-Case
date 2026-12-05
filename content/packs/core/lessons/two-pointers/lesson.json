@@ -4,18 +4,20 @@
   "slug": "two-pointers",
   "title": "Two Pointers",
   "category": "algorithm",
-  "summary": "Walk a sequence from both ends, or with two different speeds, to avoid a nested loop.",
+  "summary": "A technique for replacing nested pair checks with two moving markers, and the ordering or structure that makes each move safe.",
   "difficulty": "easy",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 14,
   "order": 4,
   "tags": ["two-pointers", "arrays", "strings", "linked-list"],
   "prerequisites": ["arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "Two pointers replace a nested search when moving each pointer can safely discard part of the input.",
-    "Opposite-end pointers work well on sorted data or when comparing mirrored positions.",
-    "Fast and slow pointers detect cycles and find the middle of a linked list without extra memory.",
-    "The hard part is proving that a discarded region can never contain the answer."
+    "Two pointers work when moving one pointer can safely discard a whole set of candidates.",
+    "Opposite-end pointers suit sorted arrays, pair sums, and palindromes.",
+    "Same-direction pointers suit partitioning, compaction, and fast/slow scans.",
+    "Fast and slow pointers find the middle or a cycle in a linked list with O(1) extra space.",
+    "If order does not let you discard candidates, a hash map may be the better tool.",
+    "Write down the invariant before the loop: what have you already ruled out?"
   ],
   "complexity": [
     {

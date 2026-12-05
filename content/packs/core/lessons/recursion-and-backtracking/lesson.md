@@ -2,6 +2,17 @@
 
 Recursion is a function that calls itself on a smaller version of the same problem. Backtracking is recursion that tries a choice, explores it, and then undoes it.
 
+The mental shift is to stop tracing every call in your head and instead ask: **if the smaller problem were already solved, how would I solve this one?** That question is the heart of every recursive solution. Backtracking adds a second question: **how do I clean up after trying a choice?**
+
+## The 20% you need
+
+- Every recursive function needs a base case and a recursive case that makes progress.
+- The call stack stores the waiting calls; recursion uses `O(depth)` extra space.
+- Backtracking is choose, explore, then unchoose.
+- Copy a mutable path before saving it, or every answer will point to the same list.
+- Pruning cuts branches that cannot possibly succeed.
+- If the problem naturally splits into smaller copies, recursion is usually the clearest tool.
+
 ## The two required parts
 
 Every recursive function needs:
@@ -18,6 +29,8 @@ countdown(n):
 ```
 
 If the input does not get smaller, the calls never stop and the stack runs out of room.
+
+The base case is not just a stopping condition. It is the smallest version of the problem whose answer you already know. If you cannot state that answer, the recursion is not ready.
 
 ## The call stack
 
@@ -98,3 +111,13 @@ No matter what comes after `5`, adding more positive values cannot bring the sum
 Any recursion can be rewritten with an explicit stack. Sometimes that is clearer; sometimes it is worse. Use recursion when the problem naturally splits into smaller copies, and use an explicit stack when you need to pause, resume, or limit depth.
 
 In an interview, say what each recursive call represents. "This call returns the number of ways to climb the remaining stairs" is much clearer than "this function recurses on i + 1."
+
+## Data structures to know first
+
+- **Stacks** — The call stack is a stack. Understanding push/pop makes recursion's space cost and backtracking's undo step much easier to see.
+- **Arrays and Strings** — Most backtracking paths are built from array or string choices, and you need to copy or undo those choices correctly.
+- **Hash Maps and Sets** — Use them for `used` sets, frequency counts, and memoization of repeated states.
+- **Trees** — A tree is a recursive structure. Once recursion feels natural, tree traversals become a direct application of the same idea.
+- **Graphs** — DFS is recursion over neighbors, and backtracking on a graph needs a visited set to avoid loops.
+
+If you can write a base case and a smaller recursive call, you are ready. The rest is practice in choosing what to undo.

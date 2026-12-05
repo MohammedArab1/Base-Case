@@ -4,18 +4,19 @@
   "slug": "complexity-and-big-o",
   "title": "Complexity and Big O",
   "category": "foundation",
-  "summary": "A plain-language way to compare how algorithms grow, so you can choose an approach before you write it.",
+  "summary": "A practical way to predict how an algorithm slows down as the input grows, and to explain the time and memory trade-offs behind a solution.",
   "difficulty": "easy",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 14,
   "order": 1,
   "tags": ["big-o", "complexity", "interviews", "analysis"],
   "prerequisites": [],
   "content": "lesson.md",
   "keyPoints": [
-    "Big O describes how work grows as the input grows, not how many milliseconds a specific machine takes.",
-    "Drop constant factors and lower-order terms because they stop mattering at large input sizes.",
-    "A loop over n items is O(n); a loop inside another loop over n items is usually O(n²).",
-    "Space complexity counts extra memory you allocate, not the input itself."
+    "Big O describes the growth rate of work or memory, not the exact runtime on a particular machine.",
+    "Drop constant multipliers and lower-order terms: O(3n + 5) becomes O(n).",
+    "The common ladder is O(1), O(log n), O(n), O(n log n), O(n²), and O(2ⁿ); each step changes what input sizes are practical.",
+    "Space complexity counts extra memory, including the call stack used by recursion.",
+    "In an interview, compare the simple approach with the improved one and name what you traded."
   ],
   "complexity": [
     {

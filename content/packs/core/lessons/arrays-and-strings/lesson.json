@@ -4,18 +4,19 @@
   "slug": "arrays-and-strings",
   "title": "Arrays and Strings",
   "category": "data-structure",
-  "summary": "The two most common containers in interviews: boxes in a row, and text built from those boxes.",
+  "summary": "How ordered storage works: fast index access, expensive inserts, and the scanning patterns behind most array and string problems.",
   "difficulty": "easy",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 15,
   "order": 2,
   "tags": ["arrays", "strings", "in-place", "complexity"],
   "prerequisites": ["complexity-and-big-o"],
   "content": "lesson.md",
   "keyPoints": [
-    "An array stores items in contiguous slots, so reading by index is O(1).",
-    "Inserting or deleting near the front shifts the remaining items, which costs O(n).",
-    "Python strings and JavaScript strings are immutable; each change creates a new string unless you collect pieces first.",
-    "Many array problems become simpler with a pass that counts, marks, or collects instead of repeatedly searching."
+    "An array stores items in contiguous order, so reading or writing by index is O(1).",
+    "Inserting or deleting near the front shifts later items and costs O(n); appending is amortized O(1).",
+    "Strings are often immutable, so repeated concatenation can copy the whole result; build a list and join once.",
+    "A read pointer plus a write pointer can compact or filter an array in place.",
+    "Small fixed alphabets can use an array of counts; arbitrary keys usually need a hash map."
   ],
   "complexity": [
     {

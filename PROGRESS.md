@@ -54,6 +54,28 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 
 ## Work log (newest first)
 
+### 2026-12-04 — Learn coding-track rewrite
+
+- Status: done
+- Done:
+  - Rewrote all 22 foundation, data-structure, and algorithm lessons with more
+    context, plain-language explanations, and a “20% you need” summary.
+  - Added explicit “Algorithms to learn with this structure” sections to every
+    data-structure lesson.
+  - Added “Data structures to know first” sections to every algorithm lesson.
+  - Expanded prerequisite links, summaries, key points, and reading times to
+    match the new content.
+  - Documented the connection requirement in the lesson authoring guide.
+- Tests run:
+  - `pnpm content:validate`, `pnpm mermaid:check`
+  - `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`
+  - Playwright Learn and Mermaid lesson flows
+- Files:
+  - `content/packs/core/lessons/*/lesson.md`
+  - `content/packs/core/lessons/*/lesson.json`
+  - `docs/authoring/lesson-authoring.md`
+  - `apps/desktop/e2e/app.spec.ts`
+
 ### 2026-12-04 — Offline reference library
 
 - Status: done

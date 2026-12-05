@@ -32,7 +32,12 @@ Every lesson should answer:
 3. What does it look like?
 4. What does it cost?
 5. When does it go wrong?
-6. Can I practice it now?
+6. What should I learn next?
+7. Can I practice it now?
+
+Aim for the 20% of the topic that unlocks 80% of the practice. Explain the
+idea in ordinary language, give context for why it matters, and use a small
+worked example. Do not compress the explanation into a list of definitions.
 
 ## lesson.md
 
@@ -70,6 +75,24 @@ uses Mermaid's strict security level. Keep diagrams readable at 1024 px width.
 Use fenced `text` blocks for pseudocode, tables, formulas, and simple
 value examples that are not structural diagrams. Do not use images that require
 a remote URL.
+
+## Connecting structures and algorithms
+
+The coding track should make the dependency between a data structure and its
+algorithms visible inside the lesson, not only in the lesson list.
+
+- A **data-structure lesson** must include a section such as
+  `## Algorithms to learn with this structure`. Name the algorithms, explain
+  what each one uses the structure for, and point to the practice problems.
+- An **algorithm lesson** must include a section such as
+  `## Data structures to know first`. Name the structures, explain why each one
+  matters for the algorithm, and, where the ordering allows it, add the
+  structure lessons to `prerequisites` so the app shows them under "Read first."
+- If a relevant structure appears later in the track, label it as a preview or
+  optional tool instead of adding a prerequisite that would create a cycle.
+- Keep the sections concrete. "Hash maps help with lookups" is too vague;
+  "Use a hash map to store each value's index so Pair Sum becomes one pass" is
+  useful.
 
 ## lesson.json
 

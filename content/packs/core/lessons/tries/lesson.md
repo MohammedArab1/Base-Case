@@ -20,6 +20,17 @@ flowchart TD
 
 The path `c -> a -> r` spells `"car"`. The path continues to `t` for `"cart"`. The shared `"car"` prefix is stored once.
 
+The reason to use a trie is not just storage. It is that prefix questions become walks down the tree. You do not need to scan every word to ask "how many words start with `ca`?"
+
+## The 20% you need
+
+- A trie stores words along shared character paths; each node represents a prefix.
+- Insert and search cost `O(L)` for a word of length `L`.
+- A terminal flag marks a complete word; a counter can count words under a prefix.
+- Tries shine for autocomplete, prefix counts, word search, and XOR bit queries.
+- For exact membership only, a hash set is usually simpler and smaller.
+- A trie trades memory for fast prefix traversal.
+
 ## Nodes and edges
 
 Each node usually holds:
@@ -98,3 +109,14 @@ For a small fixed alphabet, replace the child map with an array of 26 slots. Tha
 ## When not to use a trie
 
 If you only need exact membership, a hash set is simpler and usually uses less memory. If you need sorted order, a sorted array or balanced tree may fit better. Choose a trie when **prefixes are the question**, not just the storage format.
+
+## Algorithms to learn with tries
+
+- **Prefix search and autocomplete** — Walk the prefix, then enumerate or rank the descendants. Practice with **Prefix Ledger** and the **Search Autocomplete** design.
+- **Word search on a grid** — Combine a trie of dictionary words with backtracking over the board. The trie prunes paths as soon as the prefix stops matching.
+- **Longest common prefix** — Walk the trie while all words share the same path.
+- **Word break and dictionary matching** — Follow character paths through a trie to test whether prefixes are valid words.
+- **XOR trie** — Store numbers bit by bit from most significant to least significant to find the maximum XOR pair. This is the bit-manipulation version of a prefix tree.
+- **Prefix counts** — Store a counter at each node to answer "how many words start with this prefix?" in `O(L)`.
+
+If the problem is about prefixes, dictionaries, or matching words character by character, a trie is worth considering. If it is about exact keys only, prefer a hash map.

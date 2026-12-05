@@ -4,19 +4,25 @@
   "slug": "dynamic-programming",
   "title": "Dynamic Programming",
   "category": "algorithm",
-  "summary": "Turn repeated subproblems into a table of answers, moving from exponential searching to polynomial time.",
+  "summary": "How to turn a recursive solution into a table of smaller answers, with a repeatable process for defining states, transitions, and base cases.",
   "difficulty": "hard",
-  "estimatedMinutes": 16,
+  "estimatedMinutes": 20,
   "order": 22,
   "tags": ["dynamic-programming", "memoization", "tabulation", "edit-distance"],
-  "prerequisites": ["recursion-and-backtracking", "complexity-and-big-o"],
+  "prerequisites": [
+    "recursion-and-backtracking",
+    "complexity-and-big-o",
+    "arrays-and-strings",
+    "hash-maps",
+    "matrix-traversal"
+  ],
   "content": "lesson.md",
   "keyPoints": [
-    "Dynamic programming applies when a problem has overlapping subproblems and an optimal substructure.",
-    "Define the state first: what does dp[i] or dp[i][j] mean in one sentence?",
-    "Write the transition and base cases before optimizing space.",
-    "Memoization is top-down recursion with a cache; tabulation is bottom-up filling.",
-    "Many 2D tables can be reduced to one or two rows when only the previous row is needed."
+    "DP applies when subproblems repeat and an optimal answer can be built from smaller optimal answers.",
+    "Define the state in one sentence before writing the transition.",
+    "Memoization caches recursive answers; tabulation fills them from smallest to largest.",
+    "Base cases are the smallest states; the iteration order must make every dependency available.",
+    "Optimize space only after the full table is correct."
   ],
   "complexity": [
     {

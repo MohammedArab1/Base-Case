@@ -4,18 +4,19 @@
   "slug": "stacks",
   "title": "Stacks and Monotonic Stacks",
   "category": "data-structure",
-  "summary": "Last in, first out: the right tool for nesting, undo, expression parsing, and next-greater questions.",
+  "summary": "How last-in-first-out storage handles nesting, matching, undo, and the monotonic-stack patterns behind next-greater and histogram problems.",
   "difficulty": "easy",
-  "estimatedMinutes": 11,
+  "estimatedMinutes": 15,
   "order": 9,
   "tags": ["stack", "monotonic-stack", "parsing", "next-greater"],
   "prerequisites": ["arrays-and-strings"],
   "content": "lesson.md",
   "keyPoints": [
-    "A stack supports push and pop at one end, both O(1).",
-    "Use a stack whenever the most recent unfinished item must be handled first.",
-    "A monotonic stack keeps values increasing or decreasing to answer next-greater or next-smaller questions in O(n).",
-    "Expression parsing uses a stack for operators or intermediate results."
+    "A stack exposes only the most recent item: push, pop, and peek are O(1).",
+    "LIFO is the right behavior for nested or matched structures such as brackets and function calls.",
+    "A monotonic stack keeps candidates in order and pops them when a new value resolves them.",
+    "Each index is pushed and popped once, so monotonic-stack scans are O(n).",
+    "If a problem says most recent, nested, undo, next greater, or matching pair, think stack."
   ],
   "complexity": [
     {

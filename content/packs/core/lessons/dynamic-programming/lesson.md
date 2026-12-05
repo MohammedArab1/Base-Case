@@ -4,6 +4,17 @@ Dynamic programming (DP) is a way to avoid solving the same smaller problem twic
 
 Start with a recursive idea. If the recursion keeps asking the same questions, store the answers. That is **memoization**. If you can order the questions from smallest to largest, fill a table. That is **tabulation**. Both are DP.
 
+The subject has a reputation for being hard because it is easy to start writing a table before deciding what the table means. The reliable approach is to slow down and define the state in one sentence. Most of the difficulty disappears after that.
+
+## The 20% you need
+
+- DP applies when subproblems repeat and an optimal answer can be built from smaller optimal answers.
+- Define the state in one sentence before writing the transition.
+- Memoization caches recursive answers; tabulation fills them from smallest to largest.
+- Base cases are the smallest states; the iteration order must make every dependency available.
+- Optimize space only after the full table is correct.
+- If the state sentence is fuzzy, stop and fix it. Most DP bugs are state-definition bugs.
+
 ## The two required properties
 
 1. **Overlapping subproblems**: the same smaller problem appears again and again.
@@ -134,3 +145,14 @@ Do not optimize until the full version is correct. A correct `O(n * m)` table is
 6. Then optimize space.
 
 If the state sentence is fuzzy, stop and fix it. Most DP bugs are actually state-definition bugs.
+
+## Data structures to know first
+
+- **Arrays and Strings** — Most DP tables are indexed by position, and many problems operate on sequences.
+- **Hash Maps and Sets** — Memoization often uses a map keyed by the state; frequency maps also appear in counting problems.
+- **Matrix Traversal** — 2D DP is a table walk. If nested rows and columns still feel awkward, practice grid traversal first.
+- **Heaps** — Not required for basic DP, but some optimization problems combine DP with a priority queue or shortest-path idea.
+
+You should also be comfortable with **Recursion and Backtracking** and **Complexity and Big O**: DP starts as a recursive idea, and you need to count states and transitions to estimate the total cost.
+
+If you can write a recursive solution and say what each call represents, you are ready to turn it into a table.

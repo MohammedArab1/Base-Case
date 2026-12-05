@@ -12,6 +12,17 @@ flowchart LR
     D --- E
 ```
 
+Graphs are the right model whenever the question is about relationships: which pages link to which, which cities connect, which courses depend on others, or which cells in a grid are reachable. The two traversal algorithms, DFS and BFS, are the foundation for almost everything else in this track.
+
+## The 20% you need
+
+- A graph is nodes plus edges; edges can be directed or undirected, weighted or unweighted.
+- Adjacency lists use `O(V + E)` space and are the usual interview representation.
+- DFS goes deep and is good for components, cycles, and exhaustive paths.
+- BFS uses a queue and finds shortest paths when all edges have the same cost.
+- Grids are graphs; treat each cell as a node with up/down/left/right neighbors.
+- Mark nodes visited when you enqueue or first see them, not after you finish processing them.
+
 ## Two common representations
 
 **Adjacency list**: each node stores a list of neighbors.
@@ -37,6 +48,8 @@ B   1 0 1 0 1 0
 ```
 
 Neighbor checks are `O(1)`, but the table uses `O(V²)` space, which is wasteful for sparse graphs.
+
+An adjacency list answers "who are my neighbors?" quickly. An adjacency matrix answers "are these two nodes connected?" quickly. Choose based on the question.
 
 ## Depth-first search
 
@@ -64,6 +77,8 @@ DFS is good for:
 - cycle detection;
 - topological sort;
 - exploring every path in a maze.
+
+The recursion depth can be as large as the number of nodes. For a huge graph, an explicit stack avoids call-stack limits.
 
 ## Breadth-first search
 
@@ -145,3 +160,15 @@ Before traversing, write down:
 4. Is the graph a grid?
 
 Those answers choose between DFS, BFS, and a specialized algorithm.
+
+## Algorithms to learn with graphs
+
+- **DFS** — Explore deeply, count components, detect cycles, and enumerate paths.
+- **BFS** — Find shortest paths in unweighted graphs and process nodes by distance.
+- **Multi-source BFS** — Start from every source at once to compute nearest-source distances.
+- **Topological sort** — Order a directed acyclic graph so dependencies come first. The graph-algorithms lesson covers Kahn's algorithm.
+- **Union-find** — Track connected groups and merge them efficiently. The graph-algorithms lesson covers it.
+- **Dijkstra** — Find shortest paths when edges have non-negative weights; the heap lesson explains the priority queue behind it.
+- **Grid flood fill and traversal** — Treat a matrix as a graph of cells. The matrix-traversal lesson builds on this one.
+
+If you can write DFS and BFS from memory and explain when each is appropriate, you have the foundation for the rest of the graph material.

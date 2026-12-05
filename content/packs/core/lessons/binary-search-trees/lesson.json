@@ -4,18 +4,20 @@
   "slug": "binary-search-trees",
   "title": "Binary Search Trees",
   "category": "data-structure",
-  "summary": "A binary tree with an ordering rule that turns search into a sequence of simple choices.",
+  "summary": "How an ordering rule turns a binary tree into a searchable structure, and which operations stay fast only while the tree stays balanced.",
   "difficulty": "medium",
-  "estimatedMinutes": 11,
+  "estimatedMinutes": 15,
   "order": 14,
   "tags": ["binary-search-tree", "trees", "search", "inorder"],
   "prerequisites": ["trees", "binary-search"],
   "content": "lesson.md",
   "keyPoints": [
-    "Every value in the left subtree is smaller than the node, and every value in the right subtree is larger.",
-    "Search follows one branch per level, so it costs O(h) where h is the height.",
-    "A balanced BST has height O(log n); a skewed BST has height O(n).",
-    "Inorder traversal of a valid BST produces sorted order."
+    "In a BST, every value in the left subtree is smaller and every value in the right subtree is larger.",
+    "Search, insert, and delete follow one root-to-leaf path: O(h).",
+    "A balanced BST has h ≈ log n; a skewed BST has h ≈ n.",
+    "Inorder traversal visits BST values in sorted order.",
+    "Validate with an allowed range, not just a parent-child comparison.",
+    "A BST is not automatically balanced; insertion order decides its shape."
   ],
   "complexity": [
     {

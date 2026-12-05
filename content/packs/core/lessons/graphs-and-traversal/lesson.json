@@ -4,19 +4,20 @@
   "slug": "graphs-and-traversal",
   "title": "Graphs, DFS, and BFS",
   "category": "data-structure",
-  "summary": "Model connections as nodes and edges, then explore them with a stack or a queue.",
+  "summary": "How to represent relationships as nodes and edges, and how DFS and BFS answer different questions about connectivity, distance, and cycles.",
   "difficulty": "medium",
-  "estimatedMinutes": 14,
+  "estimatedMinutes": 18,
   "order": 17,
   "tags": ["graphs", "dfs", "bfs", "grids", "connected-components"],
-  "prerequisites": ["trees", "recursion-and-backtracking", "queues-and-deques"],
+  "prerequisites": ["trees", "recursion-and-backtracking", "queues-and-deques", "hash-maps"],
   "content": "lesson.md",
   "keyPoints": [
-    "A graph is a set of nodes and edges; it can have cycles, unlike a tree.",
+    "A graph is nodes plus edges; edges can be directed or undirected, weighted or unweighted.",
     "Adjacency lists use O(V + E) space and are the usual interview representation.",
-    "DFS follows one branch deeply; BFS explores in rings of distance.",
-    "A visited set is what prevents infinite loops in a cyclic graph.",
-    "A grid is a graph where each cell connects to its four neighbors."
+    "DFS goes deep and is good for components, cycles, and exhaustive paths.",
+    "BFS uses a queue and finds shortest paths when all edges have the same cost.",
+    "Grids are graphs; treat each cell as a node with up/down/left/right neighbors.",
+    "Mark nodes visited when enqueuing or first seeing them, not after processing them."
   ],
   "complexity": [
     {

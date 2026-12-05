@@ -16,7 +16,18 @@ flowchart TD
 - The **depth** of `D` is 2. The **height** of the tree is 2 (the longest path from root to leaf).
 - `B` is the parent of `D` and `E`.
 
+Trees show up everywhere in interviews because they are the simplest recursive data structure. A balanced tree gives `O(log n)` search, a heap uses a tree shape inside an array, and a trie stores prefixes along a tree of characters.
+
 Each node can be visited in a different order. The order changes which questions are easy.
+
+## The 20% you need
+
+- A tree has a root, parent/child edges, leaves, depth, and height; there are no cycles.
+- Preorder visits the node before its children.
+- Inorder visits left subtree, node, right subtree; on a BST it gives sorted order.
+- Postorder visits children before the node; use it when a parent depends on its children.
+- Level order uses a queue and processes one depth at a time.
+- Most tree problems combine a base case, two recursive calls, and a rule for combining their results.
 
 ## Three depth-first orders
 
@@ -140,3 +151,15 @@ To reconstruct a tree from traversals, read the root from preorder, split the in
 > "Is this a binary tree, a binary search tree, or a general tree?"
 
 A binary tree limits each node to two children. A binary search tree adds an ordering rule. A general tree can have any number of children. The ordering rule is the difference between an `O(n)` search and an `O(log n)` one.
+
+## Algorithms to learn with trees
+
+- **Depth-first traversals** — Preorder, inorder, and postorder are the base for copying, searching, and combining child results.
+- **Breadth-first level order** — Process one depth at a time with a queue. Practice with **Level Lines** and **Right View**.
+- **Tree height and diameter** — Combine child heights at each node. The diameter problem shows why a recursive function may return one value while tracking another globally.
+- **Lowest common ancestor** — Use the tree structure to find where two paths meet.
+- **Path sums** — Carry a running total down the recursion and record it at leaves.
+- **Tree rebuild** — Reconstruct a tree from traversal orders by splitting around the root.
+- **Serialize and deserialize** — Encode a tree into a sequence and rebuild it; the traversal order is part of the format.
+
+If you can write the recursive template and choose a traversal order, most tree problems become variations on the same shape.

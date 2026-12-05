@@ -4,18 +4,19 @@
   "slug": "bit-manipulation",
   "title": "Bit Manipulation",
   "category": "algorithm",
-  "summary": "Work directly with the 0s and 1s inside a number to save space and solve pairing puzzles.",
+  "summary": "How to read and change individual bits, and the small set of tricks—XOR pairing, masks, set-bit counting—that show up in interviews.",
   "difficulty": "medium",
-  "estimatedMinutes": 10,
+  "estimatedMinutes": 15,
   "order": 20,
   "tags": ["bit-manipulation", "xor", "binary", "masks"],
-  "prerequisites": ["arrays-and-strings", "complexity-and-big-o"],
+  "prerequisites": ["arrays-and-strings", "complexity-and-big-o", "hash-maps"],
   "content": "lesson.md",
   "keyPoints": [
-    "A bit is 0 or 1; an integer is a row of bits with place values 1, 2, 4, 8, and so on.",
-    "XOR returns 1 only when the bits differ, and `x ^ x = 0`, `x ^ 0 = x`.",
-    "AND masks select bits; OR sets bits; shifts move bits left or right.",
-    "XOR is the standard trick for finding the one value that appears an odd number of times."
+    "Each bit represents a power of two; binary 1101 is 8 + 4 + 1.",
+    "AND, OR, XOR, NOT, and shifts are the basic tools.",
+    "x ^ x = 0 and x ^ 0 = x make XOR useful for finding an unpaired value.",
+    "A mask selects or changes specific bits, and a bitmask can represent a small set of choices.",
+    "JavaScript bitwise operations are 32-bit; use BigInt when values exceed that range."
   ],
   "complexity": [
     {

@@ -4,18 +4,19 @@
   "slug": "matrix-traversal",
   "title": "Matrix Traversal",
   "category": "algorithm",
-  "summary": "Move through a grid without falling off the edge, revisiting cells, or losing track of the boundaries.",
+  "summary": "How to move through a 2D grid safely, from spiral order and flood fill to multi-source BFS and grid dynamic programming.",
   "difficulty": "medium",
-  "estimatedMinutes": 11,
+  "estimatedMinutes": 15,
   "order": 21,
   "tags": ["matrix", "simulation", "grids", "bfs", "dfs"],
-  "prerequisites": ["graphs-and-traversal", "arrays-and-strings"],
+  "prerequisites": ["graphs-and-traversal", "arrays-and-strings", "queues-and-deques"],
   "content": "lesson.md",
   "keyPoints": [
-    "A matrix is a list of rows; `grid[row][column]` is the usual order.",
-    "Most grid traversals need bounds checks before accessing a neighbor.",
-    "Direction arrays turn four-neighbor movement into a short loop.",
-    "Spiral traversal uses four shrinking boundaries: top, bottom, left, and right."
+    "A matrix is an array of rows; index it as grid[row][column].",
+    "Check bounds before moving, and use direction arrays to avoid repetitive code.",
+    "Spiral order peels four boundaries and must handle single rows and columns.",
+    "Grid BFS finds shortest distances; multi-source BFS starts from every source.",
+    "Grid DP counts paths by combining the cell above and the cell to the left."
   ],
   "complexity": [
     {

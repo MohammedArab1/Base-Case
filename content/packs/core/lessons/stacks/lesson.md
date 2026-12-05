@@ -14,6 +14,16 @@ flowchart TD
 
 Push, pop, and peek are all `O(1)`.
 
+Stacks matter because many problems have a "most recent thing first" shape. Nested brackets, function calls, undo history, and depth-first search all want the newest item back before the older ones.
+
+## The 20% you need
+
+- A stack exposes only the most recent item: push, pop, and peek are `O(1)`.
+- LIFO is the right behavior for nested or matched structures.
+- A monotonic stack keeps candidates in sorted order and pops them when a new value resolves them.
+- Each index is pushed and popped at most once, so monotonic-stack scans are `O(n)`.
+- If a problem says "most recent," "nested," "undo," "next greater," or "matching pair," think stack.
+
 ## Nested things want a stack
 
 Brackets are the simplest example:
@@ -32,7 +42,7 @@ empty -> balanced
 
 If a closing bracket does not match the top of the stack, the expression is invalid. If the stack is empty at the end, every opening bracket was closed.
 
-The same pattern appears in nested function calls, undo histories, and depth-first search.
+The same pattern appears in nested function calls, undo histories, and depth-first search. The stack stores the things that are still waiting to be completed.
 
 ## Postfix expressions
 
@@ -93,4 +103,13 @@ A monotonic increasing stack gives both boundaries in one pass. When a shorter b
 
 In Python, a list is a stack with `append` and `pop`. In JavaScript, an array is a stack with `push` and `pop`. In a linked list, the head is the top. The important part is the rule: **only the most recent item is visible**.
 
-When a problem says "most recent," "nested," "undo," "next greater," or "matching pair," a stack should be one of your first guesses.
+## Algorithms to learn with stacks
+
+- **Balanced brackets** — Push openers and pop on closers. The stack remembers what still needs to be closed.
+- **Expression evaluation** — Postfix and prefix expressions are evaluated by pushing operands and popping them for operators. Practice with **Postfix Ledger**.
+- **Monotonic stack** — Find the next greater or smaller element, daily temperatures, or the largest rectangle in a histogram. Practice with **Warmer Days** and **Histogram Area**.
+- **Iterative depth-first search** — Replace recursion with an explicit stack when you want to control the traversal order or avoid call-stack limits. This connects to the graph and tree lessons.
+- **Backtracking and undo** — The call stack and an explicit choice stack both follow LIFO. The recursion lesson uses this idea heavily.
+- **Tree traversals** — Preorder, inorder, and postorder can all be written with an explicit stack. The recursive versions are usually easier, but the stack version shows what the call stack is doing.
+
+If a problem asks for the nearest previous item, the most recent unmatched item, or a nested match, a stack is usually the right first guess.

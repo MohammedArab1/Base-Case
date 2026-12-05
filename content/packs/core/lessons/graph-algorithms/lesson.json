@@ -4,18 +4,26 @@
   "slug": "graph-algorithms",
   "title": "Topological Sort and Union-Find",
   "category": "algorithm",
-  "summary": "Two ways to reason about order and connectivity: one for dependencies, one for merging groups.",
+  "summary": "Two ways to answer order and belonging questions in graphs: Kahn’s algorithm for dependency order, and union-find for merging and checking groups.",
   "difficulty": "medium",
-  "estimatedMinutes": 13,
+  "estimatedMinutes": 16,
   "order": 18,
   "tags": ["topological-sort", "union-find", "graphs", "dependencies"],
-  "prerequisites": ["graphs-and-traversal"],
+  "prerequisites": [
+    "graphs-and-traversal",
+    "queues-and-deques",
+    "stacks",
+    "hash-maps",
+    "arrays-and-strings"
+  ],
   "content": "lesson.md",
   "keyPoints": [
-    "Topological sort orders a directed acyclic graph so every edge points forward.",
-    "Kahn's algorithm repeatedly removes nodes with no remaining prerequisites.",
-    "Union-find tracks disjoint groups with near-constant amortized operations.",
-    "Path compression and union by rank keep union-find fast."
+    "A topological order places every directed edge from earlier to later; cycles make it impossible.",
+    "Kahn’s algorithm repeatedly removes nodes with indegree zero and detects cycles if nodes remain.",
+    "Union-find answers “same group?” and merges groups with near-constant amortized cost.",
+    "Path compression and union by size or rank keep union-find trees shallow.",
+    "Topological sort is for order; union-find is for connectivity.",
+    "If the question asks how far or which route, use BFS, DFS, or a shortest-path algorithm instead."
   ],
   "complexity": [
     {

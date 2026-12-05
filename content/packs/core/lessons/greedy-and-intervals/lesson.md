@@ -2,7 +2,16 @@
 
 A greedy algorithm makes the choice that looks best right now and never goes back. Sometimes that is enough to be optimal. Sometimes it is a trap.
 
-The difference is **proof**.
+The difference is **proof**. A greedy solution is not correct because it feels natural. It is correct because you can explain why a locally best choice can always be part of an optimal answer. If you cannot make that argument, the safe alternatives are dynamic programming or a graph algorithm.
+
+## The 20% you need
+
+- Greedy works only when you can prove a local choice can be part of an optimal solution.
+- The exchange argument is the standard proof: replace part of an optimal solution with your choice.
+- Sort intervals by start for merging and by end for scheduling the most non-overlapping meetings.
+- A heap helps when you need the earliest finishing or cheapest available option.
+- If you cannot justify the greedy choice, use DP or a graph algorithm.
+- Counting frequencies and sorting are often the preprocessing that makes greediness safe.
 
 ## The exchange argument
 
@@ -80,3 +89,13 @@ In those cases use dynamic programming or a graph algorithm.
 > "I sort by ______, then greedily take ______. This is safe because ______."
 
 If the last blank is hard to fill, you have found the real problem: the greedy choice is a guess.
+
+## Data structures to know first
+
+- **Arrays and Strings** — Intervals are usually arrays of pairs, and most greedy scans read them in order.
+- **Hash Maps and Sets** — Frequency counting and "seen" checks support greedy decisions.
+- **Heaps** — When you repeatedly need the earliest deadline, smallest cost, or shortest remaining job, a min-heap is the natural tool.
+
+The algorithm lessons that pair with these are **Sorting** (to create order), **Two Pointers** (for interval scans), and **Dynamic Programming** (the fallback when greediness fails).
+
+If you can sort the data and state the exchange argument, you are ready to test a greedy idea.

@@ -16,6 +16,17 @@ grid[1][2] = 6
 
 Rows come first. Writing `grid[column][row]` does not crash on a square matrix but reads the wrong cell; on a rectangle it can go out of bounds. Keep the order consistent.
 
+Matrix problems look like nested loops, but many of them are graph problems or dynamic-programming problems in disguise. The skill is deciding which one you are looking at before you start writing bounds checks.
+
+## The 20% you need
+
+- A matrix is an array of rows; index it as `grid[row][column]`.
+- Check bounds before moving, and use direction arrays to avoid repetitive code.
+- Spiral order peels four boundaries and must handle single rows and columns.
+- Grid BFS finds shortest distances; multi-source BFS starts from every source.
+- Grid DP counts paths by combining the cell above and the cell to the left.
+- Word search combines grid traversal with backtracking and a visited set.
+
 ## Bounds checks
 
 Before moving to a neighbor, confirm it is inside the grid.
@@ -116,3 +127,14 @@ The board is the graph; the word is the path constraint.
 4. Is this BFS for distance, DFS for regions, or DP for counts?
 
 Answer those before writing the nested loops.
+
+## Data structures to know first
+
+- **Arrays and Strings** — A matrix is an array of arrays. You need nested indexing and careful row/column ordering.
+- **Graphs and Traversal** — Grid BFS and DFS are graph traversals with cell coordinates as nodes.
+- **Queues and Deques** — BFS uses a queue; multi-source BFS adds every source before the loop starts.
+- **Hash Maps and Sets** — A visited set or a set of blocked cells keeps track of where you have been.
+
+You should also be comfortable with **Recursion and Backtracking** for word-search paths and **Dynamic Programming** for path-counting tables. Those lessons build on the traversal patterns here.
+
+If you can write a bounds check and a four-direction loop, you can start with matrix traversal. The rest is choosing the right traversal shape.

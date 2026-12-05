@@ -4,18 +4,19 @@
   "slug": "sliding-window",
   "title": "Sliding Windows",
   "category": "algorithm",
-  "summary": "Reuse work between overlapping ranges so each item enters and leaves the window once.",
+  "summary": "How to maintain a moving range and update its state incrementally, so a scan stays O(n) instead of recomputing every window.",
   "difficulty": "medium",
-  "estimatedMinutes": 12,
+  "estimatedMinutes": 16,
   "order": 5,
   "tags": ["sliding-window", "strings", "hash-map", "deque"],
   "prerequisites": ["two-pointers", "hash-maps"],
   "content": "lesson.md",
   "keyPoints": [
-    "A fixed window adds one item and removes one item per step, avoiding a full rescan.",
-    "A variable window expands the right edge and shrinks the left edge until a condition holds again.",
-    "Maintain only the state the condition needs: a sum, a count, or a frequency table.",
-    "Every index enters and leaves the window at most once, so the total work is O(n)."
+    "A window is a contiguous range; the goal is to update its state when one item enters and one leaves.",
+    "Fixed windows are for problems that give the window size; variable windows expand and shrink to satisfy a condition.",
+    "Use a hash map for character counts, a counter for matches, and a deque for window maximum.",
+    "Shrink with a while loop when one removal may not be enough.",
+    "If you cannot update the state cheaply, the window is not the right tool."
   ],
   "complexity": [
     {
