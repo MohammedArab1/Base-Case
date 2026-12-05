@@ -6,8 +6,14 @@ semantic versioning once releases begin.
 
 ## [Unreleased]
 
+## [0.3.0-alpha] — 2026-12-04
+
 ### Added
 
+- An offline Reference library with FTS5 search over curated Python,
+  TypeScript, Java, and Go syntax, standard-library APIs, recipes, and errors.
+  Includes a Reference workspace, an in-editor lookup tab, example copying and
+  insertion, and `F1` access.
 - Expanded the offline Reference library with additional language recipes,
   syntax notes, and API entries.
 - Optional downloadable reference packs, installed from a trusted ZIP URL and
@@ -16,6 +22,11 @@ semantic versioning once releases begin.
   completions.
 - A `reference:go-pack` command that generates an installable Go
   standard-library documentation pack from the local Go toolchain.
+- Go as a judge language with a bundled stripped Go 1.27 toolchain, compile-once
+  execution, Go starter generation, CodeMirror Go syntax support, and Go in
+  onboarding, settings, drafts, and attempts.
+- Raised the installer budget from 350 MB to 500 MB to support additional
+  language runtimes (ADR-0014).
 
 ### Changed
 
@@ -32,20 +43,6 @@ semantic versioning once releases begin.
   memory-limit failures are reported as memory limits instead of timeouts.
 - CI unit tests allow slower SQLite startup on loaded Windows runners, and the
   design smoke test retries a dropped scenario click.
-
-## [0.3.0-alpha] — 2026-12-03
-
-### Added
-
-- An offline Reference library with FTS5 search over curated Python,
-  TypeScript, Java, and Go syntax, standard-library APIs, recipes, and errors.
-  Includes a Reference workspace, an in-editor lookup tab, example copying and
-  insertion, and `F1` access.
-- Go as a judge language with a bundled stripped Go 1.27 toolchain, compile-once
-  execution, Go starter generation, CodeMirror Go syntax support, and Go in
-  onboarding, settings, drafts, and attempts.
-- Raised the installer budget from 350 MB to 500 MB to support additional
-  language runtimes (ADR-0014).
 
 ## [0.2.0-alpha] — 2026-11-30
 
