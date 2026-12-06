@@ -1076,7 +1076,7 @@ test('configures custom provider headers and pastes an API key', async () => {
       .getByTestId('ai-custom-headers')
       .fill(JSON.stringify({ 'x-opencode-session': 'session-123' }))
     await page.getByRole('button', { name: 'Save provider' }).click()
-    await expect(page.getByText(/AI provider saved/)).toBeVisible()
+    await expect(page.getByText('AI provider saved.', { exact: true })).toBeVisible()
 
     const status = (await page.evaluate('window.baseCase.ai.getStatus()')) as {
       hasKey: boolean
