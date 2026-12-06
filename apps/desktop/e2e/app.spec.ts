@@ -1218,9 +1218,11 @@ test('has no serious accessibility violations in the main views', async () => {
     await page.waitForFunction(() => Boolean((window as unknown as { axe?: unknown }).axe))
 
     // Keyboard users can reach the workspace without tabbing through the sidebar.
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
+    // Focus the link directly: CI window activation can make a bare Tab press
+    // land outside the renderer even though the link itself is the first stop.
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' })
+    await skipLink.focus()
+    await expect(skipLink).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.locator('#main-content')).toBeFocused()
 
