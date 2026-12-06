@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "language": "java",
+  "version": "Java 25",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "java/variables",
+      "kind": "syntax",
+      "symbol": "type name = value",
+      "title": "Variables, primitives, and final",
+      "aliases": [
+        "variable declaration",
+        "primitive",
+        "int",
+        "long",
+        "double",
+        "boolean",
+        "final",
+        "var",
+        "autoboxing"
+      ],
+      "summary": "Declare primitive and reference variables, understand defaults and wrappers, and use final or var appropriately.",
+      "body": "```java\nint count = 0;\nlong total = 10_000_000_000L;\ndouble ratio = 0.5;\nboolean ready = true;\nchar letter = 'A';\nString name = \"Ada\";\n```\n\nJava is statically typed. A variable's type is fixed when it is declared.\n\n## Primitive types\n\n| Type | Typical use | Size |\n|---|---|---:|\n| `boolean` | true/false | JVM-defined |\n| `char` | one UTF-16 code unit | 16 bits |\n| `byte` | small integer | 8 bits |\n| `short` | small integer | 16 bits |\n| `int` | default integer | 32 bits |\n| `long` | large integer | 64 bits |\n| `float` | single precision | 32 bits |\n| `double` | default decimal | 64 bits |\n\nUse `long` literals with an `L` suffix. Integer division truncates toward zero.\n\n## final\n\n```java\nfinal int LIMIT = 100;\n```\n\n`final` prevents reassignment. It does not make an object deeply immutable; a final list can still be mutated.\n\n## Local type inference\n\n```java\nvar values = new ArrayList<Integer>();\n```\n\n`var` is allowed for local variables when the initializer makes the type clear. It is not a dynamic type.\n\n## Wrappers and autoboxing\n\nCollections store objects, so `int` becomes `Integer` automatically.\n\n```java\nList<Integer> nums = new ArrayList<>();\nnums.add(1);\nint value = nums.get(0);\n```\n\nA wrapper can be `null`; unboxing a null throws `NullPointerException`. Prefer primitives for hot loops and wrappers only where an object is required.\n\nFields have default values (`0`, `false`, `null`). Local variables must be initialized before use.",
+      "example": "int count = 0;\nlong total = 10_000_000_000L;\nfinal int LIMIT = 100;",
+      "seeAlso": ["java/conditionals", "java/operators", "java/integer-overflow"]
+    },
+    {
+      "id": "java/conditionals",
+      "kind": "syntax",
+      "symbol": "if / else",
+      "title": "Conditionals and the ternary operator",
+      "aliases": ["if statement", "else if", "ternary", "boolean", "condition", "truthy"],
+      "summary": "Branch on boolean expressions; Java does not use truthiness for numbers or objects.",
+      "body": "```java\nif (value < 0) {\n    sign = -1;\n} else if (value == 0) {\n    sign = 0;\n} else {\n    sign = 1;\n}\n```\n\nThe condition must be a `boolean` (or `Boolean`, which can unbox). Unlike JavaScript or Python, `int`, `String`, and object references are not truthy or falsy.\n\n```java\nif (name != null && !name.isEmpty()) {\n    ...\n}\n```\n\n## Short-circuit logic\n\n`&&` and `||` short-circuit. Put the cheap or null-safe check first.\n\n```java\nif (node != null && node.value > 0) {\n    ...\n}\n```\n\n## Ternary\n\n```java\nString label = value % 2 == 0 ? \"even\" : \"odd\";\n```\n\nUse it for a short choice, not for nested multi-branch logic.\n\n## Comparing values\n\n- Use `==` for primitives.\n- Use `.equals(...)` for strings and objects.\n- Use `Objects.equals(a, b)` when either side may be null.\n\n```java\nif (a.equals(b)) { ... }\nif (\"yes\".equalsIgnoreCase(answer)) { ... }\n```\n\nFor multi-branch selection on a value, a `switch` is often clearer; see `java/switch`.",
+      "example": "String label = value % 2 == 0 ? \"even\" : \"odd\";",
+      "seeAlso": ["java/variables", "java/operators", "java/switch"]
+    },
+    {
+      "id": "java/loops",
+      "kind": "syntax",
+      "symbol": "for / while",
+      "title": "for, enhanced for, and while loops",
+      "aliases": [
+        "for loop",
+        "enhanced for",
+        "while",
+        "do while",
+        "break",
+        "continue",
+        "label",
+        "iterate"
+      ],
+      "summary": "Iterate arrays and collections, repeat while a condition holds, and control nested loops.",
+      "body": "## Classic for\n\n```java\nfor (int i = 0; i < nums.length; i++) {\n    System.out.println(nums[i]);\n}\n```\n\n## Enhanced for\n\n```java\nfor (int value : nums) {\n    System.out.println(value);\n}\n\nfor (Map.Entry<String, Integer> entry : counts.entrySet()) {\n    System.out.println(entry.getKey() + \" \" + entry.getValue());\n}\n```\n\nThe enhanced loop is cleaner when you do not need the index or to modify the collection structure.\n\n## while and do-while\n\n```java\nwhile (left < right) {\n    left++;\n    right--;\n}\n\ndo {\n    attempt();\n} while (!done);\n```\n\nA `do-while` always runs its body at least once.\n\n## break and continue\n\n- `break` exits the nearest loop or switch.\n- `continue` skips the rest of the current iteration.\n\n```java\nfor (int value : nums) {\n    if (value < 0) continue;\n    if (value == target) break;\n}\n```\n\n## Labels\n\nA label lets `break` exit an outer loop.\n\n```java\nouter:\nfor (int[] row : grid) {\n    for (int cell : row) {\n        if (cell == target) break outer;\n    }\n}\n```\n\nLabels are valid but often a sign that the loop should be extracted into a method.",
+      "example": "for (int value : nums) {\n    System.out.println(value);\n}",
+      "seeAlso": ["java/variables", "java/arrays", "java/collections"]
+    },
+    {
+      "id": "java/methods",
+      "kind": "syntax",
+      "symbol": "returnType name(params)",
+      "title": "Methods, parameters, and overloading",
+      "aliases": [
+        "method",
+        "static",
+        "return",
+        "parameter",
+        "argument",
+        "overload",
+        "varargs",
+        "pass by value"
+      ],
+      "summary": "Declare instance and static methods, return values, and use overloading and varargs safely.",
+      "body": "```java\nclass Solution {\n    public int solve(int[] nums, int target) {\n        return helper(nums, target, 0);\n    }\n\n    private int helper(int[] nums, int target, int index) {\n        if (index == nums.length) return -1;\n        return nums[index] == target ? index : helper(nums, target, index + 1);\n    }\n}\n```\n\nA method declaration includes access, optional modifiers, return type, name, and parameter list. `void` means no return value.\n\n## static versus instance\n\n- `static` belongs to the class and has no `this`.\n- Instance methods can read and write instance fields.\n\n```java\nstatic int max(int a, int b) {\n    return Math.max(a, b);\n}\n```\n\nMost interview solutions use an instance method because the harness creates a `Solution` object.\n\n## Overloading\n\nMethods can share a name when their parameter lists differ.\n\n```java\nint sum(int a, int b) { ... }\nint sum(int a, int b, int c) { ... }\n```\n\nThe return type alone cannot distinguish overloads.\n\n## Varargs\n\n```java\nint sum(int... values) {\n    int total = 0;\n    for (int value : values) total += value;\n    return total;\n}\n```\n\n`values` is an array. A varargs parameter must be last.\n\n## Pass by value\n\nJava passes the value of a reference. A method can mutate the object a reference points to, but it cannot reassign the caller's variable.\n\n```java\nvoid fill(int[] nums) {\n    nums[0] = 1;       // visible to caller\n    nums = new int[0]; // not visible to caller\n}\n```",
+      "example": "static int max(int a, int b) {\n    return Math.max(a, b);\n}",
+      "seeAlso": ["java/classes", "java/variables", "java/arrays"]
+    },
+    {
+      "id": "java/classes",
+      "kind": "syntax",
+      "symbol": "class",
+      "title": "Classes, constructors, and inheritance",
+      "aliases": [
+        "class",
+        "constructor",
+        "this",
+        "field",
+        "inheritance",
+        "extends",
+        "super",
+        "override",
+        "polymorphism"
+      ],
+      "summary": "Group fields and methods into objects, initialize them with constructors, and extend behavior through inheritance.",
+      "body": "```java\nclass Counter {\n    private int count;\n\n    Counter(int start) {\n        this.count = start;\n    }\n\n    void increment() {\n        count++;\n    }\n\n    int value() {\n        return count;\n    }\n}\n```\n\n`this` refers to the current object. It is often needed when a parameter shadows a field.\n\n## Access modifiers\n\n- `private`: only this class.\n- package-private (no modifier): this package.\n- `protected`: package plus subclasses.\n- `public`: everywhere.\n\nFields are usually private. Expose behavior through methods.\n\n## Inheritance\n\n```java\nclass Dog extends Animal {\n    Dog(String name) {\n        super(name);\n    }\n\n    @Override\n    void speak() {\n        System.out.println(\"woof\");\n    }\n}\n```\n\nA subclass constructor must call `super(...)` before using `this`. Use `@Override` so the compiler catches signature mistakes.\n\n## Polymorphism\n\n```java\nAnimal animal = new Dog(\"Ada\");\nanimal.speak();\n```\n\nThe variable type controls what methods are visible; the runtime object controls which override runs.\n\n## Static members\n\nStatic fields and methods belong to the class, not an instance. Use them for constants and stateless helpers, not mutable global state.\n\n## Nested and anonymous classes\n\nA nested class is declared inside another class. An anonymous class implements a small interface inline, but a lambda is usually shorter for functional interfaces. See `java/interfaces-abstract` and `java/lambdas-streams`.",
+      "example": "class Counter {\n    private int count;\n    Counter(int start) { this.count = start; }\n    void increment() { count++; }\n}",
+      "seeAlso": ["java/interfaces-abstract", "java/records", "java/generics"]
+    },
+    {
+      "id": "java/interfaces-abstract",
+      "kind": "syntax",
+      "symbol": "interface / abstract class",
+      "title": "Interfaces and abstract classes",
+      "aliases": [
+        "interface",
+        "abstract",
+        "implements",
+        "default method",
+        "static method",
+        "functional interface",
+        "contract"
+      ],
+      "summary": "Use interfaces as contracts and abstract classes for shared partial implementations.",
+      "body": "## Interfaces\n\nAn interface declares a contract. A class can implement several interfaces.\n\n```java\ninterface Shape {\n    double area();\n\n    default String describe() {\n        return \"area=\" + area();\n    }\n\n    static Shape unitSquare() {\n        return () -> 1.0;\n    }\n}\n```\n\n- Methods without a body are implicitly public and abstract.\n- `default` methods provide shared behavior without forcing every implementer to repeat it.\n- `static` interface methods belong to the interface.\n- Fields are implicitly `public static final`.\n\n## Implementing\n\n```java\nclass Circle implements Shape {\n    private final double radius;\n\n    Circle(double radius) {\n        this.radius = radius;\n    }\n\n    @Override\n    public double area() {\n        return Math.PI * radius * radius;\n    }\n}\n```\n\nThe implementing method must be public.\n\n## Abstract classes\n\nAn abstract class can hold state, constructors, and a mix of implemented and abstract methods.\n\n```java\nabstract class Animal {\n    abstract String sound();\n\n    void speak() {\n        System.out.println(sound());\n    }\n}\n```\n\nA subclass must implement abstract methods or itself be abstract.\n\n## When to use which\n\n- Interface: a capability or contract shared by unrelated classes.\n- Abstract class: a base implementation with shared state or helper methods.\n- Functional interface: exactly one abstract method, so a lambda can implement it.\n\nPrefer interfaces for interview code unless you need shared mutable state.",
+      "example": "interface Shape {\n    double area();\n    default String describe() { return \"area=\" + area(); }\n}",
+      "seeAlso": ["java/classes", "java/lambdas-streams", "java/generics"]
+    },
+    {
+      "id": "java/records",
+      "kind": "syntax",
+      "symbol": "record",
+      "title": "Records for small data carriers",
+      "aliases": [
+        "record",
+        "data class",
+        "immutable",
+        "accessor",
+        "compact constructor",
+        "value object"
+      ],
+      "summary": "Declare a compact immutable data carrier with generated accessors, equality, and toString.",
+      "body": "```java\nrecord Point(int x, int y) {}\n```\n\nA record generates:\n\n- a canonical constructor,\n- accessor methods `x()` and `y()`,\n- `equals`, `hashCode`, and `toString`.\n\n```java\nPoint p = new Point(3, 4);\nint x = p.x();\n```\n\nRecords are shallowly immutable: the fields are final, but a referenced object can still be mutable.\n\n## Validation\n\nA compact constructor validates or normalizes components without repeating the field assignments.\n\n```java\nrecord Range(int start, int end) {\n    Range {\n        if (start > end) {\n            throw new IllegalArgumentException(\"start > end\");\n        }\n    }\n}\n```\n\n## Extra methods\n\n```java\nrecord Point(int x, int y) {\n    int manhattan() {\n        return Math.abs(x) + Math.abs(y);\n    }\n}\n```\n\nRecords cannot extend another class, although they can implement interfaces. They are ideal for coordinates, pairs, result wrappers, and small immutable messages. For a mutable object with behavior, use a normal class.",
+      "example": "record Point(int x, int y) {}\nPoint p = new Point(3, 4);",
+      "seeAlso": ["java/classes", "java/enums", "java/collections"]
+    },
+    {
+      "id": "java/enums",
+      "kind": "syntax",
+      "symbol": "enum",
+      "title": "Enums with fields and methods",
+      "aliases": ["enum", "constant", "values", "valueof", "switch enum", "named constant"],
+      "summary": "Represent a fixed set of values, optionally with fields, constructors, and methods.",
+      "body": "```java\nenum Direction {\n    UP, DOWN, LEFT, RIGHT\n}\n```\n\nUse an enum instead of loose integer or string constants when the set is closed.\n\n## Fields and methods\n\n```java\nenum Planet {\n    MERCURY(3.7),\n    EARTH(9.8);\n\n    private final double gravity;\n\n    Planet(double gravity) {\n        this.gravity = gravity;\n    }\n\n    double gravity() {\n        return gravity;\n    }\n}\n```\n\nEnum constructors are implicitly private. Each constant is created once.\n\n## Useful methods\n\n```java\nDirection d = Direction.valueOf(\"UP\");\nDirection[] all = Direction.values();\nString name = d.name();\nint index = d.ordinal();\n```\n\n`ordinal()` reflects declaration order and is brittle; avoid storing it as a persistent value.\n\n## switch\n\n```java\nswitch (direction) {\n    case UP -> moveUp();\n    case DOWN -> moveDown();\n    default -> throw new IllegalStateException();\n}\n```\n\nSwitch over an enum can be exhaustive. Do not use `==` on strings, but `==` is safe for enum constants because they are singletons.\n\nIf the set may grow or values come from external input, validate before converting with `valueOf`.",
+      "example": "enum Direction { UP, DOWN, LEFT, RIGHT }\nDirection d = Direction.valueOf(\"UP\");",
+      "seeAlso": ["java/switch", "java/records", "java/classes"]
+    },
+    {
+      "id": "java/exceptions",
+      "kind": "syntax",
+      "symbol": "try / catch / finally",
+      "title": "Checked and unchecked exceptions",
+      "aliases": [
+        "exception",
+        "try",
+        "catch",
+        "finally",
+        "throws",
+        "throw",
+        "checked exception",
+        "try with resources"
+      ],
+      "summary": "Handle failures, distinguish checked from unchecked exceptions, and clean up resources reliably.",
+      "body": "```java\ntry {\n    int value = Integer.parseInt(text);\n} catch (NumberFormatException error) {\n    value = 0;\n}\n```\n\n## Checked versus unchecked\n\n- Checked exceptions extend `Exception` but not `RuntimeException`. The compiler requires handling or declaring them with `throws`.\n- Unchecked exceptions extend `RuntimeException`. They usually indicate programming errors: null dereference, bad index, invalid cast.\n\n```java\nint read() throws IOException {\n    ...\n}\n```\n\n## Multiple catches and finally\n\n```java\ntry {\n    read();\n} catch (IOException | IllegalArgumentException error) {\n    handle(error);\n} finally {\n    cleanup();\n}\n```\n\n`finally` runs whether the block succeeds, throws, or returns.\n\n## try-with-resources\n\n```java\ntry (BufferedReader reader = Files.newBufferedReader(path)) {\n    return reader.readLine();\n}\n```\n\nAny `AutoCloseable` resource is closed automatically, even if an exception occurs.\n\n## Custom exceptions\n\n```java\nclass InvalidMove extends RuntimeException {\n    InvalidMove(String message) {\n        super(message);\n    }\n}\n```\n\nPrefer specific exceptions and preserve the cause when translating:\n\n```java\nthrow new IllegalStateException(\"could not load config\", error);\n```\n\nDo not catch an exception and silently continue. Either recover meaningfully, add context, or let it propagate.",
+      "example": "try {\n    int value = Integer.parseInt(text);\n} catch (NumberFormatException error) {\n    value = 0;\n}",
+      "seeAlso": ["java/error-null-pointer", "java/classes", "java/casting"]
+    },
+    {
+      "id": "java/operators",
+      "kind": "syntax",
+      "symbol": "operators",
+      "title": "Java operators and precedence",
+      "aliases": [
+        "arithmetic",
+        "integer division",
+        "modulo",
+        "comparison",
+        "logical",
+        "bitwise",
+        "compound assignment",
+        "equals"
+      ],
+      "summary": "Use arithmetic, comparison, logical, and bitwise operators without the common equality and division traps.",
+      "body": "## Arithmetic\n\n```java\nint a = 7;\nint b = 2;\n\na + b\na - b\na * b\na / b       // 3, integer division\na % b       // 1\n```\n\nInteger division truncates toward zero. Cast to `double` before dividing when you need a decimal result.\n\n```java\ndouble ratio = (double) a / b;\n```\n\n## Comparison\n\n```java\na == b\na != b\na < b\na <= b\n```\n\nFor primitives, `==` compares values. For objects, `==` compares references; use `.equals` for logical equality. `Objects.equals(a, b)` handles null safely.\n\n## Logical\n\n```java\na > 0 && b > 0\na > 0 || b > 0\n!ready\n```\n\n`&&` and `||` short-circuit. Put null checks first.\n\n## Bitwise\n\n```java\na & b\na | b\na ^ b\n~a\na << 1\na >> 1\na >>> 1     // unsigned right shift\n```\n\n`>>` preserves the sign; `>>>` fills with zeros. Use bitwise operators only when the bits are the point.\n\n## Compound assignment\n\n```java\ncount += 1;\ncount *= 2;\n```\n\nCompound assignment performs an implicit cast back to the left-hand type. That can hide overflow or truncation.\n\n## Precedence\n\nArithmetic binds before comparison, and comparison before logical operators. Add parentheses when the intent is not obvious. See `java/integer-overflow` for the numeric limits.",
+      "example": "double ratio = (double) a / b;\nboolean valid = a > 0 && b > 0;",
+      "seeAlso": ["java/integer-overflow", "java/variables", "java/conditionals"]
+    },
+    {
+      "id": "java/arrays",
+      "kind": "type",
+      "symbol": "type[]",
+      "title": "Arrays: creation, length, and utilities",
+      "aliases": [
+        "array",
+        "array initialization",
+        "2d array",
+        "length",
+        "copyof",
+        "binarysearch",
+        "tostring",
+        "deepToString"
+      ],
+      "summary": "Create fixed-size arrays, work with multidimensional arrays, and use java.util.Arrays for common operations.",
+      "body": "```java\nint[] nums = new int[5];\nint[] values = {3, 1, 2};\nint[] copied = new int[] {4, 5};\n```\n\nAn array has a fixed length. `nums.length` is a field, not a method.\n\n## Default values\n\nA newly allocated array is filled with the type's default: `0`, `false`, `'\\0'`, or `null`.\n\n## Indexing\n\n```java\nint first = values[0];\nvalues[1] = 10;\n```\n\nValid indexes are `0` through `length - 1`. An invalid index throws `ArrayIndexOutOfBoundsException`.\n\n## Multidimensional arrays\n\n```java\nint[][] grid = new int[rows][cols];\nint[][] jagged = {{1}, {2, 3}};\n```\n\nA 2D array is an array of rows. Use `grid.length` for rows and `grid[row].length` for columns. Jagged arrays can have different row lengths.\n\n## java.util.Arrays\n\n```java\nArrays.sort(values);\nint index = Arrays.binarySearch(values, target);\nint[] larger = Arrays.copyOf(values, values.length + 1);\nint[] part = Arrays.copyOfRange(values, 1, 3);\n\nSystem.out.println(Arrays.toString(values));\nSystem.out.println(Arrays.deepToString(grid));\n```\n\n`binarySearch` requires a sorted array and returns a negative insertion point when the value is absent. `toString` on a multidimensional array prints object identities; use `deepToString`.\n\nSee `java/arrays-sort` and `java/arrays-fill` for more.",
+      "example": "int[] values = {3, 1, 2};\nArrays.sort(values);\nint index = Arrays.binarySearch(values, 2);",
+      "seeAlso": ["java/arrays-sort", "java/arrays-fill", "java/loops"]
+    },
+    {
+      "id": "java/collections",
+      "kind": "type",
+      "symbol": "List / Set / Map",
+      "title": "Collections: List, Set, and Map",
+      "aliases": [
+        "collection",
+        "list",
+        "set",
+        "map",
+        "arraylist",
+        "hashmap",
+        "hashset",
+        "iterator",
+        "immutable"
+      ],
+      "summary": "Choose the collection interface that matches the operations you need, then pick a concrete implementation.",
+      "body": "```java\nList<Integer> list = new ArrayList<>();\nSet<Integer> seen = new HashSet<>();\nMap<String, Integer> counts = new HashMap<>();\n```\n\n## List\n\nOrdered, allows duplicates, indexed access.\n\n```java\nlist.add(3);\nlist.add(0, 1);\nint first = list.get(0);\nlist.remove(Integer.valueOf(3)); // remove by value\n```\n\n`remove(3)` removes by index; use `Integer.valueOf(3)` to remove a value.\n\n## Set\n\nUnique elements, no index.\n\n```java\nseen.add(value);\nif (seen.contains(value)) {\n    ...\n}\n```\n\n`HashSet` is the usual choice. `LinkedHashSet` preserves insertion order; `TreeSet` keeps sorted order.\n\n## Map\n\nKeys to values.\n\n```java\ncounts.put(word, counts.getOrDefault(word, 0) + 1);\ncounts.merge(word, 1, Integer::sum);\n```\n\n`get` returns `null` for a missing key. `getOrDefault` supplies a fallback without mutation. `putIfAbsent` and `computeIfAbsent` are useful for grouping.\n\n```java\nMap<String, List<String>> groups = new HashMap<>();\ngroups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(value);\n```\n\n## Iteration\n\n```java\nfor (int value : list) { ... }\nfor (Map.Entry<String, Integer> entry : counts.entrySet()) {\n    String key = entry.getKey();\n    int value = entry.getValue();\n}\n```\n\nDo not structurally modify a collection while iterating it unless you use its iterator's `remove` or a concurrent collection.\n\n## Immutable factories\n\n```java\nList<Integer> fixed = List.of(1, 2, 3);\nMap<String, Integer> fixedMap = Map.of(\"a\", 1);\n```\n\nThese collections reject mutation. See the specific `ArrayList`, `HashSet`, and `HashMap` entries for details.",
+      "example": "Map<String, Integer> counts = new HashMap<>();\ncounts.merge(word, 1, Integer::sum);",
+      "seeAlso": ["java/array-list", "java/hash-map", "java/hash-set", "java/array-deque"]
+    },
+    {
+      "id": "java/lambdas-streams",
+      "kind": "syntax",
+      "symbol": "-> / Stream",
+      "title": "Lambdas, method references, and streams",
+      "aliases": [
+        "lambda",
+        "functional interface",
+        "method reference",
+        "stream",
+        "map",
+        "filter",
+        "collect",
+        "reduce",
+        "optional"
+      ],
+      "summary": "Pass behavior as a value and process collections with stream pipelines.",
+      "body": "## Lambdas\n\nA lambda implements a functional interface.\n\n```java\nComparator<Integer> descending = (a, b) -> Integer.compare(b, a);\nRunnable task = () -> System.out.println(\"run\");\n```\n\nIf the body is a single expression, its value is returned. For multiple statements, use braces and an explicit `return`.\n\n## Method references\n\n```java\nList<String> names = people.stream()\n    .map(Person::name)\n    .toList();\n```\n\nCommon forms:\n\n- `Type::staticMethod`\n- `instance::method`\n- `Type::instanceMethod`\n- `Type::new`\n\n## Streams\n\nA stream is a pipeline, not a collection. It is lazy until a terminal operation runs.\n\n```java\nList<Integer> doubled = nums.stream()\n    .filter(value -> value > 0)\n    .map(value -> value * 2)\n    .toList();\n\nint total = nums.stream()\n    .reduce(0, Integer::sum);\n```\n\nCommon terminal operations include `toList`, `collect`, `reduce`, `count`, `anyMatch`, `allMatch`, and `findFirst`.\n\n## Primitive streams\n\n```java\nint sum = IntStream.rangeClosed(1, 10).sum();\nint[] values = IntStream.range(0, n).toArray();\n```\n\nUse primitive streams to avoid boxing in numeric loops.\n\n## Collectors\n\n```java\nMap<Integer, List<String>> byLength = words.stream()\n    .collect(Collectors.groupingBy(String::length));\n```\n\nStreams are readable for transformations and aggregations. For index-sensitive algorithms or early mutation, a plain loop is often clearer and faster. See `java/optional` for the result container returned by `findFirst`.",
+      "example": "List<Integer> doubled = nums.stream()\n    .filter(value -> value > 0)\n    .map(value -> value * 2)\n    .toList();",
+      "seeAlso": ["java/interfaces-abstract", "java/collections", "java/optional"]
+    },
+    {
+      "id": "java/optional",
+      "kind": "type",
+      "symbol": "Optional<T>",
+      "title": "Optional: representing a missing value",
+      "aliases": ["optional", "nullable", "orElse", "orElseThrow", "map", "flatMap", "empty"],
+      "summary": "Return an explicit presence-or-absence container instead of a null reference.",
+      "body": "```java\nOptional<String> name = Optional.of(\"Ada\");\nOptional<String> missing = Optional.empty();\nOptional<String> maybe = Optional.ofNullable(value);\n```\n\n`Optional.of(null)` throws; use `ofNullable` when the value may be null.\n\n## Reading the value\n\n```java\nString result = optional.orElse(\"default\");\nString required = optional.orElseThrow(() -> new IllegalStateException(\"missing\"));\n```\n\nAvoid `get()` unless you have already checked `isPresent()`. `orElse` evaluates its argument eagerly; `orElseGet` takes a supplier and is lazy.\n\n## Transforming\n\n```java\nOptional<Integer> length = optional.map(String::length);\nOptional<String> upper = optional\n    .filter(value -> !value.isBlank())\n    .map(String::toUpperCase);\n```\n\n`map` wraps the result in an `Optional`; `flatMap` is for functions that already return an `Optional`.\n\n## Style\n\n`Optional` is designed for return values, not fields or method parameters. Do not use it as a general replacement for every nullable reference; it adds allocation and indirection. For a collection, returning an empty list is usually better than returning `Optional<List<T>>`.\n\nJava's `Optional` is not the same as TypeScript's `?` or Python's `None`; it is an explicit container with its own methods.",
+      "example": "String result = optional.orElse(\"default\");\nint length = optional.map(String::length).orElse(0);",
+      "seeAlso": ["java/lambdas-streams", "java/error-null-pointer", "java/collections"]
+    },
+    {
+      "id": "java/casting",
+      "kind": "syntax",
+      "symbol": "(Type) value",
+      "title": "Casting and instanceof patterns",
+      "aliases": [
+        "cast",
+        "type conversion",
+        "widening",
+        "narrowing",
+        "instanceof",
+        "parse int",
+        "class cast exception"
+      ],
+      "summary": "Convert primitives and references safely, and use pattern matching to avoid redundant casts.",
+      "body": "## Primitive conversion\n\nWidening is automatic when there is no loss:\n\n```java\nint small = 10;\nlong large = small;\ndouble decimal = large;\n```\n\nNarrowing requires an explicit cast and can truncate or overflow:\n\n```java\nlong large = 10_000_000_000L;\nint small = (int) large;\n```\n\nFor strings and numbers, use parsing methods:\n\n```java\nint value = Integer.parseInt(\"42\");\nlong big = Long.parseLong(\"10000000000\");\nString text = Integer.toString(value);\n```\n\n`parseInt` throws `NumberFormatException` on invalid input.\n\n## Reference casting\n\n```java\nObject value = \"hello\";\nString text = (String) value;\n```\n\nA bad cast throws `ClassCastException`. Check the type first.\n\n## Pattern matching for instanceof\n\n```java\nif (value instanceof String text) {\n    System.out.println(text.length());\n}\n```\n\nThe pattern variable is in scope only where the check succeeded. This avoids a separate cast.\n\n```java\nif (shape instanceof Circle circle && circle.radius() > 0) {\n    ...\n}\n```\n\n## Primitive wrappers\n\n`Integer` and `int` convert automatically through boxing and unboxing, but a null wrapper throws when unboxed. Be explicit when null is possible.\n\nUse `Double.isNaN`, `Double.isInfinite`, and `BigDecimal` when exact decimal arithmetic matters.",
+      "example": "if (value instanceof String text) {\n    System.out.println(text.length());\n}",
+      "seeAlso": ["java/variables", "java/char-int", "java/error-null-pointer"]
+    },
+    {
+      "id": "java/switch",
+      "kind": "syntax",
+      "symbol": "switch",
+      "title": "Switch statements and expressions",
+      "aliases": [
+        "switch",
+        "case",
+        "default",
+        "arrow switch",
+        "yield",
+        "fallthrough",
+        "switch expression",
+        "pattern matching"
+      ],
+      "summary": "Branch on a value with classic cases or arrow labels, and return a value with a switch expression.",
+      "body": "## Classic statement\n\n```java\nswitch (command) {\n    case \"start\":\n        start();\n        break;\n    case \"stop\":\n        stop();\n        break;\n    default:\n        throw new IllegalArgumentException(\"unknown command\");\n}\n```\n\nWithout `break`, control falls through to the next case. Fallthrough is occasionally useful but should be commented.\n\n## Arrow labels\n\n```java\nswitch (command) {\n    case \"start\" -> start();\n    case \"stop\" -> stop();\n    default -> throw new IllegalArgumentException(\"unknown command\");\n}\n```\n\nArrow cases do not fall through. Use braces for a multi-statement case.\n\n## Switch expression\n\n```java\n// Status is an enum with IDLE, RUNNING, and DONE.\nString label = switch (status) {\n    case Status.IDLE -> \"waiting\";\n    case Status.RUNNING -> \"working\";\n    case Status.DONE -> \"finished\";\n};\n```\n\nA switch expression must be exhaustive. For a multi-line branch, use `yield`:\n\n```java\nint score = switch (grade) {\n    case 'A' -> 4;\n    case 'B' -> 3;\n    default -> {\n        int base = 1;\n        yield base;\n    }\n};\n```\n\n## Supported values\n\nSwitch works on integers, `char`, strings, enums, and compatible wrapper types. It does not switch on `long`, `float`, or `double` directly.\n\nPattern matching for switch can inspect types and record components in modern Java, but keep interview code simple unless the problem truly needs it. For boolean branching, use `if`.",
+      "example": "String label = switch (status) {\n    case IDLE -> \"waiting\";\n    case RUNNING -> \"working\";\n    default -> \"finished\";\n};",
+      "seeAlso": ["java/conditionals", "java/enums", "java/casting"]
+    }
+  ]
+}

@@ -146,9 +146,9 @@ archive layout, hosting, and installation steps.
   list follows the public NeetCode 150 study list; this app is not affiliated
   with or endorsed by NeetCode.
 - An offline **Reference** library for Python, TypeScript, Java, and Go, with
-  full-text search over syntax notes, standard-library APIs, recipes, and common
-  errors. Press `F1` while coding to open the in-workspace lookup. Optional
-  documentation packs can be installed from a trusted ZIP URL.
+  full-text search over deep syntax refreshers, standard-library APIs, recipes,
+  and common errors. Press `F1` while coding to open the in-workspace lookup.
+  Optional documentation packs can be installed from a trusted ZIP URL.
 - Eight system design scenarios (URL Shortener, Rate Limiter, Chat System, News
   Feed, Seat Reservation, Search Autocomplete, File Sync, Payment Ledger) with
   prompts, requirements, scale targets, seven-dimension rubrics, reference

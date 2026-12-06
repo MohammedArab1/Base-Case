@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "language": "python",
+  "version": "Python 3.12",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "python/variables",
+      "kind": "syntax",
+      "symbol": "name = value",
+      "title": "Variables and assignment",
+      "aliases": [
+        "variable declaration",
+        "assignment",
+        "multiple assignment",
+        "swap",
+        "constant",
+        "scope"
+      ],
+      "summary": "Names are created by assignment, can refer to any type, and can be rebound at any time.",
+      "body": "Python has no separate variable declaration keyword. The first assignment creates the name.\n\n```python\ncount = 0\nname = \"Ada\"\nratio = 0.5\nactive = True\n```\n\n## Multiple assignment\n\n```python\nx, y = 1, 2\nx, y = y, x          # swap without a temporary\nfirst, *rest = [1, 2, 3, 4]\n```\n\n## Constants\n\nPython has no enforced constants. Use an uppercase name and avoid rebinding it.\n\n```python\nMOD = 1_000_000_007\n```\n\n## Names refer to objects\n\nAssignment does not copy a mutable object. Two names can point at the same list.\n\n```python\na = [1, 2]\nb = a\nb.append(3)\nprint(a)  # [1, 2, 3]\n```\n\nUse `a.copy()`, `a[:]`, or `list(a)` when you need an independent shallow copy. Use `copy.deepcopy` for nested mutable data.\n\nThere is no block scope for ordinary loops and conditionals. A name assigned inside an `if` remains available after it. Functions and classes create their own scope; see `python/scope-closures`.",
+      "example": "x, y = y, x",
+      "seeAlso": ["python/conditionals", "python/operators", "python/scope-closures"]
+    },
+    {
+      "id": "python/conditionals",
+      "kind": "syntax",
+      "symbol": "if / elif / else",
+      "title": "Conditionals and truthiness",
+      "aliases": ["if statement", "elif", "else", "ternary", "truthy", "falsy", "boolean"],
+      "summary": "Branch on a boolean expression or on Python's truthiness rules.",
+      "body": "```python\nif value < 0:\n    sign = -1\nelif value == 0:\n    sign = 0\nelse:\n    sign = 1\n```\n\nPython uses indentation instead of braces. The colon starts the block, and every line in the block must be indented consistently.\n\n## Truthiness\n\nThese values are falsy:\n\n- `False`, `None`\n- numeric zero: `0`, `0.0`, `0j`\n- empty containers: `\"\"`, `[]`, `()`, `{}`, `set()`\n\nEverything else is truthy.\n\n```python\nif nums:            # true when the list is not empty\n    use(nums)\n```\n\nBe explicit when emptiness and `None` mean different things:\n\n```python\nif value is not None:\n    ...\n```\n\n## Conditional expression\n\n```python\nlabel = \"even\" if value % 2 == 0 else \"odd\"\n```\n\n## Chained comparisons\n\n```python\nif 0 <= index < len(nums):\n    ...\n```\n\n`and` and `or` short-circuit and return one of their operands, not necessarily a boolean. Use `bool(...)` if you need a strict boolean.\n\nFor multi-branch structural checks, see `python/match`.",
+      "example": "label = \"even\" if value % 2 == 0 else \"odd\"",
+      "seeAlso": ["python/variables", "python/operators", "python/match"]
+    },
+    {
+      "id": "python/loops",
+      "kind": "syntax",
+      "symbol": "for / while",
+      "title": "for and while loops",
+      "aliases": ["range", "break", "continue", "loop else", "iterate", "while loop"],
+      "summary": "Iterate over a sequence with for, or repeat while a condition holds.",
+      "body": "## for loops\n\n`for` walks an iterable directly; it does not require an index.\n\n```python\nfor value in nums:\n    print(value)\n\nfor index, value in enumerate(nums):\n    print(index, value)\n```\n\n`range(stop)` excludes `stop`; `range(start, stop, step)` supports a step.\n\n```python\nfor i in range(len(nums)):\n    print(nums[i])\n```\n\n## while loops\n\n```python\nwhile left < right:\n    left += 1\n    right -= 1\n```\n\n## break and continue\n\n- `break` leaves the loop immediately.\n- `continue` skips to the next iteration.\n\n```python\nfor value in nums:\n    if value < 0:\n        continue\n    if value == target:\n        break\n```\n\n## Loop else\n\nThe `else` block runs only when the loop finishes without `break`.\n\n```python\nfor value in nums:\n    if value == target:\n        break\nelse:\n    print(\"not found\")\n```\n\nThis is easy to misread; a flag is often clearer. `enumerate` and `zip` have their own entry.",
+      "example": "for index, value in enumerate(nums):\n    print(index, value)",
+      "seeAlso": ["python/enumerate-zip", "python/lists", "python/conditionals"]
+    },
+    {
+      "id": "python/functions",
+      "kind": "syntax",
+      "symbol": "def",
+      "title": "Functions, arguments, and return values",
+      "aliases": [
+        "function",
+        "default argument",
+        "keyword argument",
+        "args",
+        "kwargs",
+        "lambda",
+        "docstring"
+      ],
+      "summary": "Define reusable logic with positional, keyword, default, and variadic arguments.",
+      "body": "```python\ndef pair_sum(nums: list[int], target: int, *, verbose: bool = False) -> list[int] | None:\n    \"\"\"Return two indexes that add to target, or None.\"\"\"\n    seen: dict[int, int] = {}\n    for index, value in enumerate(nums):\n        need = target - value\n        if need in seen:\n            return [seen[need], index]\n        seen[value] = index\n    return None\n```\n\n## Argument forms\n\n```python\ndef example(a, b=2, *args, **kwargs):\n    ...\n```\n\n- `b=2` is a default. Defaults are evaluated once when the function is defined; never use a mutable default such as `[]`.\n- `*args` collects extra positional arguments as a tuple.\n- `**kwargs` collects extra keyword arguments as a dict.\n- A bare `*` makes following parameters keyword-only.\n\n## Returning values\n\nA function without `return` returns `None`. Returning several values creates a tuple.\n\n```python\ndef divmod_pair(a, b):\n    return a // b, a % b\n```\n\n## Lambda\n\n```python\nitems.sort(key=lambda item: item[0])\n```\n\nUse a lambda for a short expression, not for multi-step logic. See `python/scope-closures` for closures and `python/typing` for annotations.",
+      "example": "def add(a: int, b: int = 1) -> int:\n    return a + b",
+      "seeAlso": ["python/scope-closures", "python/typing", "python/syntax"]
+    },
+    {
+      "id": "python/classes",
+      "kind": "syntax",
+      "symbol": "class",
+      "title": "Classes, methods, and dataclasses",
+      "aliases": ["class", "init", "self", "inheritance", "dataclass", "property", "dunder"],
+      "summary": "Group state and behavior, with instance methods and optional dataclass boilerplate.",
+      "body": "```python\nclass Solution:\n    def __init__(self, values: list[int]) -> None:\n        self.values = values\n\n    def total(self) -> int:\n        return sum(self.values)\n```\n\n`self` is the instance and must be the first parameter of an instance method. Calling `obj.total()` passes `obj` automatically.\n\n## Class versus instance attributes\n\n```python\nclass Counter:\n    kind = \"counter\"          # shared by all instances\n\n    def __init__(self):\n        self.count = 0         # one per instance\n```\n\n## Inheritance\n\n```python\nclass Animal:\n    def speak(self) -> str:\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self) -> str:\n        return \"woof\"\n```\n\nUse `super()` to call a parent implementation. Python supports multiple inheritance, but keep it simple in interview code.\n\n## Dataclasses\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n```\n\nA dataclass generates `__init__`, `__repr__`, and equality methods. Use `frozen=True` for immutability.\n\n## Useful dunder methods\n\n- `__init__`: initialize an instance.\n- `__repr__`: developer-facing representation.\n- `__len__`: support `len(obj)`.\n- `__eq__`: customize equality.\n\nSee `python/exceptions` for defining exception classes.",
+      "example": "class Solution:\n    def __init__(self, nums: list[int]) -> None:\n        self.nums = nums\n\n    def total(self) -> int:\n        return sum(self.nums)",
+      "seeAlso": ["python/typing", "python/exceptions", "python/syntax"]
+    },
+    {
+      "id": "python/exceptions",
+      "kind": "syntax",
+      "symbol": "try / except",
+      "title": "Exceptions and try/except",
+      "aliases": ["try", "except", "finally", "raise", "custom exception", "error handling"],
+      "summary": "Handle expected failures without hiding unrelated bugs.",
+      "body": "```python\ntry:\n    value = int(text)\nexcept ValueError:\n    value = 0\n```\n\nCatch the most specific exception you expect. A bare `except:` also catches `KeyboardInterrupt` and `SystemExit`, which is usually wrong.\n\n## Full form\n\n```python\ntry:\n    result = risky()\nexcept ValueError as error:\n    print(\"bad input\", error)\nexcept (TypeError, KeyError):\n    result = None\nelse:\n    print(\"no exception\")\nfinally:\n    cleanup()\n```\n\n- `else` runs only when the `try` block succeeds.\n- `finally` always runs, including when an exception is raised.\n\n## Raising\n\n```python\nif value < 0:\n    raise ValueError(\"value must be non-negative\")\n```\n\nUse `raise ... from error` when translating an exception and you want to preserve the original cause.\n\n## Custom exceptions\n\n```python\nclass InvalidMove(Exception):\n    pass\n\nraise InvalidMove(\"cannot move there\")\n```\n\nDo not catch an exception just to print it and continue. Either recover meaningfully, translate it, or let it propagate.",
+      "example": "try:\n    value = int(text)\nexcept ValueError:\n    value = 0",
+      "seeAlso": ["python/classes", "python/error-keyerror", "python/error-indexerror"]
+    },
+    {
+      "id": "python/operators",
+      "kind": "syntax",
+      "symbol": "operators",
+      "title": "Operators and precedence",
+      "aliases": [
+        "arithmetic",
+        "integer division",
+        "modulo",
+        "comparison",
+        "boolean",
+        "bitwise",
+        "walrus",
+        "is versus equals"
+      ],
+      "summary": "The arithmetic, comparison, boolean, identity, and assignment operators Python uses most.",
+      "body": "## Arithmetic\n\n```python\na + b\na - b\na * b\na / b       # float division\na // b      # floor division\na % b       # remainder\na ** b      # exponent\n```\n\n`//` floors toward negative infinity. `%` follows the sign of the divisor, which matters in modular arithmetic.\n\n## Comparison and chaining\n\n```python\na == b\na != b\na < b <= c\na is None\nvalue in nums\n```\n\nUse `==` for value equality and `is` for identity. `is` is appropriate for `None`, `True`, and `False`, not for comparing numbers or strings.\n\n## Boolean\n\n```python\na and b\na or b\nnot a\n```\n\n`and` and `or` short-circuit and return an operand. For example, `name or \"anonymous\"` returns `name` when it is truthy.\n\n## Bitwise\n\n```python\na & b\na | b\na ^ b\n~a\na << 1\na >> 1\n```\n\n## Assignment expressions\n\n```python\nif (count := len(values)) > 0:\n    print(count)\n```\n\nThe walrus operator assigns and returns the value in one expression. Use it sparingly.\n\nPrecedence follows the usual arithmetic rules; add parentheses when the intent is not obvious.",
+      "example": "quotient, remainder = divmod(total, size)",
+      "seeAlso": ["python/variables", "python/conditionals", "python/syntax"]
+    },
+    {
+      "id": "python/typing",
+      "kind": "syntax",
+      "symbol": "type annotations",
+      "title": "Type annotations and typing",
+      "aliases": [
+        "type hints",
+        "optional",
+        "union",
+        "generic",
+        "callable",
+        "typeddict",
+        "annotation"
+      ],
+      "summary": "Annotate function signatures and data shapes for readability and static checking.",
+      "body": "Python annotations are optional and are not enforced at runtime.\n\n```python\ndef find(nums: list[int], target: int) -> int | None:\n    ...\n```\n\n## Optional and unions\n\n```python\nfrom typing import Optional\n\ndef parse(text: str) -> Optional[int]:\n    ...\n\ndef parse(text: str) -> int | None:   # Python 3.10+\n    ...\n```\n\nBoth mean \"an `int` or `None`.\"\n\n## Collections\n\n```python\nnames: list[str] = []\ncounts: dict[str, int] = {}\npair: tuple[int, int] = (0, 1)\ngrid: list[list[int]] = [[0]]\n```\n\nFor older interpreters, import `List`, `Dict`, and `Tuple` from `typing`.\n\n## Callable and Any\n\n```python\nfrom collections.abc import Callable\nfrom typing import Any\n\ndef apply(fn: Callable[[int], int], value: int) -> int:\n    return fn(value)\n\ndef accept(value: Any) -> None:\n    ...\n```\n\nPrefer precise types over `Any`. When a value comes from outside the program, validate it at the boundary instead of pretending it is already typed.\n\n## Type variables\n\n```python\nfrom typing import TypeVar\n\nT = TypeVar(\"T\")\n\ndef first(values: list[T]) -> T | None:\n    return values[0] if values else None\n```\n\nFor structured dictionaries, look up `TypedDict`; for interfaces, look up `Protocol`.",
+      "example": "def first(values: list[int]) -> int | None:\n    return values[0] if values else None",
+      "seeAlso": ["python/functions", "python/classes", "python/syntax"]
+    },
+    {
+      "id": "python/scope-closures",
+      "kind": "syntax",
+      "symbol": "global / nonlocal",
+      "title": "Scope, closures, and global",
+      "aliases": ["scope", "closure", "global", "nonlocal", "late binding", "legb"],
+      "summary": "Understand which name a function reads, and when a closure captures a changing variable.",
+      "body": "Python looks up names in this order: local, enclosing, global, built-in. This is often called **LEGB**.\n\n```python\ncount = 0\n\ndef increment():\n    global count\n    count += 1\n```\n\nWithout `global`, `count += 1` creates a local variable and raises `UnboundLocalError`.\n\n## Closures\n\nAn inner function can read a variable from its enclosing function.\n\n```python\ndef make_adder(amount):\n    def add(value):\n        return value + amount\n    return add\n```\n\nUse `nonlocal` when the inner function must rebind the outer variable.\n\n```python\ndef counter():\n    total = 0\n    def add():\n        nonlocal total\n        total += 1\n        return total\n    return add\n```\n\n## Late binding\n\nA closure captures the variable, not its value at definition time. This is a common loop bug:\n\n```python\nfunctions = [lambda: i for i in range(3)]\nprint([fn() for fn in functions])  # [2, 2, 2]\n```\n\nCapture the current value with a default argument:\n\n```python\nfunctions = [lambda i=i: i for i in range(3)]\n```\n\nKeep mutation through `global` rare. Passing state explicitly is usually clearer.",
+      "example": "def make_adder(amount):\n    def add(value):\n        return value + amount\n    return add",
+      "seeAlso": ["python/functions", "python/classes", "python/variables"]
+    },
+    {
+      "id": "python/dictionaries",
+      "kind": "type",
+      "symbol": "dict",
+      "title": "Dictionaries: creation, lookup, and iteration",
+      "aliases": ["dictionary", "dict", "key value", "items", "update", "merge", "setdefault"],
+      "summary": "Store values by key and iterate over keys, values, or both.",
+      "body": "```python\ncounts = {\"a\": 1, \"b\": 2}\ncounts[\"c\"] = 3\nvalue = counts[\"a\"]\n```\n\nMissing keys raise `KeyError` when indexed with `[]`.\n\n## Safe lookup\n\n```python\nvalue = counts.get(\"missing\", 0)\nexists = \"a\" in counts\n```\n\n`get` does not insert the key. `setdefault` reads a value and inserts a default when the key is absent.\n\n```python\ngroups.setdefault(key, []).append(value)\n```\n\n## Iteration\n\n```python\nfor key in counts:\n    ...\n\nfor value in counts.values():\n    ...\n\nfor key, value in counts.items():\n    ...\n```\n\n## Update and merge\n\n```python\ncounts.update(other)\nmerged = first | second          # Python 3.9+\n```\n\nThe `|` operator creates a new dictionary; `update` mutates the original.\n\n## Deletion and ordering\n\n```python\ndel counts[key]\nremoved = counts.pop(key, None)\n```\n\nDictionaries preserve insertion order. Sorting a dictionary still requires sorting its keys or items explicitly.\n\nUse a `Counter` for frequencies, `defaultdict` for automatic defaults, and a set when you only need membership.",
+      "example": "for key, value in counts.items():\n    print(key, value)",
+      "seeAlso": ["python/dict-get", "python/defaultdict", "python/counter"]
+    },
+    {
+      "id": "python/lists",
+      "kind": "type",
+      "symbol": "list",
+      "title": "Lists: creation, mutation, and copying",
+      "aliases": ["list", "array", "append", "extend", "pop", "sort", "copy", "alias"],
+      "summary": "Use the mutable sequence type for indexed access and in-place updates.",
+      "body": "```python\nnums = [3, 1, 2]\nnums.append(4)          # [3, 1, 2, 4]\nnums.extend([5, 6])     # [3, 1, 2, 4, 5, 6]\nnums.insert(0, 0)       # [0, 3, 1, 2, 4, 5, 6]\nlast = nums.pop()       # remove and return the end\n```\n\n## Indexing and slicing\n\n```python\nfirst = nums[0]\nlast = nums[-1]\nmiddle = nums[1:4]      # stop is exclusive\nreversed_copy = nums[::-1]\n```\n\nOut-of-range indexing raises `IndexError`; slicing clamps instead of raising.\n\n## Updating\n\n```python\nnums[0] = 10\nnums.remove(2)          # remove the first equal value\nnums.sort()             # in place\nnums.sort(reverse=True)\n```\n\n`sort` returns `None`; use `sorted(nums)` for a new list.\n\n## Copying and aliasing\n\n```python\nalias = nums\ncopy = nums.copy()\n```\n\n`alias` points at the same list. `copy` is a shallow copy: nested lists are still shared. Use `copy.deepcopy` for nested mutable data.\n\n## Membership and length\n\n```python\nif target in nums:\n    ...\nlength = len(nums)\n```\n\nA list membership check is O(n). Use a set or dict when the lookup happens repeatedly.",
+      "example": "nums.sort()\ncopy = nums.copy()",
+      "seeAlso": ["python/list-slicing", "python/list-comprehension", "python/tuples-unpacking"]
+    },
+    {
+      "id": "python/tuples-unpacking",
+      "kind": "type",
+      "symbol": "tuple",
+      "title": "Tuples and unpacking",
+      "aliases": ["tuple", "unpack", "star unpack", "namedtuple", "multiple return", "immutable"],
+      "summary": "Use immutable sequences for fixed groups of values and unpack them into names.",
+      "body": "```python\npoint = (3, 4)\nx, y = point\n```\n\nParentheses are optional in many contexts:\n\n```python\npoint = 3, 4\n```\n\nA one-element tuple needs a trailing comma:\n\n```python\nsingle = (1,)\n```\n\n## Unpacking\n\n```python\nfirst, second = values\nfirst, *rest = values\n*init, last = values\n```\n\nThe starred name collects a list. Use it when the number of leading or trailing values is fixed.\n\n## Returning multiple values\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max(nums)\n```\n\nThe function returns one tuple, not two separate objects.\n\n## Immutability\n\nTuples cannot be changed after creation. That makes them safe as dictionary keys when all their elements are hashable. A tuple containing a list is not hashable.\n\n## Named tuples\n\n```python\nfrom collections import namedtuple\n\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(3, 4)\nprint(p.x)\n```\n\n`dataclasses.dataclass(frozen=True)` is a more featureful alternative for small records.",
+      "example": "x, y = 3, 4\nfirst, *rest = [1, 2, 3]",
+      "seeAlso": ["python/lists", "python/enumerate-zip", "python/functions"]
+    },
+    {
+      "id": "python/f-strings",
+      "kind": "syntax",
+      "symbol": "f\"...\"",
+      "title": "f-strings and string formatting",
+      "aliases": [
+        "f-string",
+        "format",
+        "interpolation",
+        "multiline string",
+        "raw string",
+        "format spec"
+      ],
+      "summary": "Embed expressions in strings and control alignment, precision, and debugging output.",
+      "body": "```python\nname = \"Ada\"\nscore = 0.876\nprint(f\"{name} scored {score:.2f}\")\nprint(f\"{value:>8}\")       # right align in width 8\nprint(f\"{count:,}\")        # thousands separator\n```\n\nThe expression inside `{}` is evaluated normally. Keep it short; move complicated logic into a variable.\n\n## Debug shorthand\n\n```python\ncount = 3\nprint(f\"{count=}\")         # count=3\n```\n\n## Multiline strings\n\n```python\nmessage = (\n    f\"name: {name}\\n\"\n    f\"score: {score:.2f}\"\n)\n```\n\nTriple-quoted strings preserve newlines and indentation:\n\n```python\ntext = '''first\nsecond'''\n```\n\n## Raw strings\n\n```python\npattern = r\"\\d+\"\n```\n\nA raw string does not process backslash escapes. It is still a string; it is not a regular-expression object.\n\n## Older formatting\n\n`str.format` and `%` formatting still appear in older code. f-strings are usually clearer for new code. Use `\"\".join(parts)` when building a large result in a loop.",
+      "example": "print(f\"{name} scored {score:.2f}\")",
+      "seeAlso": ["python/string-methods", "python/syntax", "python/operators"]
+    },
+    {
+      "id": "python/imports",
+      "kind": "syntax",
+      "symbol": "import",
+      "title": "Imports, modules, and __main__",
+      "aliases": ["import", "module", "package", "from import", "alias", "main guard"],
+      "summary": "Bring names in from the standard library, third-party packages, or local modules.",
+      "body": "```python\nimport math\nfrom collections import deque\nfrom collections import defaultdict as dd\n```\n\nUse the full name when it makes the source clear; use an alias for a long or conventional name.\n\n## Avoid wildcard imports\n\n```python\nfrom math import *   # avoid\n```\n\nWildcard imports hide where a name came from and can overwrite existing names.\n\n## Packages and relative imports\n\n```python\nfrom .helpers import normalize\nfrom ..shared.types import Result\n```\n\nRelative imports only work inside a package. When running a file directly, the package context may not exist.\n\n## Main guard\n\n```python\ndef main() -> None:\n    ...\n\nif __name__ == \"__main__\":\n    main()\n```\n\nThe guard prevents top-level code from running when the file is imported as a module.\n\n## Import-time side effects\n\nCode at module level runs once when the module is first imported. Keep expensive work, I/O, and mutable global setup inside functions or under the main guard when possible.",
+      "example": "from collections import deque\n\nif __name__ == \"__main__\":\n    main()",
+      "seeAlso": ["python/syntax", "python/classes", "python/functions"]
+    },
+    {
+      "id": "python/match",
+      "kind": "syntax",
+      "symbol": "match / case",
+      "title": "Structural pattern matching",
+      "aliases": ["match", "case", "pattern matching", "structural pattern", "guard", "wildcard"],
+      "summary": "Branch on the shape of a value with match and case, available in Python 3.10+.",
+      "body": "```python\nmatch command:\n    case \"start\":\n        start()\n    case \"stop\":\n        stop()\n    case _:\n        raise ValueError(\"unknown command\")\n```\n\n`match` is not a drop-in replacement for every `if`; it is most useful when you are inspecting the shape of data.\n\n## Captures and guards\n\nA name in a pattern captures the value. A guard adds a condition.\n\n```python\nmatch point:\n    case (0, 0):\n        origin()\n    case (x, 0) if x > 0:\n        on_positive_x_axis(x)\n    case (x, y):\n        elsewhere(x, y)\n```\n\nThe wildcard `_` matches anything and does not capture.\n\n## Mapping and class patterns\n\n```python\nmatch event:\n    case {\"type\": \"click\", \"x\": x, \"y\": y}:\n        click(x, y)\n    case Point(x=x, y=y):\n        move(x, y)\n```\n\nPatterns can be nested. Sequence patterns match lists and tuples; mapping patterns match dictionaries by key.\n\nThere is no fallthrough. Only the first matching case runs. If you need a value from a case, assign it inside the branch or return it from the enclosing function.",
+      "example": "match command:\n    case \"start\":\n        start()\n    case _:\n        raise ValueError(\"unknown command\")",
+      "seeAlso": ["python/conditionals", "python/tuples-unpacking", "python/classes"]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "language": "typescript",
+  "version": "TypeScript 5.9 / Node 24",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "typescript/variables",
+      "kind": "syntax",
+      "symbol": "let / const",
+      "title": "Variables, let, const, and scope",
+      "aliases": ["variable declaration", "let", "const", "var", "block scope", "type annotation"],
+      "summary": "Declare block-scoped bindings with let and const, and annotate types when inference is not enough.",
+      "body": "```ts\nconst answer = 42\nlet count = 0\ncount += 1\n```\n\nUse `const` by default. It prevents reassignment, though it does not make an object deeply immutable. Use `let` only when the binding must change.\n\n```ts\nconst nums: number[] = [1, 2, 3]\nlet name: string | null = null\n```\n\nTypeScript can infer most types from the initializer. Add an annotation when the intended type is wider than the inferred one or when a variable starts empty.\n\n## Blocks and scope\n\n`let` and `const` are block-scoped:\n\n```ts\nif (ready) {\n  const message = 'go'\n  console.log(message)\n}\n// message is not available here\n```\n\n`var` is function-scoped and hoisted. Avoid it in new code because it makes closures and loops harder to reason about.\n\n## Reassignment versus mutation\n\n```ts\nconst values = [1, 2]\nvalues.push(3)       // allowed: the array is mutated\n// values = [4]      // error: the binding cannot be reassigned\n```\n\nUse `readonly` for read-only properties and `ReadonlyArray<T>` for a read-only array type. See `typescript/destructuring-spread` for destructuring and `typescript/operators` for equality checks.",
+      "example": "const answer = 42\nlet count = 0\ncount += 1",
+      "seeAlso": [
+        "typescript/conditionals",
+        "typescript/operators",
+        "typescript/destructuring-spread"
+      ]
+    },
+    {
+      "id": "typescript/conditionals",
+      "kind": "syntax",
+      "symbol": "if / else / switch",
+      "title": "Conditionals and switch",
+      "aliases": ["if statement", "else if", "ternary", "switch", "case", "truthy", "boolean"],
+      "summary": "Branch with if, the conditional operator, or switch, and know when values are not booleans.",
+      "body": "```ts\nif (value < 0) {\n  sign = -1\n} else if (value === 0) {\n  sign = 0\n} else {\n  sign = 1\n}\n```\n\nJavaScript conditions accept any value. These are falsy: `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined`, and `NaN`. Everything else is truthy, including `[]` and `{}`.\n\nPrefer explicit checks when emptiness and absence differ:\n\n```ts\nif (values.length > 0) {\n  ...\n}\n```\n\n## Conditional operator\n\n```ts\nconst label = value % 2 === 0 ? 'even' : 'odd'\n```\n\nUse `===` and `!==` for equality; `==` performs coercion and creates surprising results.\n\n## switch\n\n```ts\nswitch (command) {\n  case 'start':\n    start()\n    break\n  case 'stop':\n    stop()\n    break\n  default:\n    throw new Error('unknown command')\n}\n```\n\n`switch` uses strict equality. Without `break`, execution falls through to the next case. If you intentionally want fallthrough, comment on it.\n\nFor unions with a shared `kind` field, a `switch` on that field gives TypeScript strong narrowing. See `typescript/unions-narrowing`.",
+      "example": "const label = value % 2 === 0 ? 'even' : 'odd'",
+      "seeAlso": ["typescript/variables", "typescript/operators", "typescript/unions-narrowing"]
+    },
+    {
+      "id": "typescript/loops",
+      "kind": "syntax",
+      "symbol": "for / while",
+      "title": "for, for...of, for...in, and while",
+      "aliases": ["loop", "for of", "for in", "while", "do while", "break", "continue", "label"],
+      "summary": "Choose the loop that matches what you are iterating: values, indexes, keys, or a condition.",
+      "body": "## for...of\n\nUse `for...of` to iterate values.\n\n```ts\nfor (const value of nums) {\n  console.log(value)\n}\n\nfor (const [index, value] of nums.entries()) {\n  console.log(index, value)\n}\n```\n\n## Classic for\n\nUse a classic loop when the index is part of the logic or you need to move by a custom step.\n\n```ts\nfor (let i = 0; i < nums.length; i += 1) {\n  console.log(nums[i])\n}\n```\n\n## for...in\n\n`for...in` iterates property keys, including inherited enumerable keys. It is not the right tool for array values.\n\n```ts\nfor (const key in object) {\n  if (Object.hasOwn(object, key)) {\n    console.log(key)\n  }\n}\n```\n\nFor arrays, use `for...of`, `.entries()`, or `forEach`.\n\n## while and do...while\n\n```ts\nwhile (left < right) {\n  left += 1\n}\n\ndo {\n  attempt()\n} while (!done)\n```\n\n## break, continue, and labels\n\n`break` exits the nearest loop; `continue` skips to the next iteration. Labels let `break` exit an outer loop, but they are easy to misread and usually avoidable.\n\n```ts\nouter: for (const row of grid) {\n  for (const cell of row) {\n    if (cell === target) break outer\n  }\n}\n```\n\n`map`, `filter`, and `reduce` are often clearer for transformations; see `typescript/array-iteration`.",
+      "example": "for (const value of nums) {\n  console.log(value)\n}",
+      "seeAlso": ["typescript/arrays", "typescript/array-iteration", "typescript/variables"]
+    },
+    {
+      "id": "typescript/functions",
+      "kind": "syntax",
+      "symbol": "function / =>",
+      "title": "Functions, arrows, and parameters",
+      "aliases": [
+        "function",
+        "arrow function",
+        "optional parameter",
+        "default parameter",
+        "rest parameter",
+        "return type",
+        "this"
+      ],
+      "summary": "Declare reusable logic with typed parameters, defaults, rest arguments, and explicit return types.",
+      "body": "```ts\nfunction add(a: number, b = 1): number {\n  return a + b\n}\n\nconst double = (value: number): number => value * 2\n```\n\nArrow functions inherit `this` from the surrounding scope. Ordinary functions get `this` from how they are called. That difference matters when passing callbacks to objects.\n\n## Parameters\n\n```ts\nfunction greet(name: string, greeting = 'hello', ...titles: string[]): string {\n  return `${greeting}, ${titles.join(' ')} ${name}`\n}\n\nfunction find(id: string, limit?: number): string | undefined {\n  ...\n}\n```\n\nA parameter with `?` may be omitted. A default parameter also makes the argument optional. `...rest` collects the remaining arguments into an array.\n\n## Return types\n\nInference is usually enough, but annotate public functions and recursive functions. A function that can fail should include the failure type.\n\n```ts\nfunction parse(value: string): number | null {\n  const result = Number(value)\n  return Number.isFinite(result) ? result : null\n}\n```\n\n## Overloads\n\nTypeScript supports overload signatures when one implementation accepts several shapes. Keep the runtime implementation broad enough to handle every signature. For a single union parameter, a union type is usually simpler.",
+      "example": "const double = (value: number): number => value * 2",
+      "seeAlso": [
+        "typescript/variables",
+        "typescript/destructuring-spread",
+        "typescript/async-await"
+      ]
+    },
+    {
+      "id": "typescript/classes",
+      "kind": "syntax",
+      "symbol": "class",
+      "title": "Classes, constructors, and access modifiers",
+      "aliases": [
+        "class",
+        "constructor",
+        "private",
+        "readonly",
+        "static",
+        "getter",
+        "implements",
+        "extends"
+      ],
+      "summary": "Define state and behavior with classes, constructor parameter properties, and explicit visibility.",
+      "body": "```ts\nclass Counter {\n  private count = 0\n\n  constructor(readonly label: string) {}\n\n  increment(): number {\n    this.count += 1\n    return this.count\n  }\n}\n```\n\n`constructor(readonly label: string)` declares a property and assigns it in one step.\n\n## Visibility\n\n- `public` is the default.\n- `private` is checked by TypeScript at compile time.\n- `#field` is a real JavaScript private field, enforced at runtime.\n- `protected` is available to subclasses.\n\nUse `#` when runtime privacy matters; use `private` when compile-time intent is enough.\n\n## Inheritance and interfaces\n\n```ts\ninterface Named {\n  name: string\n}\n\nclass Animal {\n  constructor(public name: string) {}\n  speak(): string {\n    return '...'\n  }\n}\n\nclass Dog extends Animal implements Named {\n  speak(): string {\n    return 'woof'\n  }\n}\n```\n\nA class can extend one class and implement several interfaces. Use `super()` before accessing `this` in a subclass constructor.\n\n## Getters and static members\n\n```ts\nclass Circle {\n  constructor(private radius: number) {}\n\n  get area(): number {\n    return Math.PI * this.radius ** 2\n  }\n\n  static unit(): Circle {\n    return new Circle(1)\n  }\n}\n```\n\nPrefer plain objects and functions when you do not need inheritance or instance state. See `typescript/type-vs-interface` for the type side.",
+      "example": "class Counter {\n  private count = 0\n\n  increment(): number {\n    this.count += 1\n    return this.count\n  }\n}",
+      "seeAlso": [
+        "typescript/type-vs-interface",
+        "typescript/unions-narrowing",
+        "typescript/functions"
+      ]
+    },
+    {
+      "id": "typescript/objects",
+      "kind": "type",
+      "symbol": "object literal",
+      "title": "Objects: literals, keys, and optional properties",
+      "aliases": [
+        "object",
+        "object literal",
+        "keys",
+        "values",
+        "entries",
+        "optional property",
+        "index signature"
+      ],
+      "summary": "Create object records, iterate their entries, and describe optional or dynamic keys.",
+      "body": "```ts\nconst user = {\n  name: 'Ada',\n  score: 10,\n}\n\nconsole.log(user.name)\nuser.score += 1\n```\n\n## Optional and dynamic properties\n\n```ts\ninterface User {\n  name: string\n  nickname?: string\n}\n\ntype Counts = Record<string, number>\nconst counts: Counts = {}\n```\n\n`nickname?` means the property may be missing. `Record<string, number>` describes a map from arbitrary string keys to numbers. Use `Partial<User>` when every property is optional.\n\n## Reading keys safely\n\n```ts\nfor (const [key, value] of Object.entries(user)) {\n  console.log(key, value)\n}\n\nconst keys = Object.keys(user)\nconst values = Object.values(user)\n```\n\n`Object.entries` gives `[key, value]` pairs. Key order follows ordinary property-order rules, so do not use it as a sorting mechanism.\n\n## Copying\n\n```ts\nconst shallow = { ...user }\nconst overridden = { ...user, score: 20 }\n```\n\nSpread copies enumerable own properties shallowly. Nested objects are shared. Use `structuredClone` when available for deep copies of supported values.\n\nDo not use `for...in` for values; it visits keys. See `typescript/destructuring-spread`.",
+      "example": "const shallow = { ...user, score: 20 }",
+      "seeAlso": [
+        "typescript/type-vs-interface",
+        "typescript/record-partial",
+        "typescript/destructuring-spread"
+      ]
+    },
+    {
+      "id": "typescript/arrays",
+      "kind": "type",
+      "symbol": "Array",
+      "title": "Arrays: creation, indexing, and mutation",
+      "aliases": ["array", "push", "pop", "slice", "splice", "length", "spread", "tuple"],
+      "summary": "Create and update arrays, distinguish slice from splice, and avoid accidental aliasing.",
+      "body": "```ts\nconst nums = [3, 1, 2]\nconst empty: number[] = []\nconst tuple: [number, string] = [1, 'one']\n```\n\n## Access and length\n\n```ts\nconst first = nums[0]\nconst last = nums[nums.length - 1]\nnums[0] = 10\n```\n\nAn out-of-range read returns `undefined`; it does not throw. TypeScript may still type it as `number` unless `noUncheckedIndexedAccess` is enabled. Check the length when the index comes from data.\n\n## Add and remove\n\n```ts\nnums.push(4)          // add to the end\nconst last = nums.pop() // remove from the end\nnums.unshift(0)       // add to the front, O(n)\nnums.shift()          // remove from the front, O(n)\n```\n\n## slice versus splice\n\n```ts\nconst part = nums.slice(1, 3) // new array, end exclusive\nnums.splice(1, 2)             // mutate: remove 2 items at index 1\n```\n\n`slice` copies. `splice` mutates and can also insert:\n\n```ts\nnums.splice(index, 0, value)\n```\n\n## Copying\n\n```ts\nconst shallow = [...nums]\nconst sortedCopy = [...nums].sort((a, b) => a - b)\n```\n\n`sort` mutates the original array. Use `toSorted` when it is available, or copy first.\n\n## Tuples\n\nA tuple fixes the length and the type at each position. Use it for small positional records, not for arbitrary lists.",
+      "example": "const sortedCopy = [...nums].sort((a, b) => a - b)",
+      "seeAlso": [
+        "typescript/array-iteration",
+        "typescript/array-search",
+        "typescript/destructuring-spread"
+      ]
+    },
+    {
+      "id": "typescript/unions-narrowing",
+      "kind": "syntax",
+      "symbol": "A | B",
+      "title": "Union types and narrowing",
+      "aliases": [
+        "union",
+        "literal type",
+        "narrowing",
+        "typeof",
+        "instanceof",
+        "discriminated union",
+        "never",
+        "type guard"
+      ],
+      "summary": "Model alternatives with unions, then narrow them with runtime checks before using type-specific features.",
+      "body": "```ts\ntype Result = { ok: true; value: number } | { ok: false; error: string }\n```\n\nA union means the value is one of the listed types. You cannot use a member-specific property until you narrow it.\n\n## Narrowing\n\n```ts\nfunction format(value: string | number): string {\n  if (typeof value === 'number') {\n    return value.toFixed(2)\n  }\n  return value.trim()\n}\n```\n\nCommon checks:\n\n- `typeof value === 'string'`\n- `Array.isArray(value)`\n- `value instanceof Date`\n- `'id' in object`\n- `value === null` or `value !== undefined`\n\n## Discriminated unions\n\nA shared literal field makes narrowing reliable.\n\n```ts\ntype Shape =\n  | { kind: 'circle'; radius: number }\n  | { kind: 'square'; size: number }\n\nfunction area(shape: Shape): number {\n  switch (shape.kind) {\n    case 'circle':\n      return Math.PI * shape.radius ** 2\n    case 'square':\n      return shape.size ** 2\n  }\n}\n```\n\nIf every case returns, TypeScript knows the switch is exhaustive. Adding a new variant then produces a compile error until you handle it.\n\n## Assertions\n\nUse `as` only when you have information the compiler does not. Prefer a runtime check and a type guard. `satisfies` checks that an expression matches a type without widening its inferred type.",
+      "example": "function format(value: string | number): string {\n  return typeof value === 'number' ? value.toFixed(2) : value.trim()\n}",
+      "seeAlso": [
+        "typescript/type-vs-interface",
+        "typescript/optional-chaining",
+        "typescript/operators"
+      ]
+    },
+    {
+      "id": "typescript/enums",
+      "kind": "syntax",
+      "symbol": "enum",
+      "title": "Enums and constant objects",
+      "aliases": ["enum", "const enum", "string enum", "numeric enum", "as const", "literal union"],
+      "summary": "Represent a fixed set of named choices with an enum or a const object and literal union.",
+      "body": "```ts\nenum Direction {\n  Up,\n  Down,\n  Left,\n  Right,\n}\n```\n\nNumeric enums start at 0 and auto-increment. String enums are easier to read in logs:\n\n```ts\nenum Status {\n  Idle = 'idle',\n  Running = 'running',\n  Done = 'done',\n}\n```\n\n## Using enums\n\n```ts\nif (status === Status.Running) {\n  ...\n}\n```\n\n`Object.values(Status)` can enumerate string enum values, but numeric enums also contain reverse mappings. Avoid relying on numeric enum object shape.\n\n## A lighter alternative\n\nA const object plus a literal union often gives better type inference and no runtime enum object:\n\n```ts\nconst Status = {\n  Idle: 'idle',\n  Running: 'running',\n  Done: 'done',\n} as const\n\ntype Status = (typeof Status)[keyof typeof Status]\n```\n\n## const enum\n\n`const enum` is erased and inlined at compile time, but it can be awkward with transpile-only tools and isolated modules. Prefer a normal enum or the const-object pattern unless you have a specific reason.\n\nEnums are useful for a closed set of named values. For values that arrive from an API, validate the string at the boundary rather than casting it.",
+      "example": "const Status = { Idle: 'idle', Running: 'running' } as const\ntype Status = (typeof Status)[keyof typeof Status]",
+      "seeAlso": [
+        "typescript/unions-narrowing",
+        "typescript/type-vs-interface",
+        "typescript/syntax"
+      ]
+    },
+    {
+      "id": "typescript/errors",
+      "kind": "syntax",
+      "symbol": "throw / try / catch",
+      "title": "Throwing and catching errors",
+      "aliases": [
+        "throw",
+        "try",
+        "catch",
+        "finally",
+        "error",
+        "unknown",
+        "custom error",
+        "exception"
+      ],
+      "summary": "Throw Error objects, catch unknown values safely, and clean up with finally.",
+      "body": "```ts\ntry {\n  const value = parse(text)\n  console.log(value)\n} catch (error: unknown) {\n  if (error instanceof Error) {\n    console.error(error.message)\n  } else {\n    console.error(String(error))\n  }\n} finally {\n  cleanup()\n}\n```\n\nA `catch` variable is `unknown` under strict settings because anything can be thrown. Check `instanceof Error` before reading `.message` or `.stack`.\n\n## Throwing\n\n```ts\nif (value < 0) {\n  throw new RangeError('value must be non-negative')\n}\n```\n\nThrow an `Error` (or a subclass), not a string. Errors carry a stack and compose better with tooling.\n\n## Custom errors\n\n```ts\nclass NotFoundError extends Error {\n  constructor(readonly id: string) {\n    super(`missing: ${id}`)\n    this.name = 'NotFoundError'\n  }\n}\n```\n\nSet `name` so logs identify the error correctly.\n\n## finally\n\n`finally` runs whether the `try` succeeds, throws, or returns early. Use it for cleanup, not for hiding the original error.\n\nDo not catch an error and silently continue unless that is the intended behavior. Either recover, translate, or rethrow.",
+      "example": "try {\n  risky()\n} catch (error: unknown) {\n  if (error instanceof Error) console.error(error.message)\n}",
+      "seeAlso": ["typescript/error-undefined", "typescript/async-await", "typescript/operators"]
+    },
+    {
+      "id": "typescript/destructuring-spread",
+      "kind": "syntax",
+      "symbol": "{ ... } / [ ... ]",
+      "title": "Destructuring, rest, and spread",
+      "aliases": [
+        "destructuring",
+        "spread",
+        "rest",
+        "object copy",
+        "array copy",
+        "alias",
+        "default value"
+      ],
+      "summary": "Unpack objects and arrays into names, and copy or merge them without mutating the source.",
+      "body": "## Object destructuring\n\n```ts\nconst { name, score } = user\nconst { name: userName, score = 0 } = user\nconst { profile: { city } } = user\n```\n\n`name: userName` renames the local variable. `score = 0` supplies a default when the value is `undefined`.\n\n## Array destructuring\n\n```ts\nconst [first, second] = values\nconst [head, ...tail] = values\nconst [, secondOnly] = values\n```\n\nThe rest element collects the remaining values into a new array.\n\n## Function parameters\n\n```ts\nfunction draw({ x, y }: Point, [width, height]: Size): void {\n  ...\n}\n```\n\nDestructuring in parameters is common for options objects. It also makes the expected shape visible.\n\n## Spread\n\n```ts\nconst copy = { ...user }\nconst merged = { ...defaults, ...options }\nconst extended = [...nums, 4, 5]\n```\n\nSpread copies enumerable own properties shallowly. Later properties overwrite earlier ones. Nested objects are still shared.\n\n## Rest\n\n```ts\nfunction sum(...values: number[]): number {\n  return values.reduce((total, value) => total + value, 0)\n}\n```\n\nRest collects arguments; spread expands an iterable. The same `...` token plays both roles depending on where it appears.\n\nUse `structuredClone` for deep copies of supported values, and avoid spreading class instances when you need their prototype methods.",
+      "example": "const { name: userName, score = 0 } = user\nconst copy = { ...user }",
+      "seeAlso": ["typescript/variables", "typescript/objects", "typescript/arrays"]
+    },
+    {
+      "id": "typescript/template-literals",
+      "kind": "syntax",
+      "symbol": "`text ${value}`",
+      "title": "Template literals",
+      "aliases": [
+        "template literal",
+        "string interpolation",
+        "multiline string",
+        "tagged template",
+        "backtick"
+      ],
+      "summary": "Build strings with interpolation and multiline text using backticks.",
+      "body": "```ts\nconst message = `Hello, ${name}. You scored ${score}.`\nconst path = `/api/problems/${id}`\n```\n\nAny expression can appear inside `${...}`. Keep the expression simple enough to read.\n\n## Multiline text\n\n```ts\nconst query = `\n  SELECT id, name\n  FROM users\n  WHERE id = ?\n`\n```\n\nBackticks preserve newlines and indentation. That is useful for SQL and structured text, but you may need to trim the result.\n\n## Escaping\n\n```ts\nconst text = `a \\`quoted\\` word`\n```\n\nUse `\\` for a backslash, `\\n` for a newline, and `\\${` when you want a literal interpolation marker.\n\n## Tagged templates\n\nA function placed before a template literal receives the string parts and interpolated values.\n\n```ts\nfunction highlight(strings: TemplateStringsArray, ...values: unknown[]): string {\n  return strings.reduce((result, part, index) => {\n    const value = index < values.length ? String(values[index]) : ''\n    return `${result}${part}${value}`\n  }, '')\n}\n```\n\nTagged templates are powerful but uncommon in interview code. For plain interpolation, a normal template literal is clearer. For joining many pieces, collect them in an array and use `.join('')`.",
+      "example": "const message = `Hello, ${name}. You scored ${score}.`",
+      "seeAlso": ["typescript/string-methods", "typescript/syntax", "typescript/operators"]
+    },
+    {
+      "id": "typescript/modules",
+      "kind": "syntax",
+      "symbol": "import / export",
+      "title": "Modules: import and export",
+      "aliases": [
+        "module",
+        "import",
+        "export",
+        "default export",
+        "named export",
+        "type import",
+        "re-export"
+      ],
+      "summary": "Split code across files with named and default imports, including type-only imports.",
+      "body": "```ts\n// math.ts\nexport const PI = 3.14159\nexport function add(a: number, b: number): number {\n  return a + b\n}\n\n// app.ts\nimport { PI, add } from './math'\n```\n\nNamed exports are usually easier to refactor because the imported name is explicit.\n\n## Default exports\n\n```ts\n// greeting.ts\nexport default function greet(name: string): string {\n  return `hello ${name}`\n}\n\n// app.ts\nimport greet from './greeting'\n```\n\nA module can have one default export and many named exports. Pick one style per file and stay consistent.\n\n## Aliases\n\n```ts\nimport { add as sum } from './math'\nimport * as math from './math'\n```\n\nUse a namespace import when you want to keep the module name visible at every call site.\n\n## Type-only imports\n\n```ts\nimport type { User } from './types'\n```\n\nA type-only import is erased from the JavaScript output. It avoids runtime cycles when the imported module only provides types.\n\n## Re-exports\n\n```ts\nexport { add } from './math'\nexport type { User } from './types'\n```\n\nRe-exports are useful for a public barrel file, but deep barrel chains can make startup and debugging slower. Import directly when the dependency is not meant to be public.",
+      "example": "import { PI, add } from './math'\nimport type { User } from './types'",
+      "seeAlso": ["typescript/syntax", "typescript/functions", "typescript/classes"]
+    },
+    {
+      "id": "typescript/async-await",
+      "kind": "syntax",
+      "symbol": "async / await",
+      "title": "Promises, async, and await",
+      "aliases": ["promise", "async", "await", "then", "catch", "promise all", "concurrency"],
+      "summary": "Write asynchronous code that reads like a sequence while still handling failures.",
+      "body": "```ts\nasync function loadUser(id: string): Promise<User> {\n  const response = await fetch(`/api/users/${id}`)\n  if (!response.ok) {\n    throw new Error(`request failed: ${response.status}`)\n  }\n  return (await response.json()) as User\n}\n```\n\nAn `async` function always returns a `Promise`. `await` pauses that function until the promise settles, without blocking the whole process.\n\n## Handling failures\n\n```ts\ntry {\n  const user = await loadUser(id)\n  console.log(user.name)\n} catch (error: unknown) {\n  if (error instanceof Error) {\n    console.error(error.message)\n  }\n}\n```\n\nA rejected promise becomes a thrown error at `await`. If you use `.then`, return the promise or await it; otherwise the caller may finish before the work does.\n\n## Running in parallel\n\n```ts\nconst [user, posts] = await Promise.all([\n  loadUser(id),\n  loadPosts(id),\n])\n```\n\n`Promise.all` rejects as soon as one task rejects. Use `Promise.allSettled` when every result should be inspected regardless of failure.\n\nDo not `await` independent operations one by one unless they truly depend on each other; that serializes latency unnecessarily.",
+      "example": "const [user, posts] = await Promise.all([loadUser(id), loadPosts(id)])",
+      "seeAlso": ["typescript/functions", "typescript/errors", "typescript/json"]
+    },
+    {
+      "id": "typescript/operators",
+      "kind": "syntax",
+      "symbol": "operators",
+      "title": "Operators, equality, and coercion",
+      "aliases": [
+        "arithmetic",
+        "strict equality",
+        "logical",
+        "nullish",
+        "typeof",
+        "instanceof",
+        "bitwise",
+        "assignment"
+      ],
+      "summary": "Use strict equality, short-circuit logic, and the right operator for null checks.",
+      "body": "## Arithmetic\n\n```ts\na + b\na - b\na * b\na / b\na % b\na ** b\n```\n\nJavaScript has no separate integer division operator. Use `Math.floor(a / b)` or `Math.trunc(a / b)` depending on how negative values should behave.\n\n## Equality\n\nUse `===` and `!==`.\n\n```ts\n0 === '0'   // false\n0 == '0'    // true\n```\n\nLoose equality performs coercion. The one common exception is `value == null`, which is true for both `null` and `undefined`, but explicit checks are usually clearer.\n\n## Logical and nullish\n\n```ts\na && b\na || b\na ?? b\n```\n\n`&&` and `||` return an operand and short-circuit. `??` falls back only for `null` or `undefined`, so it is the right choice when `0` or `''` are valid values.\n\n```ts\nconst count = saved ?? 0\n```\n\n## Type checks\n\n```ts\ntypeof value === 'string'\nArray.isArray(value)\nvalue instanceof Date\n'id' in object\n```\n\n`typeof null` is `'object'`, so check `value !== null` separately.\n\n## Bitwise\n\n```ts\na & b\na | b\na ^ b\n~a\na << 1\na >> 1\n```\n\nBitwise operators coerce numbers to 32-bit signed integers. Do not use them for ordinary 64-bit arithmetic.\n\nFor optional access, see `typescript/optional-chaining`.",
+      "example": "const count = saved ?? 0",
+      "seeAlso": ["typescript/optional-chaining", "typescript/conditionals", "typescript/variables"]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "language": "go",
+  "version": "Go 1.27",
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Original reference material by the Base Case contributors.",
+  "entries": [
+    {
+      "id": "go/variables",
+      "kind": "syntax",
+      "symbol": "var / :=",
+      "title": "Variables, zero values, and constants",
+      "aliases": [
+        "variable declaration",
+        "short declaration",
+        "var",
+        "zero value",
+        "const",
+        "iota",
+        "multiple assignment"
+      ],
+      "summary": "Declare variables with var or :=, rely on zero values, and define constants with optional iota repetition.",
+      "body": "```go\nvar count int\nvar name string = \"Ada\"\ntotal := 0\nvalues := []int{1, 2, 3}\n```\n\n`var` declares a variable and gives it its zero value when no initializer is provided. `:=` declares and initializes in one step, but only inside a function.\n\n## Zero values\n\n| Type | Zero value |\n|---|---|\n| numeric | `0` |\n| `bool` | `false` |\n| `string` | `\"\"` |\n| pointer | `nil` |\n| slice | `nil` |\n| map | `nil` |\n| struct | each field's zero value |\n\nA nil slice can be appended to and ranged over. A nil map can be read but not written; initialize it with `make` first.\n\n## Multiple assignment\n\n```go\na, b := 1, 2\na, b = b, a\n```\n\nThe blank identifier discards a value:\n\n```go\nvalue, _ := cache[key]\n```\n\n## Constants and iota\n\n```go\nconst Limit = 100\n\nconst (\n    StatusIdle = iota\n    StatusRunning\n    StatusDone\n)\n```\n\n`iota` starts at 0 in each `const` block and increments per line. Typed constants can make intent clearer:\n\n```go\ntype Status int\nconst (\n    Idle Status = iota\n    Running\n)\n```\n\nSee `go/conditionals` and `go/loops` for how these values are used.",
+      "example": "total := 0\nname := \"Ada\"\nconst Limit = 100",
+      "seeAlso": ["go/conditionals", "go/loops", "go/type-conversion"]
+    },
+    {
+      "id": "go/conditionals",
+      "kind": "syntax",
+      "symbol": "if / else",
+      "title": "if, else, and statement-scoped variables",
+      "aliases": [
+        "if statement",
+        "else if",
+        "init statement",
+        "boolean",
+        "no ternary",
+        "condition"
+      ],
+      "summary": "Branch on a boolean and optionally initialize variables inside the if statement.",
+      "body": "```go\nif value < 0 {\n    sign = -1\n} else if value == 0 {\n    sign = 0\n} else {\n    sign = 1\n}\n```\n\nGo conditions must be boolean. There is no truthiness for numbers, strings, or nil pointers.\n\n## Initialization inside if\n\n```go\nif value, ok := cache[key]; ok {\n    return value\n}\n```\n\nThe variable is scoped to the `if`, `else if`, and `else` blocks. This is the idiomatic form for comma-ok lookups and error checks.\n\n```go\nif err := run(); err != nil {\n    return err\n}\n```\n\n## No ternary operator\n\nGo does not have `condition ? a : b`. Use a normal `if` block, or a small helper when the expression is repeated.\n\n## Logical operators\n\n```go\nif node != nil && node.Value > 0 {\n    ...\n}\n```\n\n`&&` and `||` short-circuit. Put nil checks and cheap checks first.\n\n## switch\n\nFor multi-way branching on a value, use `switch`; it is often cleaner than a long if/else chain. See `go/switch`.",
+      "example": "if value, ok := cache[key]; ok {\n    return value\n}",
+      "seeAlso": ["go/variables", "go/loops", "go/switch"]
+    },
+    {
+      "id": "go/loops",
+      "kind": "syntax",
+      "symbol": "for",
+      "title": "Loops: the many forms of for",
+      "aliases": [
+        "for loop",
+        "range",
+        "while",
+        "infinite loop",
+        "break",
+        "continue",
+        "label",
+        "iterate"
+      ],
+      "summary": "Go has one loop keyword, for, which covers counted loops, while-style loops, and range iteration.",
+      "body": "## Counted loop\n\n```go\nfor i := 0; i < len(nums); i++ {\n    fmt.Println(nums[i])\n}\n```\n\n## While-style loop\n\n```go\nfor left < right {\n    left++\n    right--\n}\n```\n\n## Infinite loop\n\n```go\nfor {\n    if done {\n        break\n    }\n}\n```\n\n## Range\n\n```go\nfor index, value := range nums {\n    fmt.Println(index, value)\n}\n\nfor key, value := range counts {\n    fmt.Println(key, value)\n}\n```\n\nFor a slice or array, the first value is the index. For a map, it is the key. Use `_` to ignore one side.\n\nRanging over a string yields byte indexes and runes, not bytes:\n\n```go\nfor index, r := range text {\n    fmt.Println(index, r)\n}\n```\n\nMap iteration order is not guaranteed. Sort the keys first when output order matters.\n\n## break, continue, and labels\n\n```go\nouter:\nfor _, row := range grid {\n    for _, cell := range row {\n        if cell == target {\n            break outer\n        }\n    }\n}\n```\n\n`break` exits the nearest loop or switch; `continue` starts the next iteration. Labels make nested exits explicit but should be used sparingly.",
+      "example": "for index, value := range nums {\n    fmt.Println(index, value)\n}",
+      "seeAlso": ["go/variables", "go/arrays", "go/maps"]
+    },
+    {
+      "id": "go/functions",
+      "kind": "syntax",
+      "symbol": "func",
+      "title": "Functions, multiple returns, and closures",
+      "aliases": [
+        "function",
+        "multiple return",
+        "named return",
+        "variadic",
+        "closure",
+        "defer",
+        "return"
+      ],
+      "summary": "Define functions with multiple results, variadic parameters, and closures that capture surrounding variables.",
+      "body": "```go\nfunc add(a, b int) int {\n    return a + b\n}\n```\n\nParameters of the same type can share a type name.\n\n## Multiple returns\n\n```go\nfunc divide(a, b int) (int, error) {\n    if b == 0 {\n        return 0, errors.New(\"division by zero\")\n    }\n    return a / b, nil\n}\n```\n\nThe caller checks the error explicitly:\n\n```go\nresult, err := divide(10, 2)\nif err != nil {\n    return err\n}\n```\n\n## Named returns\n\n```go\nfunc minMax(nums []int) (low, high int) {\n    low, high = nums[0], nums[0]\n    for _, value := range nums[1:] {\n        if value < low {\n            low = value\n        }\n        if value > high {\n            high = value\n        }\n    }\n    return\n}\n```\n\nNamed returns can document meaning, but avoid naked returns in long functions.\n\n## Variadic parameters\n\n```go\nfunc sum(values ...int) int {\n    total := 0\n    for _, value := range values {\n        total += value\n    }\n    return total\n}\n```\n\n`values` is a slice. Pass a slice with `sum(nums...)`.\n\n## Closures\n\n```go\nfunc counter() func() int {\n    count := 0\n    return func() int {\n        count++\n        return count\n    }\n}\n```\n\nThe closure captures `count`. Be careful when closures capture loop variables; create a new variable inside the loop when needed.\n\nSee `go/defer-panic-recover` for cleanup and `go/errors` for error handling.",
+      "example": "func divide(a, b int) (int, error) {\n    if b == 0 { return 0, errors.New(\"division by zero\") }\n    return a / b, nil\n}",
+      "seeAlso": ["go/variables", "go/errors", "go/defer-panic-recover"]
+    },
+    {
+      "id": "go/interfaces",
+      "kind": "syntax",
+      "symbol": "interface",
+      "title": "Interfaces and type assertions",
+      "aliases": [
+        "interface",
+        "implicit implementation",
+        "any",
+        "type assertion",
+        "type switch",
+        "polymorphism"
+      ],
+      "summary": "Define behavior as a method set; types satisfy interfaces implicitly.",
+      "body": "```go\ntype Shape interface {\n    Area() float64\n}\n```\n\nA type implements an interface by having the required methods. There is no `implements` keyword.\n\n```go\ntype Circle struct {\n    Radius float64\n}\n\nfunc (c Circle) Area() float64 {\n    return math.Pi * c.Radius * c.Radius\n}\n```\n\nNow `Circle` satisfies `Shape`.\n\n## The empty interface\n\n`any` is an alias for `interface{}` and accepts any value.\n\n```go\nfunc printValue(value any) {\n    fmt.Println(value)\n}\n```\n\nUse `any` sparingly; it gives up compile-time type safety.\n\n## Type assertions\n\n```go\nvalue, ok := item.(string)\nif !ok {\n    // item is not a string\n}\n```\n\nThe single-result form panics on a mismatch. Use the comma-ok form when the type is uncertain.\n\n## Interface values\n\nAn interface value holds a concrete type and a value. It is nil only when both are nil. A typed nil pointer stored in an interface is not equal to nil, which can surprise error checks.\n\n## Small interfaces\n\nPrefer small interfaces such as `io.Reader`, `io.Writer`, and `sort.Interface`. The smaller the method set, the easier it is for a type to satisfy it.\n\nSee `go/switch` for type switches and `go/generics` for type parameters.",
+      "example": "type Shape interface { Area() float64 }\nvalue, ok := item.(string)",
+      "seeAlso": ["go/struct-methods", "go/switch", "go/generics"]
+    },
+    {
+      "id": "go/switch",
+      "kind": "syntax",
+      "symbol": "switch",
+      "title": "Switch and type switches",
+      "aliases": ["switch", "case", "default", "fallthrough", "type switch", "no expression"],
+      "summary": "Branch on values or types, with no implicit fallthrough between cases.",
+      "body": "## Expression switch\n\n```go\nswitch command {\ncase \"start\":\n    start()\ncase \"stop\":\n    stop()\ndefault:\n    panic(\"unknown command\")\n}\n```\n\nGo does not fall through automatically. Only the first matching case runs.\n\n## Multiple values per case\n\n```go\nswitch value {\ncase 0, 1:\n    handleSmall()\ncase 2, 3:\n    handleMedium()\ndefault:\n    handleLarge()\n}\n```\n\n## Switch without an expression\n\nThis is a cleaner alternative to a long if/else chain:\n\n```go\nswitch {\ncase value < 0:\n    sign = -1\ncase value == 0:\n    sign = 0\ndefault:\n    sign = 1\n}\n```\n\nCases are evaluated top to bottom.\n\n## Fallthrough\n\nUse `fallthrough` only when you explicitly want the next case body to run. It ignores the next case's condition.\n\n```go\nswitch value {\ncase 1:\n    fmt.Println(\"one\")\n    fallthrough\ncase 2:\n    fmt.Println(\"two\")\n}\n```\n\n## Type switch\n\n```go\nswitch typed := value.(type) {\ncase string:\n    fmt.Println(\"string\", typed)\ncase int:\n    fmt.Println(\"int\", typed)\ndefault:\n    fmt.Println(\"other\")\n}\n```\n\nThe variable `typed` has the matched type inside each case. A type switch is the idiomatic way to inspect an `any` value.",
+      "example": "switch value {\ncase 0, 1:\n    handleSmall()\ndefault:\n    handleLarge()\n}",
+      "seeAlso": ["go/conditionals", "go/interfaces", "go/type-conversion"]
+    },
+    {
+      "id": "go/arrays",
+      "kind": "type",
+      "symbol": "[]T / [N]T",
+      "title": "Arrays and slices",
+      "aliases": ["array", "slice", "make", "len", "cap", "copy", "2d slice", "append"],
+      "summary": "Arrays have a fixed length by type; slices are the flexible view used for most work.",
+      "body": "## Arrays\n\n```go\nvar fixed [3]int\nfixed[0] = 1\nfmt.Println(len(fixed)) // 3\n```\n\nAn array's length is part of its type. Arrays are copied by value when assigned or passed.\n\n## Slices\n\n```go\nnums := []int{1, 2, 3}\nempty := make([]int, 0)\npadded := make([]int, 3)       // length 3, capacity 3\ngrowing := make([]int, 0, 10)  // length 0, capacity 10\n```\n\nA slice has a pointer to a backing array, a length, and a capacity. `len` is the number of visible elements; `cap` is the room before append must reallocate.\n\n```go\nnums = append(nums, 4)\n```\n\nAppending may share or replace the backing array. If two slices share storage, mutating one can affect the other until an append reallocates.\n\n## Copying\n\n```go\ncopyOf := make([]int, len(nums))\ncopy(copyOf, nums)\n```\n\n`copy` copies the minimum of the two lengths. A full slice expression can limit capacity:\n\n```go\nwindow := nums[1:3:3]\n```\n\n## 2D slices\n\n```go\ngrid := make([][]int, rows)\nfor i := range grid {\n    grid[i] = make([]int, cols)\n}\n```\n\nYou must allocate each row; `make([][]int, rows)` creates nil rows.\n\n## Iteration\n\n```go\nfor index, value := range nums {\n    fmt.Println(index, value)\n}\n```\n\nSee `go/slice-append` for append growth and aliasing details.",
+      "example": "nums := []int{1, 2, 3}\nnums = append(nums, 4)\ncopyOf := append([]int(nil), nums...)",
+      "seeAlso": ["go/slice-append", "go/loops", "go/maps"]
+    },
+    {
+      "id": "go/maps",
+      "kind": "type",
+      "symbol": "map[K]V",
+      "title": "Maps: creation, lookup, and iteration",
+      "aliases": ["map", "dictionary", "make", "delete", "comma ok", "nil map", "iterate"],
+      "summary": "Store key-value pairs, distinguish missing keys from zero values, and initialize before writing.",
+      "body": "```go\ncounts := make(map[string]int)\ncounts[\"a\"] = 1\ncounts[\"b\"] = 2\nvalue := counts[\"a\"]\ndelete(counts, \"a\")\n```\n\nA map literal works too:\n\n```go\nseen := map[int]bool{1: true, 2: true}\n```\n\n## Zero value and nil maps\n\nThe zero value of a map is nil. Reading from a nil map is fine and returns the zero value. Writing to a nil map panics.\n\n```go\nvar counts map[string]int\nfmt.Println(counts[\"missing\"]) // 0\ncounts[\"x\"] = 1                // panic\n```\n\nAlways initialize with `make` or a literal before assignment.\n\n## Comma-ok\n\n```go\nvalue, ok := counts[key]\nif !ok {\n    // key is absent\n}\n```\n\nThe one-value form cannot distinguish a missing key from a key stored with the zero value.\n\n## Iteration\n\n```go\nfor key, value := range counts {\n    fmt.Println(key, value)\n}\n```\n\nMap iteration order is randomized. Sort the keys when output order matters.\n\n## Clearing\n\n```go\nclear(counts) // Go 1.21+\n```\n\nOr allocate a fresh map when that is clearer. See `go/map-comma-ok` and `go/error-nil-map` for the common traps.",
+      "example": "counts := make(map[string]int)\ncounts[\"a\"]++\nvalue, ok := counts[\"a\"]",
+      "seeAlso": ["go/map-comma-ok", "go/arrays", "go/loops"]
+    },
+    {
+      "id": "go/strings",
+      "kind": "type",
+      "symbol": "string",
+      "title": "Strings, bytes, and the strings package",
+      "aliases": [
+        "string",
+        "strings package",
+        "split",
+        "join",
+        "contains",
+        "replace",
+        "trim",
+        "raw string",
+        "byte",
+        "rune"
+      ],
+      "summary": "Strings are immutable byte sequences; the strings package covers most text operations.",
+      "body": "```go\ntext := \"hello\"\npart := text[1:4]\nlength := len(text)       // bytes, not runes\n```\n\nIndexing a string returns a byte. A string is immutable, so build new strings instead of modifying one in place.\n\n## Common strings functions\n\n```go\nimport \"strings\"\n\nparts := strings.Split(text, \",\")\njoined := strings.Join(parts, \"-\")\nhas := strings.Contains(text, \"ell\")\nindex := strings.Index(text, \"ll\")\nreplaced := strings.ReplaceAll(text, \"l\", \"L\")\ntrimmed := strings.TrimSpace(text)\nupper := strings.ToUpper(text)\nrepeated := strings.Repeat(\"ab\", 3)\n```\n\nMost of these return new strings. `strings.Builder` is the efficient choice for repeated concatenation in a loop.\n\n## Raw strings\n\nBackticks create a raw string literal:\n\n```go\npattern := `\\d+`\n```\n\nRaw strings preserve backslashes and newlines, but they cannot contain a backtick.\n\n## Bytes and runes\n\n```go\nbytes := []byte(\"hello\")\ntext := string(bytes)\n\nfor index, r := range \"héllo\" {\n    fmt.Println(index, r)\n}\n```\n\nThe index is a byte offset; `r` is a rune (Unicode code point). Use `utf8.RuneCountInString` when you need character count rather than byte length.\n\nSee `go/rune-string` and `go/strings-builder` for more detail.",
+      "example": "parts := strings.Split(text, \",\")\njoined := strings.Join(parts, \"-\")",
+      "seeAlso": ["go/rune-string", "go/strings-builder", "go/strconv"]
+    },
+    {
+      "id": "go/defer-panic-recover",
+      "kind": "syntax",
+      "symbol": "defer / panic / recover",
+      "title": "defer, panic, and recover",
+      "aliases": ["defer", "panic", "recover", "cleanup", "unwind", "error handling"],
+      "summary": "Schedule cleanup with defer, reserve panic for unrecoverable conditions, and use recover deliberately.",
+      "body": "## defer\n\nA deferred call runs when the surrounding function returns, even if it panics.\n\n```go\nfile, err := os.Open(path)\nif err != nil {\n    return err\n}\ndefer file.Close()\n```\n\nDeferred calls run in last-in, first-out order.\n\n```go\ndefer fmt.Println(\"first\")\ndefer fmt.Println(\"second\")\n// prints second, then first\n```\n\nArguments to a deferred call are evaluated immediately:\n\n```go\nvalue := 1\ndefer fmt.Println(value) // prints 1\nvalue = 2\n```\n\n## panic\n\n`panic` stops normal execution and unwinds the stack. It is appropriate for programmer errors or impossible states, not ordinary failures.\n\n```go\nif len(nums) == 0 {\n    panic(\"empty input\")\n}\n```\n\n## recover\n\n`recover` stops a panic only when called from a deferred function.\n\n```go\nfunc safeCall() (err error) {\n    defer func() {\n        if value := recover(); value != nil {\n            err = fmt.Errorf(\"panic: %v\", value)\n        }\n    }()\n    risky()\n    return nil\n}\n```\n\nDo not use recover to hide every bug. Return an `error` for expected failures, and reserve panic for truly exceptional conditions. See `go/errors`.",
+      "example": "defer file.Close()\n\ndefer func() {\n    if value := recover(); value != nil {\n        fmt.Println(\"panic:\", value)\n    }\n}()",
+      "seeAlso": ["go/errors", "go/functions", "go/goroutines-channels"]
+    },
+    {
+      "id": "go/generics",
+      "kind": "syntax",
+      "symbol": "[T any]",
+      "title": "Generics and type constraints",
+      "aliases": [
+        "generics",
+        "type parameter",
+        "constraint",
+        "comparable",
+        "ordered",
+        "generic type"
+      ],
+      "summary": "Write reusable functions and types with type parameters and constraints.",
+      "body": "```go\nfunc First[T any](values []T) (T, bool) {\n    var zero T\n    if len(values) == 0 {\n        return zero, false\n    }\n    return values[0], true\n}\n```\n\n`T` is a type parameter. `any` means any type.\n\n## Constraints\n\nA constraint limits which types can be used and which operations are available.\n\n```go\nimport \"cmp\"\n\nfunc Max[T cmp.Ordered](a, b T) T {\n    if a > b {\n        return a\n    }\n    return b\n}\n```\n\n`cmp.Ordered` includes integers, floats, and strings. `comparable` is for types that support `==` and `!=`.\n\n```go\nfunc Contains[T comparable](values []T, target T) bool {\n    for _, value := range values {\n        if value == target {\n            return true\n        }\n    }\n    return false\n}\n```\n\nYou can define your own constraint interface:\n\n```go\ntype Number interface {\n    ~int | ~int64 | ~float64\n}\n```\n\nThe `~` allows defined types whose underlying type matches.\n\n## Generic types\n\n```go\ntype Stack[T any] struct {\n    values []T\n}\n\nfunc (s *Stack[T]) Push(value T) {\n    s.values = append(s.values, value)\n}\n```\n\nGenerics avoid `any` and reflection when the same logic works for many types. Do not introduce a type parameter unless it removes real duplication.",
+      "example": "func Max[T cmp.Ordered](a, b T) T {\n    if a > b { return a }\n    return b\n}",
+      "seeAlso": ["go/interfaces", "go/functions", "go/syntax"]
+    },
+    {
+      "id": "go/goroutines-channels",
+      "kind": "syntax",
+      "symbol": "go / chan",
+      "title": "Goroutines and channels",
+      "aliases": [
+        "goroutine",
+        "channel",
+        "concurrency",
+        "select",
+        "waitgroup",
+        "sync",
+        "buffered channel"
+      ],
+      "summary": "Run work concurrently with goroutines and communicate with channels or synchronization primitives.",
+      "body": "## Goroutines\n\n```go\ngo func() {\n    fmt.Println(\"running in the background\")\n}()\n```\n\nA goroutine is a lightweight concurrent function. The program exits when `main` returns, so wait for goroutines that must finish.\n\n## Channels\n\n```go\nmessages := make(chan string)\ngo func() {\n    messages <- \"hello\"\n}()\nmessage := <-messages\n```\n\nSending and receiving block until the other side is ready. A buffered channel can hold values before a receiver arrives:\n\n```go\nqueue := make(chan int, 10)\nqueue <- 1\nvalue := <-queue\n```\n\nClose a channel when the sender is finished:\n\n```go\nclose(messages)\n```\n\nOnly the sender should close a channel. Receiving from a closed channel returns the zero value immediately; use the comma-ok form to detect closure:\n\n```go\nvalue, ok := <-messages\nif !ok {\n    // channel closed\n}\n```\n\n## Ranging over a channel\n\n```go\nfor message := range messages {\n    fmt.Println(message)\n}\n```\n\nThe loop ends when the channel is closed and drained.\n\n## select\n\n```go\nselect {\ncase message := <-messages:\n    fmt.Println(message)\ncase <-time.After(time.Second):\n    fmt.Println(\"timeout\")\n}\n```\n\n`select` waits on multiple channel operations. A `default` branch makes it non-blocking.\n\n## Synchronization\n\nUse `sync.WaitGroup` to wait for a group of goroutines, and `sync.Mutex` to protect shared state. Channels coordinate communication; mutexes protect shared memory. Avoid unsynchronized writes to maps and slices from multiple goroutines.\n\nSee `go/defer-panic-recover` for cleanup and `go/errors` for error propagation.",
+      "example": "messages := make(chan string)\ngo func() { messages <- \"hello\" }()\nfmt.Println(<-messages)",
+      "seeAlso": ["go/functions", "go/defer-panic-recover", "go/errors"]
+    },
+    {
+      "id": "go/imports",
+      "kind": "syntax",
+      "symbol": "import",
+      "title": "Imports, packages, and init",
+      "aliases": ["import", "package", "alias", "blank import", "init", "module"],
+      "summary": "Organize code into packages and import names with aliases or side-effect imports when needed.",
+      "body": "```go\npackage main\n\nimport (\n    \"fmt\"\n    \"strings\"\n)\n```\n\nEvery Go file starts with a package clause. Executable programs use `package main` and define `func main()`.\n\n## Aliases\n\n```go\nimport (\n    \"fmt\"\n    str \"strings\"\n)\n```\n\nUse an alias when the package name is long or conflicts with a local name.\n\n## Blank imports\n\n```go\nimport _ \"embed\"\n```\n\nA blank import runs the package's initialization for its side effects without binding a name. Use it only when you understand what the package registers.\n\n## init\n\n```go\nfunc init() {\n    // runs before main\n}\n```\n\nA package can have multiple `init` functions. They run after package-level variables are initialized. Prefer explicit setup functions over `init` when possible; hidden initialization is harder to test.\n\n## Exported names\n\nNames starting with an uppercase letter are exported:\n\n```go\nfunc Solve(...)  // visible outside the package\nfunc solve(...)  // package-private\n```\n\n## Modules\n\nA module is defined by `go.mod`:\n\n```text\nmodule example.com/base-case\n\ngo 1.27\n```\n\nUse `go mod tidy` after changing imports. Standard-library packages such as `fmt`, `strings`, and `sort` do not need a module dependency.",
+      "example": "import (\n    \"fmt\"\n    \"strings\"\n)",
+      "seeAlso": ["go/syntax", "go/functions", "go/variables"]
+    },
+    {
+      "id": "go/pointers",
+      "kind": "syntax",
+      "symbol": "&value / *pointer",
+      "title": "Pointers and addressability",
+      "aliases": ["pointer", "address", "dereference", "new", "nil pointer", "pointer receiver"],
+      "summary": "Share a value by address, dereference it to read or write, and know when a pointer is actually needed.",
+      "body": "```go\nvalue := 10\npointer := &value\nfmt.Println(*pointer) // 10\n*pointer = 20\nfmt.Println(value)    // 20\n```\n\n`&` takes an address; `*` dereferences a pointer. A pointer's zero value is `nil`.\n\n## new\n\n```go\npointer := new(int) // points to a zero int\n*pointer = 5\n```\n\n`new(T)` allocates a zero value of type `T` and returns `*T`. For slices, maps, and structs, a literal or `make` is often clearer.\n\n## Nil pointers\n\nDereferencing a nil pointer panics. Check before using:\n\n```go\nif pointer != nil {\n    fmt.Println(*pointer)\n}\n```\n\n## Pointers in function calls\n\nGo passes arguments by value. Passing a pointer lets a function mutate the original value:\n\n```go\nfunc increment(value *int) {\n    *value = *value + 1\n}\n\ncount := 0\nincrement(&count)\n```\n\n## Pointer receivers\n\n```go\ntype Counter struct {\n    count int\n}\n\nfunc (c *Counter) Increment() {\n    c.count++\n}\n```\n\nUse a pointer receiver when the method mutates the receiver or when copying the value would be expensive. Use a value receiver for small immutable values. Be consistent within a type's method set.\n\nMaps and slices already contain references to underlying storage; passing them by value can still mutate their contents. See `go/pointer-receiver` and `go/struct-methods`.",
+      "example": "value := 10\npointer := &value\n*pointer = 20",
+      "seeAlso": ["go/pointer-receiver", "go/struct-methods", "go/variables"]
+    },
+    {
+      "id": "go/type-conversion",
+      "kind": "syntax",
+      "symbol": "T(value)",
+      "title": "Type conversions and assertions",
+      "aliases": [
+        "type conversion",
+        "cast",
+        "type assertion",
+        "strconv",
+        "atoi",
+        "itoa",
+        "rune",
+        "byte"
+      ],
+      "summary": "Convert between compatible types, parse strings with strconv, and assert interface types safely.",
+      "body": "## Numeric conversion\n\n```go\ncount := 42\nlarge := int64(count)\nsmall := int32(large)\nratio := float64(count) / 3\n```\n\nConversions are explicit. Narrowing can truncate or overflow, so check the range when the value is not known.\n\n## Strings and numbers\n\n```go\nimport \"strconv\"\n\nvalue, err := strconv.Atoi(\"42\")\nif err != nil {\n    return err\n}\ntext := strconv.Itoa(value)\n```\n\n`Atoi` parses a base-10 `int`. Use `ParseInt`, `ParseFloat`, or `FormatInt` when you need more control.\n\n## Strings, bytes, and runes\n\n```go\nbytes := []byte(\"hello\")\ntext := string(bytes)\n\nr := rune('A')\ncode := int(r)\nchar := string(r)\n```\n\nConverting an integer to a string treats it as a Unicode code point. `string(65)` is `\"A\"`, not `\"65\"`. Use `strconv.Itoa(65)` when you mean the decimal text.\n\n## Type assertions\n\n```go\nvalue, ok := item.(string)\nif !ok {\n    // item is not a string\n}\n```\n\nThe single-result form panics on mismatch; the comma-ok form is safer. For multiple possible types, use a type switch.\n\n## Defined types\n\nA named type is not interchangeable with its underlying type without a conversion:\n\n```go\ntype UserID int\n\nid := UserID(42)\nplain := int(id)\n```\n\nSee `go/rune-string` and `go/strconv` for more.",
+      "example": "value, err := strconv.Atoi(\"42\")\ntext := strconv.Itoa(value)",
+      "seeAlso": ["go/rune-string", "go/strconv", "go/interfaces"]
+    }
+  ]
+}

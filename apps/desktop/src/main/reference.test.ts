@@ -30,9 +30,13 @@ describe('ReferenceRepository', () => {
 
     await reference.initialize()
 
-    expect(reference.count()).toBeGreaterThan(30)
+    expect(reference.count()).toBeGreaterThan(120)
     expect(reference.list('python').length).toBeGreaterThan(5)
     expect(reference.get('python/dict-get').title).toBe('dict.get(key, default)')
+    expect(reference.get('python/conditionals').title).toBe('Conditionals and truthiness')
+    expect(reference.get('typescript/variables').title).toBe('Variables, let, const, and scope')
+    expect(reference.get('java/loops').title).toBe('for, enhanced for, and while loops')
+    expect(reference.get('go/variables').title).toBe('Variables, zero values, and constants')
     expect(reference.get('go/container-heap').language).toBe('go')
   })
 

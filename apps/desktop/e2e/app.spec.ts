@@ -1009,6 +1009,9 @@ test('searches the offline reference and inserts an example', async () => {
       .click()
     await expect(page.getByRole('heading', { name: 'Reference library' })).toBeVisible()
 
+    await page.getByRole('searchbox', { name: 'Search reference' }).fill('variable declaration')
+    await expect(page.getByRole('button', { name: /Variables and assignment/ })).toBeVisible()
+
     await page.getByRole('searchbox', { name: 'Search reference' }).fill('priority queue')
     await page.getByRole('button', { name: /heapq: min-heap and max-heap/ }).click()
     await expect(page.getByRole('heading', { name: 'heapq: min-heap and max-heap' })).toBeVisible()

@@ -6,15 +6,18 @@ interview-focused notes written for Base Case.
 
 ## Files
 
-One JSON file per language:
+Each language has an interview-focused file and a syntax-refresher file:
 
-- `python.json`
-- `typescript.json`
-- `java.json`
-- `go.json`
+- `python.json` and `python-syntax.json`
+- `typescript.json` and `typescript-syntax.json`
+- `java.json` and `java-syntax.json`
+- `go.json` and `go-syntax.json`
 
-Each file is validated at app startup and indexed into SQLite FTS5. The version
-field should match the bundled runtime where possible.
+The first file holds the data-structure, standard-library, recipe, and error
+entries used while solving problems. The syntax file holds the broader language
+refresher: declarations, control flow, functions, classes or types, exceptions,
+and other core syntax. Each file is validated at app startup and indexed into
+SQLite FTS5. The version field should match the bundled runtime where possible.
 
 ## Entry shape
 
@@ -40,7 +43,8 @@ would actually type into `aliases` and the summary.
 
 ## Content rules
 
-- Keep entries short and task-focused.
+- Keep entries task-focused. Interview entries should be short; syntax-refresher
+  entries can be longer when they cover a full language feature.
 - Prefer original wording and examples.
 - Never paste copyrighted documentation wholesale.
 - Link related entries with `seeAlso`.

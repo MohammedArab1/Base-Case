@@ -54,6 +54,24 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 
 ## Work log (newest first)
 
+### 2026-12-05 — Syntax reference expansion
+
+- Status: done
+- Done:
+  - Added 61 syntax-refresher entries across Python, TypeScript, Java, and Go.
+  - Split each language into its original interview-focused file plus a new
+    `*-syntax.json` file for declarations, control flow, functions, classes and
+    types, exceptions, collections, concurrency basics, and other core syntax.
+  - Updated the reference authoring notes and loader test coverage.
+- Tests run:
+  - `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`
+  - `pnpm content:validate`, `pnpm mermaid:check`
+  - Playwright reference search and editor completion flows
+- Files:
+  - `content/reference/{python,typescript,java,go}-syntax.json`
+  - `content/reference/README.md`
+  - `apps/desktop/src/main/reference.test.ts`
+
 ### 2026-12-04 — Learn coding-track rewrite
 
 - Status: done
