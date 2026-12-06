@@ -6,12 +6,15 @@ semantic versioning once releases begin.
 
 ## [Unreleased]
 
+## [0.3.1-alpha] — 2026-12-05
+
 ### Added
 
 - Expanded the offline syntax reference with 61 language-refresher entries
-  across Python, TypeScript, Java, and Go. The new entries cover variable
-  declarations, conditionals, loops, functions, classes and types, exceptions,
-  collections, concurrency basics, and other core syntax.
+  across Python, TypeScript, Java, and Go. The Reference library now has 129
+  entries covering variable declarations, conditionals, loops, functions,
+  classes and types, exceptions, collections, concurrency basics, and other
+  core syntax.
 
 ## [0.3.0-alpha] — 2026-12-04
 

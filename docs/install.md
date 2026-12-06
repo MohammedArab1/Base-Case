@@ -34,7 +34,7 @@ ZIPs, and `SHA256SUMS.txt`.
 2. Verify the DMG you intend to use:
 
    ```sh
-   shasum -a 256 "Base-Case-0.3.0-alpha-arm64.dmg"
+   shasum -a 256 "Base-Case-0.3.1-alpha-arm64.dmg"
    ```
 
    Compare the result with the matching line in `SHA256SUMS.txt`.

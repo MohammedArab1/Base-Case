@@ -2,7 +2,7 @@
 
 > Base Case is a local-first learning and practice app for coding interviews and system design. It is not affiliated with LeetCode or any other judge.
 
-**Status:** `v0.3.0-alpha` release preparation. Go judge support is included.
+**Status:** `v0.3.1-alpha` release preparation. Go judge support and the expanded syntax reference are included.
 The app has 81 original coding problems
 (including a 75-problem Grind 75 collection) plus an optional 88-problem extension
 for the 150 Essential Problems study list, 8 system design scenarios, 60

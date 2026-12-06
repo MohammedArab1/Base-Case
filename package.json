@@ -1,6 +1,6 @@
 {
   "name": "base-case",
-  "version": "0.3.0-alpha",
+  "version": "0.3.1-alpha",
   "private": true,
   "type": "module",
   "description": "Local-first coding interview and system design practice.",

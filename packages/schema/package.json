@@ -1,6 +1,6 @@
 {
   "name": "@base-case/schema",
-  "version": "0.3.0-alpha",
+  "version": "0.3.1-alpha",
   "private": true,
   "description": "Content pack schemas, types, and validation.",
   "license": "MIT",
