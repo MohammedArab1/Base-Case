@@ -168,10 +168,11 @@ archive layout, hosting, and installation steps.
 - Excalidraw canvas with local scene persistence and PNG export.
 - SQLite (WAL) migrations, attempts, drafts, design scenes, notes, lesson
   progress, settings, AI feedback, and verified startup backups.
-- Optional AI: mock and OpenAI-compatible providers, token-budgeted context,
-  structured outputs, guardrails, per-feature toggles, design-note review,
-  explain-back checks, lesson clarification, user-confirmed mistake-tag
-  suggestions, and a local bug-zoo eval harness. AI is off by default.
+- Optional AI: mock and OpenAI-compatible providers with model discovery from
+  `GET /models`, token-budgeted context, structured outputs, guardrails,
+  per-feature toggles, design-note review, explain-back checks, lesson
+  clarification, user-confirmed mistake-tag suggestions, and a local bug-zoo
+  eval harness. AI is off by default.
 - Diagnostics self-test for the database, storage, logs, content, search index,
   judge, runtimes, and AI configuration, with a copyable report that never leaves
   the machine unless you copy it.

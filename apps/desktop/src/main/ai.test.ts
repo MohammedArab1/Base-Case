@@ -272,6 +272,32 @@ describe('AiService', () => {
     expect(result.ok).toBe(true)
   })
 
+  it('lists the mock model without a network call', async () => {
+    await expect(
+      service.listModels({ type: 'mock', baseUrl: 'http://127.0.0.1:9/v1' }),
+    ).resolves.toEqual([{ id: 'mock' }])
+  })
+
+  it('requires a valid base URL before listing models', async () => {
+    providerRow = {
+      ...providerRow,
+      type: 'openai-compatible',
+      base_url: 'http://127.0.0.1:9/v1',
+      model: 'local',
+      enabled: 1,
+    }
+
+    await expect(
+      service.listModels({ type: 'openai-compatible', baseUrl: '   ' }),
+    ).rejects.toMatchObject({ code: 'invalid_request' })
+    await expect(
+      service.listModels({ type: 'openai-compatible', baseUrl: 'ftp://example.com' }),
+    ).rejects.toMatchObject({ code: 'invalid_request' })
+    await expect(
+      service.listModels({ type: 'none', baseUrl: 'https://api.example.com/v1' }),
+    ).rejects.toMatchObject({ code: 'invalid_request' })
+  })
+
   it('stores feedback locally with provider metadata', () => {
     service.feedback({ feature: 'explain', reason: 'unhelpful' })
 

@@ -774,6 +774,20 @@ export interface SaveAiConfigInput {
   readonly clearKey?: boolean
 }
 
+/** A model advertised by an OpenAI-compatible provider's GET /models endpoint. */
+export interface AiModelSummary {
+  readonly id: string
+  readonly ownedBy?: string
+}
+
+export interface AiModelsInput {
+  readonly type: AiProviderType
+  readonly baseUrl: string
+  readonly headers?: Readonly<Record<string, string>>
+  /** Uses the stored key when omitted. */
+  readonly apiKey?: string
+}
+
 export interface AiTestConnectionResult {
   readonly ok: boolean
   readonly message: string
@@ -1059,6 +1073,7 @@ export interface BaseCaseApi {
   readonly ai: {
     getStatus(): Promise<AiProviderStatus>
     saveConfig(input: SaveAiConfigInput): Promise<AiProviderStatus>
+    listModels(input: AiModelsInput): Promise<AiModelSummary[]>
     testConnection(): Promise<AiTestConnectionResult>
     preview(request: AiRequest): Promise<AiPreview>
     run(request: AiRequest): Promise<{ requestId: string }>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { JSX } from 'react'
 import type {
   AiFeatureSettings,
+  AiModelSummary,
   AiProviderStatus,
   AiProviderType,
   AiTestConnectionResult,
@@ -70,6 +71,7 @@ function parseHeadersText(text: string): Record<string, string> {
 const defaultBaseUrl = 'https://api.openai.com/v1'
 const defaultModel = 'gpt-4o-mini'
 const defaultContextWindow = 32768
+const noModels: readonly AiModelSummary[] = []
 
 const aiFeatureOptions: readonly {
   readonly id: keyof AiFeatureSettings
@@ -123,6 +125,12 @@ export function SettingsView(): JSX.Element {
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<AiTestConnectionResult | null>(null)
+  const [models, setModels] = useState<readonly AiModelSummary[]>(noModels)
+  const [loadingModels, setLoadingModels] = useState(false)
+  const [modelStatus, setModelStatus] = useState<{
+    readonly text: string
+    readonly error: boolean
+  } | null>(null)
   const [loadingJudge, setLoadingJudge] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savingSettings, setSavingSettings] = useState(false)
@@ -306,6 +314,57 @@ export function SettingsView(): JSX.Element {
       }
     } catch (pasteError: unknown) {
       setError(pasteError instanceof Error ? pasteError.message : String(pasteError))
+    }
+  }
+
+  const loadModels = async (): Promise<void> => {
+    const baseUrl = form.baseUrl.trim()
+
+    if (!baseUrl) {
+      setModelStatus({ text: 'Enter a base URL before loading models.', error: true })
+      return
+    }
+
+    setLoadingModels(true)
+    setModelStatus(null)
+
+    try {
+      const loaded = await window.baseCase.ai.listModels({
+        type: form.type,
+        baseUrl,
+        headers: parseHeadersText(form.headersText),
+        ...(form.apiKey.trim() ? { apiKey: form.apiKey.trim() } : {}),
+      })
+      setModels(loaded)
+
+      if (loaded.length === 0) {
+        setModelStatus({
+          text: 'The provider returned no models. Type the model name instead.',
+          error: true,
+        })
+      } else if (form.model.trim() && !loaded.some((model) => model.id === form.model.trim())) {
+        setModelStatus({
+          text: `Loaded ${loaded.length} model${
+            loaded.length === 1 ? '' : 's'
+          }. The current name is not in the list; choose one or keep it.`,
+          error: false,
+        })
+      } else {
+        setModelStatus({
+          text: `Loaded ${loaded.length} ${
+            loaded.length === 1 ? 'model' : 'models'
+          } from GET /models.`,
+          error: false,
+        })
+      }
+    } catch (modelsError: unknown) {
+      setModels(noModels)
+      setModelStatus({
+        text: modelsError instanceof Error ? modelsError.message : String(modelsError),
+        error: true,
+      })
+    } finally {
+      setLoadingModels(false)
     }
   }
 
@@ -902,9 +961,11 @@ export function SettingsView(): JSX.Element {
               aria-label="AI provider"
               value={form.type}
               disabled={!aiReady}
-              onChange={(event) =>
+              onChange={(event) => {
                 setForm((current) => ({ ...current, type: event.target.value as AiProviderType }))
-              }
+                setModels(noModels)
+                setModelStatus(null)
+              }}
             >
               <option value="none">None</option>
               <option value="mock">Mock (no network)</option>
@@ -920,25 +981,62 @@ export function SettingsView(): JSX.Element {
                   className="input"
                   type="url"
                   value={form.baseUrl}
-                  onChange={(event) =>
+                  onChange={(event) => {
                     setForm((current) => ({ ...current, baseUrl: event.target.value }))
-                  }
+                    setModels(noModels)
+                    setModelStatus(null)
+                  }}
                   placeholder={defaultBaseUrl}
                 />
               </label>
 
-              <label className="field">
-                <span>Model</span>
-                <input
-                  className="input"
-                  type="text"
-                  value={form.model}
-                  onChange={(event) =>
-                    setForm((current) => ({ ...current, model: event.target.value }))
-                  }
-                  placeholder={defaultModel}
-                />
-              </label>
+              <div className="field">
+                <label htmlFor="ai-model">
+                  <span>Model</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="ai-model"
+                    className="input flex-1 min-w-0"
+                    type="text"
+                    list="ai-model-options"
+                    value={form.model}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, model: event.target.value }))
+                    }
+                    placeholder={defaultModel}
+                  />
+                  <datalist id="ai-model-options">
+                    {models.map((model) => (
+                      <option key={model.id} value={model.id}>
+                        {model.ownedBy ?? ''}
+                      </option>
+                    ))}
+                  </datalist>
+                  <button
+                    type="button"
+                    className="btn btn-secondary shrink-0"
+                    onClick={() => void loadModels()}
+                    disabled={loadingModels || !form.baseUrl.trim()}
+                    data-testid="ai-load-models"
+                  >
+                    {loadingModels ? 'Loading…' : 'Load models'}
+                  </button>
+                </div>
+                {modelStatus ? (
+                  <p
+                    className={modelStatus.error ? 'text-xs text-bc-danger' : 'muted small'}
+                    role="status"
+                    data-testid="ai-model-status"
+                  >
+                    {modelStatus.text}
+                  </p>
+                ) : (
+                  <p className="muted small">
+                    Load the provider&apos;s model list or type an exact name.
+                  </p>
+                )}
+              </div>
 
               <div className="field field-wide">
                 <label htmlFor="ai-api-key">

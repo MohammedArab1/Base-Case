@@ -73,7 +73,9 @@ Check:
    characters usually means the endpoint does not stream in OpenAI SSE format.
 3. The base URL points at an OpenAI-compatible `/chat/completions` endpoint, not
    a dashboard or proxy landing page.
-4. The model name is the provider's exact model ID.
+4. The model name is the provider's exact model ID. Use **Load models** in
+   Settings to fetch the provider's list from `GET /models` when that endpoint is
+   supported.
 
 ## Debugging a 401 or 403
 

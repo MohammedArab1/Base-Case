@@ -4,6 +4,8 @@ import type { Channel, IpcResult } from '../shared/ipc'
 import type {
   AiEvent,
   AiFeedbackInput,
+  AiModelsInput,
+  AiModelSummary,
   AiRequest,
   AppInfo,
   AppSettings,
@@ -195,6 +197,7 @@ const api: BaseCaseApi = {
   ai: {
     getStatus: () => invoke(channels.aiGetStatus),
     saveConfig: (input: SaveAiConfigInput) => invoke(channels.aiSaveConfig, input),
+    listModels: (input: AiModelsInput) => invoke<AiModelSummary[]>(channels.aiListModels, input),
     testConnection: () => invoke(channels.aiTestConnection),
     preview: (request: AiRequest) => invoke(channels.aiPreview, request),
     run: (request: AiRequest) => invoke(channels.aiRun, request),

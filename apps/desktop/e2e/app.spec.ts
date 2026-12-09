@@ -1,4 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { IncomingHttpHeaders } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { source as axeSource } from 'axe-core'
@@ -1091,6 +1093,64 @@ test('configures custom provider headers and pastes an API key', async () => {
     await expect(page.getByText(/Custom headers must be a JSON object/)).toBeVisible()
   } finally {
     await launched?.app.close().catch(() => undefined)
+    rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  }
+})
+
+test('loads and selects a model from the provider models endpoint', async () => {
+  const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-models-'))
+  const requests: { url?: string; headers: IncomingHttpHeaders }[] = []
+  const server = createServer((request, response) => {
+    requests.push({ url: request.url, headers: request.headers })
+    response.writeHead(200, { 'Content-Type': 'application/json' })
+    response.end(
+      JSON.stringify({
+        object: 'list',
+        data: [{ id: 'local-model' }, { id: 'gpt-4o-mini' }],
+      }),
+    )
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+
+  if (!address || typeof address === 'string') {
+    throw new Error('Could not bind the model list server.')
+  }
+
+  let launched: LaunchedApp | null = null
+
+  try {
+    launched = await launchApp(userDataDirectory)
+    const page = launched.page
+
+    await completeOnboarding(page, 'python')
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('button', { name: 'Settings' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+
+    await page.getByLabel('AI provider').selectOption('openai-compatible')
+    await page.getByLabel('Base URL').fill(`http://127.0.0.1:${address.port}/v1`)
+    await page
+      .getByTestId('ai-custom-headers')
+      .fill(JSON.stringify({ 'x-opencode-session': 'session-123' }))
+
+    await page.getByTestId('ai-load-models').click()
+    await expect(page.getByTestId('ai-model-status')).toContainText('Loaded 2 models')
+    await expect(page.locator('#ai-model-options option')).toHaveCount(2)
+
+    await page.getByLabel('Model').fill('local-model')
+    await expect(page.getByLabel('Model')).toHaveValue('local-model')
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.url).toBe('/v1/models')
+    expect(requests[0]?.headers['x-opencode-session']).toBe('session-123')
+  } finally {
+    await launched?.app.close().catch(() => undefined)
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve())
+    })
     rmSync(userDataDirectory, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
   }
 })

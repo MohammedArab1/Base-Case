@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDesignNotes } from '../shared/types'
-import { aiRequestSchema, setLessonCompleteSchema } from './ipc-schemas'
+import { aiModelsInputSchema, aiRequestSchema, setLessonCompleteSchema } from './ipc-schemas'
 
 const design = {
   scenarioId: 'core/url-shortener',
@@ -79,6 +79,20 @@ describe('aiRequestSchema', () => {
     expect(
       setLessonCompleteSchema.safeParse({ lessonId: 'not-namespaced', completed: true }).success,
     ).toBe(false)
+  })
+
+  it('validates model list requests', () => {
+    expect(
+      aiModelsInputSchema.safeParse({
+        type: 'openai-compatible',
+        baseUrl: 'https://api.example.com/v1',
+        headers: { 'x-opencode-session': 'session-123' },
+        apiKey: 'sk-test',
+      }).success,
+    ).toBe(true)
+    expect(aiModelsInputSchema.safeParse({ type: 'openai-compatible', baseUrl: 42 }).success).toBe(
+      false,
+    )
   })
 
   it('rejects a design feature carrying a coding context', () => {

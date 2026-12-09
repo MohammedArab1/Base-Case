@@ -56,6 +56,7 @@ export const channels = {
   designExportAttempt: 'design:export-attempt',
   aiGetStatus: 'ai:get-status',
   aiSaveConfig: 'ai:save-config',
+  aiListModels: 'ai:list-models',
   aiTestConnection: 'ai:test-connection',
   aiPreview: 'ai:preview',
   aiRun: 'ai:run',

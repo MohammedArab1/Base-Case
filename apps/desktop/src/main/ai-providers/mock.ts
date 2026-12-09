@@ -1,4 +1,4 @@
-import type { AiFeature, AiTestConnectionResult } from '../../shared/types'
+import type { AiFeature, AiModelSummary, AiTestConnectionResult } from '../../shared/types'
 import { abortError, AiProviderError } from './types'
 import type { AiProvider, AiProviderRequest } from './types'
 
@@ -154,5 +154,9 @@ export class MockProvider implements AiProvider {
       latencyMs: 0,
       model: 'mock',
     }
+  }
+
+  async listModels(): Promise<AiModelSummary[]> {
+    return [{ id: 'mock' }]
   }
 }

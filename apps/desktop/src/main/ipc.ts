@@ -18,6 +18,7 @@ import { AppError, toIpcError } from './ipc-errors'
 import {
   aiConfigSchema,
   aiFeedbackSchema,
+  aiModelsInputSchema,
   aiRequestSchema,
   attemptIdSchema,
   cardIdSchema,
@@ -589,6 +590,8 @@ export function registerIpc({
   register(channels.aiGetStatus, noInputSchema, () => ai.getStatus())
 
   register(channels.aiSaveConfig, aiConfigSchema, (input) => ai.saveConfig(input))
+
+  register(channels.aiListModels, aiModelsInputSchema, (input) => ai.listModels(input))
 
   register(channels.aiTestConnection, noInputSchema, () => ai.testConnection())
 

@@ -102,4 +102,67 @@ describe('OpenAiCompatibleProvider', () => {
 
     expect(chunks.join('')).toBe('hello world')
   })
+
+  it('lists models from GET /models with auth and custom headers', async () => {
+    const requests: { url?: string; headers: IncomingHttpHeaders }[] = []
+    const server = createServer((request, response) => {
+      requests.push({ url: request.url, headers: request.headers })
+      response.writeHead(200, { 'Content-Type': 'application/json' })
+      response.end(
+        JSON.stringify({
+          object: 'list',
+          data: [{ id: 'z-model', owned_by: 'org' }, { id: 'a-model' }, { id: 'a-model' }],
+        }),
+      )
+    })
+    servers.push(server)
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+
+    if (!address || typeof address === 'string') {
+      throw new Error('Could not bind the test server.')
+    }
+
+    const provider = new OpenAiCompatibleProvider({
+      baseUrl: `http://127.0.0.1:${address.port}/v1`,
+      model: 'test-model',
+      apiKey: 'sk-secret-value',
+      contextWindow: 8192,
+      headers: { 'x-opencode-session': 'session-123' },
+    })
+
+    const models = await provider.listModels()
+
+    expect(models).toEqual([{ id: 'a-model' }, { id: 'z-model', ownedBy: 'org' }])
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.url).toBe('/v1/models')
+    expect(requests[0]?.headers.authorization).toBe('Bearer sk-secret-value')
+    expect(requests[0]?.headers['x-opencode-session']).toBe('session-123')
+  })
+
+  it('explains a missing models endpoint', async () => {
+    const server = createServer((_request, response) => {
+      response.writeHead(404, { 'Content-Type': 'application/json' })
+      response.end(JSON.stringify({ error: { message: 'not found' } }))
+    })
+    servers.push(server)
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+
+    if (!address || typeof address === 'string') {
+      throw new Error('Could not bind the test server.')
+    }
+
+    const provider = new OpenAiCompatibleProvider({
+      baseUrl: `http://127.0.0.1:${address.port}/v1`,
+      model: 'test-model',
+      apiKey: '',
+      contextWindow: 8192,
+    })
+
+    await expect(provider.listModels()).rejects.toMatchObject({
+      code: 'provider',
+      message: expect.stringContaining('GET /models'),
+    })
+  })
 })

@@ -3,6 +3,8 @@ import type {
   AiEvent,
   AiFeature,
   AiFeedbackInput,
+  AiModelsInput,
+  AiModelSummary,
   AiPreview,
   AiProviderStatus,
   AiProviderType,
@@ -261,6 +263,80 @@ export class AiService {
         latencyMs: 0,
         model: status.model,
       }
+    }
+  }
+
+  /**
+   * Lists the models advertised by the form's endpoint. The form values are
+   * used directly so the list can be loaded before the provider is saved; the
+   * stored key is reused when the form does not include a new one.
+   */
+  async listModels(input: AiModelsInput): Promise<AiModelSummary[]> {
+    const baseUrl = input.baseUrl.trim()
+
+    if (input.type === 'none') {
+      throw new AiProviderError(
+        'invalid_request',
+        'Choose the mock or an OpenAI-compatible provider before loading models.',
+      )
+    }
+
+    if (!baseUrl) {
+      throw new AiProviderError('invalid_request', 'Enter a base URL before loading models.')
+    }
+
+    let parsed: URL
+
+    try {
+      parsed = new URL(baseUrl)
+    } catch {
+      throw new AiProviderError('invalid_request', 'Enter a valid HTTP or HTTPS base URL.')
+    }
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new AiProviderError('invalid_request', 'Enter a valid HTTP or HTTPS base URL.')
+    }
+
+    const status = this.getStatus()
+    const headers = input.headers === undefined ? status.headers : sanitizeHeaders(input.headers)
+    const log = getLogger('ai')
+
+    try {
+      const provider =
+        input.type === 'mock'
+          ? createProvider({
+              type: 'mock',
+              baseUrl: '',
+              model: 'mock',
+              apiKey: '',
+              contextWindow: status.contextWindow,
+            })
+          : createProvider({
+              type: 'openai-compatible',
+              baseUrl,
+              model: '',
+              apiKey: input.apiKey?.trim() || (await this.getApiKey()),
+              contextWindow: status.contextWindow,
+              headers,
+            })
+      const models = await provider.listModels()
+
+      log.info('provider.models_listed', {
+        endpoint: endpointHost(baseUrl),
+        count: models.length,
+        headerNames: Object.keys(headers),
+      })
+
+      return models
+    } catch (error) {
+      const failure = toProviderError(error)
+      log.warn('provider.models_failed', {
+        endpoint: endpointHost(baseUrl),
+        code: failure.code,
+        message: failure.message,
+        headerNames: Object.keys(headers),
+      })
+      throw failure
     }
   }
 

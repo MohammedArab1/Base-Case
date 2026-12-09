@@ -1,4 +1,4 @@
-import type { AiTestConnectionResult } from '../../shared/types'
+import type { AiModelSummary, AiTestConnectionResult } from '../../shared/types'
 import { getLogger } from '../logger'
 import { abortError, AiProviderError } from './types'
 import type { AiProvider, AiProviderRequest } from './types'
@@ -38,6 +38,58 @@ function describeStatus(status: number, detail: string): string {
     return `The provider returned a server error (${status}). Try again later.`
   }
   return `The provider returned ${status}: ${truncate(providerDetail || detail, 500)}`
+}
+
+function describeModelsStatus(status: number, detail: string): string {
+  if (status === 404) {
+    return 'The provider does not expose GET /models (404). Enter the model name manually, or check the base URL.'
+  }
+
+  return describeStatus(status, detail)
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Accepts the standard OpenAI list envelope (`{ data: [...] }`), a few common
+ * variants, and a bare array so local gateways work without changes.
+ */
+function modelList(payload: unknown): AiModelSummary[] {
+  const entries = Array.isArray(payload)
+    ? payload
+    : isRecord(payload) && Array.isArray(payload.data)
+      ? payload.data
+      : isRecord(payload) && Array.isArray(payload.models)
+        ? payload.models
+        : []
+  const seen = new Set<string>()
+  const models: AiModelSummary[] = []
+
+  for (const entry of entries) {
+    const id =
+      typeof entry === 'string'
+        ? entry.trim()
+        : isRecord(entry) && typeof entry.id === 'string'
+          ? entry.id.trim()
+          : ''
+    const ownedBy =
+      isRecord(entry) && typeof entry.owned_by === 'string'
+        ? entry.owned_by.trim()
+        : isRecord(entry) && typeof entry.ownedBy === 'string'
+          ? entry.ownedBy.trim()
+          : ''
+
+    if (!id || seen.has(id)) {
+      continue
+    }
+
+    seen.add(id)
+    models.push(ownedBy ? { id, ownedBy } : { id })
+  }
+
+  return models.sort((left, right) => left.id.localeCompare(right.id))
 }
 
 export interface OpenAiCompatibleOptions {
@@ -238,15 +290,67 @@ export class OpenAiCompatibleProvider implements AiProvider {
     }
   }
 
+  async listModels(): Promise<AiModelSummary[]> {
+    const started = Date.now()
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), testTimeoutMs)
+    const log = getLogger('ai.provider')
+
+    try {
+      const response = await fetch(this.modelsEndpoint(), {
+        method: 'GET',
+        headers: this.headers('application/json'),
+        signal: controller.signal,
+      })
+      const latencyMs = Date.now() - started
+
+      if (!response.ok) {
+        const detail = await response.text()
+        log.warn('provider.models_failed', {
+          status: response.status,
+          detail: sanitizeProviderDetail(detail),
+        })
+        throw new AiProviderError('provider', describeModelsStatus(response.status, detail))
+      }
+
+      const models = modelList((await response.json()) as unknown)
+      log.info('provider.models_listed', { latencyMs, count: models.length })
+      return models
+    } catch (error) {
+      if (error instanceof AiProviderError) {
+        throw error
+      }
+
+      throw new AiProviderError(
+        'provider',
+        controller.signal.aborted
+          ? 'The provider did not respond within 15 seconds.'
+          : error instanceof Error
+            ? error.message
+            : 'The model list could not be loaded.',
+      )
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+
   private endpoint(): string {
     const base = this.options.baseUrl.trim().replace(/\/$/, '')
     return base.endsWith('/chat/completions') ? base : `${base}/chat/completions`
   }
 
-  private headers(): Record<string, string> {
+  private modelsEndpoint(): string {
+    const base = this.options.baseUrl.trim().replace(/\/+$/, '')
+    const root = base.endsWith('/chat/completions')
+      ? base.slice(0, -'/chat/completions'.length)
+      : base
+    return root.endsWith('/models') ? root : `${root}/models`
+  }
+
+  private headers(accept = 'text/event-stream'): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
+      Accept: accept,
       ...(this.options.apiKey ? { Authorization: `Bearer ${this.options.apiKey}` } : {}),
       ...this.options.headers,
     }

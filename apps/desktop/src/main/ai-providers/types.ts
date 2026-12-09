@@ -2,6 +2,7 @@ import type {
   AiChatMessage,
   AiErrorCode,
   AiFeature,
+  AiModelSummary,
   AiProviderType,
   AiTestConnectionResult,
 } from '../../shared/types'
@@ -31,6 +32,8 @@ export interface AiProvider {
   stream(request: AiProviderRequest, onChunk: (text: string) => void): Promise<void>
   cancel(requestId: string): void
   testConnection(): Promise<AiTestConnectionResult>
+  /** Lists selectable models. Providers without discovery return a local list. */
+  listModels(): Promise<AiModelSummary[]>
 }
 
 export class AiProviderError extends Error {

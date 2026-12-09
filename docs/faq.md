@@ -71,7 +71,9 @@ per-feature toggles and never replaces the written lesson.
 The mock provider works offline. The OpenAI-compatible provider works with
 OpenAI, local servers such as Ollama, and other compatible endpoints. API keys
 are stored with the operating system's secure storage and are never exposed to
-the renderer or included in exports.
+the renderer or included in exports. In Settings, **Load models** calls the
+provider's `GET /models` endpoint and offers the results as suggestions; you can
+still type a model ID manually when the endpoint is unavailable.
 
 Some gateways also require routing headers. Settings → AI provider → **Custom
 headers (JSON)** accepts a JSON object sent with every request. For example,
