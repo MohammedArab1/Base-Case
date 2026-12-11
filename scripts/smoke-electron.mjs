@@ -1001,47 +1001,31 @@ export { Solution }
   assert(designScenario.reference.markdown.length > 0, 'The reference design is missing')
 
   const designNotes = {
-    requirements: '10M writes/day, 1B reads/day, 5-year retention.',
-    api: 'POST /v1/links and GET /:code.',
-    dataModel: 'Links keyed by code; clicks in an append-only store.',
-    architecture: 'Redirect service, cache, links store, async analytics.',
-    deepDives: 'Key generation and the hot read path.',
-    tradeoffs: 'Random codes vs sequential ids; cache-aside vs write-through.',
-    failureModes: 'Cache outage falls back to the store; monitor p99 and hit rate.',
+    text: 'Assumption: redirects are anonymous. Analytics can be eventually consistent.',
   }
-  const designRubric = Object.fromEntries(
-    designScenario.rubric.map((dimension) => [
-      dimension.id,
-      { score: 3, evidence: 'Covered in the notes and on the canvas.' },
-    ]),
-  )
 
   const savedDesignDraft = await evaluate(
     `window.baseCase.design.saveDraft(${JSON.stringify({
       scenarioId: 'core/url-shortener',
       sceneJson: scene,
       notes: designNotes,
-      rubric: designRubric,
     })})`,
   )
-  assert(
-    savedDesignDraft.notes.requirements === designNotes.requirements,
-    'The design draft did not save notes',
-  )
+  assert(savedDesignDraft.notes.text === designNotes.text, 'The design draft did not save notes')
 
   const designDraft = await evaluate(`window.baseCase.design.getDraft('core/url-shortener')`)
   assert(designDraft.sceneJson === scene, 'The design draft did not save the scene')
-  assert(designDraft.notes.api === designNotes.api, 'The design draft did not read notes back')
+  assert(designDraft.notes.text === designNotes.text, 'The design draft did not read notes back')
 
   const designAttempt = await evaluate(
     `window.baseCase.design.submit(${JSON.stringify({
       scenarioId: 'core/url-shortener',
       sceneJson: designDraft.sceneJson,
       notes: designDraft.notes,
-      rubric: designDraft.rubric,
     })})`,
   )
-  assert(designAttempt.averageScore === 3, 'The design attempt score is wrong')
+  assert(designAttempt.status === 'submitted', 'The design attempt status is wrong')
+  assert(designAttempt.aiReviewed === false, 'The design attempt should not have an AI review yet')
 
   const designAttempts = await evaluate(`window.baseCase.design.listAttempts('core/url-shortener')`)
   assert(designAttempts.length === 1, 'The design attempt history is empty')
@@ -1050,13 +1034,10 @@ export { Solution }
     `window.baseCase.design.getAttempt(${JSON.stringify(designAttempt.id)})`,
   )
   assert(
-    designAttemptDetail.notes.requirements === designNotes.requirements,
+    designAttemptDetail.notes.text === designNotes.text,
     'The design attempt notes did not round-trip',
   )
-  assert(
-    Object.keys(designAttemptDetail.rubric).length === 7,
-    'The design attempt rubric did not round-trip',
-  )
+  assert(designAttemptDetail.aiReview === null, 'The design attempt review should be empty')
 
   const reviewAfterDesign = await evaluate('window.baseCase.review.queue()')
   assert(
@@ -1324,7 +1305,7 @@ export { Solution }
     20_000,
   )
   await clickUntilText(
-    `(() => { const button = [...document.querySelectorAll('[data-testid="design-scenario"]')].find((item) => item.textContent.includes('URL Shortener')); button?.click(); return Boolean(button) })()`,
+    `(() => { const button = [...document.querySelectorAll('[data-testid="design-scenario"]')].find((item) => item.textContent.includes('Rate Limiter')); button?.click(); return Boolean(button) })()`,
     'Submit design',
     'the design workspace',
     30_000,
@@ -1433,7 +1414,7 @@ export { Solution }
     draft: draft?.code === 'draft-check' && draft?.plan === 'one pass',
     scene: savedScene.sceneJson === scene,
     designScenarios: designScenarios.length,
-    designAttempt: `${designAttempt.averageScore}/4`,
+    designAttempt: designAttempt.status,
     designAttempts: designAttempts.length,
     aiPreview: preview.text.length,
     aiStreamChars: aiText.length,
