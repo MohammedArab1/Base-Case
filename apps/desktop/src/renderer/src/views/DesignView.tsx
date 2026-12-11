@@ -11,22 +11,25 @@ import type {
   ExcalidrawInitialDataState,
 } from '@excalidraw/excalidraw/types'
 import '@excalidraw/excalidraw/index.css'
-import { designNoteSections, emptyDesignNotes } from '../../../shared/types'
+import { emptyDesignNotes } from '../../../shared/types'
 import type {
+  DesignAttemptDetail,
   DesignAttemptSummary,
   DesignNotes,
-  DesignRubricAnswers,
   DesignScenarioDetail,
   DesignScenarioSummary,
 } from '../../../shared/types'
-import { AiPanel } from '../components/AiPanel'
+import { DesignAiReview } from '../components/DesignAiReview'
+import { DesignCanvasPreview } from '../components/DesignCanvasPreview'
+import { DesignInterviewer } from '../components/DesignInterviewer'
 import { Markdown } from '../components/Markdown'
 import { useSettings } from '../settings'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/Tabs'
 
 type ExportOptions = Parameters<typeof exportToBlob>[0]
+type Phase = 'design' | 'review'
+type Drawer = 'brief' | 'notes' | 'interviewer' | null
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -46,6 +49,23 @@ function parseScene(sceneJson: string): ExcalidrawInitialDataState | undefined {
     return JSON.parse(sceneJson) as ExcalidrawInitialDataState
   } catch {
     return undefined
+  }
+}
+
+function sceneHasContent(sceneJson: string): boolean {
+  try {
+    const parsed = JSON.parse(sceneJson) as { elements?: unknown }
+    return (
+      Array.isArray(parsed.elements) &&
+      parsed.elements.some(
+        (element) =>
+          element !== null &&
+          typeof element === 'object' &&
+          (element as { isDeleted?: boolean }).isDeleted !== true,
+      )
+    )
+  } catch {
+    return false
   }
 }
 
@@ -112,8 +132,8 @@ export function DesignView({ selectedScenarioId, onSelectScenario }: DesignViewP
         <div>
           <h2>Design scenarios</h2>
           <p className="muted">
-            {scenarios.length} {scenarios.length === 1 ? 'scenario' : 'scenarios'} · canvas, notes,
-            rubric, and reference
+            {scenarios.length} {scenarios.length === 1 ? 'scenario' : 'scenarios'} · draw, ask for
+            follow-ups, submit, and compare
           </p>
         </div>
       </div>
@@ -182,9 +202,10 @@ function DesignWorkspace({
       : settings.theme
   const [initialScene, setInitialScene] = useState<ExcalidrawInitialDataState | undefined>()
   const [notes, setNotes] = useState<DesignNotes>({ ...emptyDesignNotes })
-  const [rubric, setRubric] = useState<DesignRubricAnswers>({})
   const [attempts, setAttempts] = useState<readonly DesignAttemptSummary[]>([])
-  const [tab, setTab] = useState('prompt')
+  const [phase, setPhase] = useState<Phase>('design')
+  const [selectedAttempt, setSelectedAttempt] = useState<DesignAttemptDetail | null>(null)
+  const [drawer, setDrawer] = useState<Drawer>(null)
   const [draftLoaded, setDraftLoaded] = useState(false)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -192,12 +213,12 @@ function DesignWorkspace({
   const [submitting, setSubmitting] = useState(false)
   const [exporting, setExporting] = useState<string | null>(null)
   const [exportState, setExportState] = useState<string | null>(null)
+  const [hasCanvasContent, setHasCanvasContent] = useState(false)
 
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null)
   const canvasWrapRef = useRef<HTMLDivElement>(null)
   const sceneJsonRef = useRef('')
   const notesRef = useRef<DesignNotes>({ ...emptyDesignNotes })
-  const rubricRef = useRef<DesignRubricAnswers>({})
   const draftLoadedRef = useRef(false)
   const dirtyRef = useRef(false)
   const leavingRef = useRef(false)
@@ -207,12 +228,14 @@ function DesignWorkspace({
   useEffect(() => {
     let cancelled = false
 
-    void Promise.all([
-      window.baseCase.design.getScenario(scenarioId),
-      window.baseCase.design.getDraft(scenarioId),
-      window.baseCase.design.listAttempts(scenarioId),
-    ])
-      .then(([nextScenario, draft, nextAttempts]) => {
+    const load = async (): Promise<void> => {
+      try {
+        const [nextScenario, draft, nextAttempts] = await Promise.all([
+          window.baseCase.design.getScenario(scenarioId),
+          window.baseCase.design.getDraft(scenarioId),
+          window.baseCase.design.listAttempts(scenarioId),
+        ])
+
         if (cancelled) {
           return
         }
@@ -222,20 +245,37 @@ function DesignWorkspace({
         sceneJsonRef.current = draft.sceneJson
         setNotes(draft.notes)
         notesRef.current = draft.notes
-        setRubric(draft.rubric)
-        rubricRef.current = draft.rubric
         setAttempts(nextAttempts)
-        setTab(nextAttempts.length > 0 ? 'reference' : 'prompt')
+        setHasCanvasContent(sceneHasContent(draft.sceneJson))
         draftLoadedRef.current = true
         setDraftLoaded(true)
-      })
-      .catch((loadErrorValue: unknown) => {
+
+        const latest = nextAttempts[0]
+
+        if (latest) {
+          const draftIsNewer =
+            draft.updatedAt !== null &&
+            new Date(draft.updatedAt).getTime() > new Date(latest.createdAt).getTime()
+
+          if (!draftIsNewer) {
+            const detail = await window.baseCase.design.getAttempt(latest.id)
+
+            if (!cancelled) {
+              setSelectedAttempt(detail)
+              setPhase('review')
+            }
+          }
+        }
+      } catch (loadErrorValue: unknown) {
         if (!cancelled) {
           setLoadError(
             loadErrorValue instanceof Error ? loadErrorValue.message : String(loadErrorValue),
           )
         }
-      })
+      }
+    }
+
+    void load()
 
     return () => {
       cancelled = true
@@ -270,7 +310,7 @@ function DesignWorkspace({
     observer.observe(wrap, { childList: true, subtree: true })
 
     return () => observer.disconnect()
-  }, [scenario?.id])
+  }, [scenario?.id, phase])
 
   const persistDraft = useCallback(async (): Promise<void> => {
     if (!draftLoadedRef.current) {
@@ -284,7 +324,6 @@ function DesignWorkspace({
         scenarioId,
         sceneJson: sceneJsonRef.current,
         notes: notesRef.current,
-        rubric: rubricRef.current,
       })
       dirtyRef.current = false
       setSaveState('saved')
@@ -345,58 +384,27 @@ function DesignWorkspace({
           scenarioId,
           sceneJson: sceneJsonRef.current,
           notes: notesRef.current,
-          rubric: rubricRef.current,
         })
       }
     }
   }, [scenarioId])
 
-  const changeNote = (section: keyof DesignNotes, value: string): void => {
-    const next = { ...notesRef.current, [section]: value }
+  const changeNote = (value: string): void => {
+    const next = { text: value }
     notesRef.current = next
     setNotes(next)
     scheduleSave()
   }
 
-  const setScore = (dimensionId: string, score: number): void => {
-    const current = rubricRef.current[dimensionId] ?? { score: 0, evidence: '' }
-    const next = {
-      ...rubricRef.current,
-      [dimensionId]: { ...current, score },
-    }
-    rubricRef.current = next
-    setRubric(next)
-    scheduleSave()
-  }
-
-  const setEvidence = (dimensionId: string, evidence: string): void => {
-    const current = rubricRef.current[dimensionId] ?? { score: 0, evidence: '' }
-    const next = {
-      ...rubricRef.current,
-      [dimensionId]: { ...current, evidence },
-    }
-    rubricRef.current = next
-    setRubric(next)
-    scheduleSave()
-  }
+  const getSceneJson = useCallback(() => sceneJsonRef.current, [])
 
   const submit = async (): Promise<void> => {
-    if (!scenario) {
+    if (!scenario || submitting) {
       return
     }
 
-    const missing = scenario.rubric.filter((dimension) => {
-      const answer = rubricRef.current[dimension.id]
-      return !answer || answer.score < 1 || answer.evidence.trim().length < 10
-    })
-
-    if (missing.length > 0) {
-      setSubmitError(
-        `Score each dimension and add at least a sentence of evidence. Missing: ${missing
-          .map((dimension) => dimension.name)
-          .join(', ')}.`,
-      )
-      setTab('rubric')
+    if (!hasCanvasContent) {
+      setSubmitError('Draw at least one element on the canvas before submitting.')
       return
     }
 
@@ -413,25 +421,62 @@ function DesignWorkspace({
         scenarioId,
         sceneJson: sceneJsonRef.current,
         notes: notesRef.current,
-        rubric: rubricRef.current,
       })
 
       const attempt = await window.baseCase.design.submit({
         scenarioId,
         sceneJson: sceneJsonRef.current,
         notes: notesRef.current,
-        rubric: rubricRef.current,
       })
 
       dirtyRef.current = false
       setSaveState('saved')
       setAttempts((current) => [attempt, ...current])
-      setTab('reference')
+
+      const detail = await window.baseCase.design.getAttempt(attempt.id)
+      setSelectedAttempt(detail)
+      setPhase('review')
+      setDrawer(null)
     } catch (submitFailure: unknown) {
       setSubmitError(submitFailure instanceof Error ? submitFailure.message : String(submitFailure))
     } finally {
       setSubmitting(false)
     }
+  }
+
+  const openAttempt = async (attemptId: string): Promise<void> => {
+    setLoadError(null)
+
+    try {
+      const detail = await window.baseCase.design.getAttempt(attemptId)
+      setSelectedAttempt(detail)
+      setPhase('review')
+    } catch (attemptError: unknown) {
+      setLoadError(attemptError instanceof Error ? attemptError.message : String(attemptError))
+    }
+  }
+
+  const editAndResubmit = (): void => {
+    setInitialScene(parseScene(sceneJsonRef.current))
+    setPhase('design')
+    setDrawer(null)
+    setSubmitError(null)
+  }
+
+  const handleReviewSaved = (updated: DesignAttemptDetail): void => {
+    setSelectedAttempt(updated)
+    setAttempts((current) =>
+      current.map((attempt) =>
+        attempt.id === updated.id
+          ? {
+              ...attempt,
+              aiReviewed: updated.aiReviewed,
+              aiScore: updated.aiScore,
+              updatedAt: updated.updatedAt,
+            }
+          : attempt,
+      ),
+    )
   }
 
   const exportAttempt = async (attemptId: string): Promise<void> => {
@@ -505,14 +550,6 @@ function DesignWorkspace({
         : saveState === 'error'
           ? 'Save failed'
           : 'Autosave on'
-  const referenceUnlocked = attempts.length > 0
-  const scored = scenario.rubric
-    .map((dimension) => rubric[dimension.id]?.score ?? 0)
-    .filter((score) => score >= 1)
-  const averageScore =
-    scored.length === 0
-      ? null
-      : Math.round((scored.reduce((sum, score) => sum + score, 0) / scored.length) * 10) / 10
 
   return (
     <div className="workspace-stack design-workspace">
@@ -522,24 +559,99 @@ function DesignWorkspace({
             ← Back to scenarios
           </button>
           <div className="toolbar-actions">
-            <span className="muted save-indicator">{saveLabel}</span>
-            <Button
-              variant="primary"
-              onClick={() => void submit()}
-              disabled={submitting}
-              data-testid="submit-design"
-            >
-              {submitting ? 'Submitting…' : 'Submit design'}
-            </Button>
+            {phase === 'design' ? (
+              <>
+                <span className="muted save-indicator">{saveLabel}</span>
+                <Button
+                  size="sm"
+                  variant={drawer === 'brief' ? 'secondary' : 'ghost'}
+                  onClick={() => setDrawer((current) => (current === 'brief' ? null : 'brief'))}
+                >
+                  Brief
+                </Button>
+                <Button
+                  size="sm"
+                  variant={drawer === 'notes' ? 'secondary' : 'ghost'}
+                  onClick={() => setDrawer((current) => (current === 'notes' ? null : 'notes'))}
+                >
+                  Notes
+                </Button>
+                <Button
+                  size="sm"
+                  variant={drawer === 'interviewer' ? 'secondary' : 'ghost'}
+                  onClick={() =>
+                    setDrawer((current) => (current === 'interviewer' ? null : 'interviewer'))
+                  }
+                >
+                  Ask interviewer
+                </Button>
+                <Button
+                  size="md"
+                  variant="primary"
+                  onClick={() => void submit()}
+                  disabled={submitting || !hasCanvasContent}
+                  title={
+                    hasCanvasContent
+                      ? 'Submit this attempt and unlock the review'
+                      : 'Draw at least one element first'
+                  }
+                  data-testid="submit-design"
+                >
+                  {submitting ? 'Submitting…' : 'Submit design'}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={editAndResubmit}
+                  data-testid="design-edit-resubmit"
+                >
+                  Edit & resubmit
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => selectedAttempt && void exportAttempt(selectedAttempt.id)}
+                  disabled={!selectedAttempt || exporting !== null}
+                  data-testid="export-design-attempt"
+                >
+                  {exporting ? 'Exporting…' : 'Export'}
+                </Button>
+              </>
+            )}
           </div>
         </div>
-        <div>
-          <h2>{scenario.title}</h2>
-          <p className="muted">
-            <span className={difficultyClass(scenario.difficulty)}>{scenario.difficulty}</span>
-            {' · '}
-            {scenario.tags.join(', ')}
-          </p>
+
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2>{scenario.title}</h2>
+            <p className="muted">
+              <span className={difficultyClass(scenario.difficulty)}>{scenario.difficulty}</span>
+              {' · '}
+              {scenario.tags.join(', ')}
+            </p>
+          </div>
+
+          {phase === 'review' ? (
+            <label className="design-attempt-selector">
+              <span className="muted small">Attempt</span>
+              <select
+                className="input"
+                aria-label="Design attempt"
+                value={selectedAttempt?.id ?? ''}
+                onChange={(event) => void openAttempt(event.target.value)}
+              >
+                {attempts.map((attempt) => (
+                  <option key={attempt.id} value={attempt.id}>
+                    {new Date(attempt.createdAt).toLocaleString()}
+                    {attempt.aiReviewed ? ` · AI ${attempt.aiScore ?? '—'} / 4` : ' · no AI review'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
       </div>
 
@@ -555,261 +667,233 @@ function DesignWorkspace({
         </p>
       ) : null}
 
-      <div className="design-grid">
-        <section className="pane canvas-pane">
-          <div className="pane-header">
-            <span>Canvas</span>
-            <span className="muted">Excalidraw · autosaves locally</span>
-          </div>
-          <div className="canvas-wrap design-canvas" ref={canvasWrapRef}>
-            <Excalidraw
-              excalidrawAPI={(api) => {
-                apiRef.current = api
-              }}
-              theme={resolvedTheme}
-              initialData={initialScene}
-              onChange={(elements, appState, files) => {
-                if (!draftLoadedRef.current) {
-                  return
-                }
+      {phase === 'design' ? (
+        <>
+          {attempts.length > 0 ? (
+            <div className="callout">
+              You are editing after a submission. Submitting again creates a new attempt; the
+              previous attempts stay in the selector.
+            </div>
+          ) : null}
 
-                // Excalidraw reuses the elements array while dragging and mutates
-                // the element objects in place, so reference equality misses the
-                // final size of a newly drawn shape. Hash the scene versions
-                // instead; cursor and selection updates leave them unchanged.
-                const inputKey = [
-                  elements.length,
-                  hashElementsVersion(elements),
-                  appState.viewBackgroundColor,
-                  appState.gridSize,
-                  appState.gridStep,
-                  appState.gridModeEnabled ? 1 : 0,
-                  Object.keys(files).length,
-                ].join('|')
+          <div className={`design-stage${drawer ? ' design-stage-drawer-open' : ''}`}>
+            <section className="pane canvas-pane design-canvas-pane">
+              <div className="pane-header">
+                <span>Canvas</span>
+                <span className="muted">
+                  {hasCanvasContent
+                    ? 'Excalidraw · autosaves locally'
+                    : 'Draw your design to begin'}
+                </span>
+              </div>
+              <div className="canvas-wrap design-canvas" ref={canvasWrapRef}>
+                <Excalidraw
+                  excalidrawAPI={(api) => {
+                    apiRef.current = api
+                  }}
+                  theme={resolvedTheme}
+                  initialData={initialScene}
+                  onChange={(elements, appState, files) => {
+                    if (!draftLoadedRef.current) {
+                      return
+                    }
 
-                if (inputKey === lastInputKey.current) {
-                  return
-                }
+                    setHasCanvasContent(elements.some((element) => !element.isDeleted))
 
-                lastInputKey.current = inputKey
+                    // Excalidraw reuses the elements array while dragging and mutates
+                    // the element objects in place, so reference equality misses the
+                    // final size of a newly drawn shape. Hash the scene versions
+                    // instead; cursor and selection updates leave them unchanged.
+                    const inputKey = [
+                      elements.length,
+                      hashElementsVersion(elements),
+                      appState.viewBackgroundColor,
+                      appState.gridSize,
+                      appState.gridStep,
+                      appState.gridModeEnabled ? 1 : 0,
+                      Object.keys(files).length,
+                    ].join('|')
 
-                const sceneJson = serializeAsJSON(elements, appState, files, 'local')
+                    if (inputKey === lastInputKey.current) {
+                      return
+                    }
 
-                if (sceneJson === sceneJsonRef.current) {
-                  return
-                }
+                    lastInputKey.current = inputKey
 
-                sceneJsonRef.current = sceneJson
-                scheduleSave()
-              }}
-            />
-          </div>
-        </section>
+                    const sceneJson = serializeAsJSON(elements, appState, files, 'local')
 
-        <aside className="pane design-side" aria-label="Design workspace">
-          <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
-            <TabsList className="mx-3 mt-3 flex-wrap justify-start self-start">
-              <TabsTrigger value="prompt">Prompt</TabsTrigger>
-              <TabsTrigger value="notes">Notes</TabsTrigger>
-              <TabsTrigger value="ai">AI review</TabsTrigger>
-              <TabsTrigger value="rubric">Rubric</TabsTrigger>
-              <TabsTrigger value="reference">Reference</TabsTrigger>
-              <TabsTrigger value="history">History</TabsTrigger>
-            </TabsList>
+                    if (sceneJson === sceneJsonRef.current) {
+                      return
+                    }
 
-            <div className="inspector-scroll">
-              <TabsContent value="prompt" className="pt-0">
-                <div className="p-3">
-                  <Markdown>{scenario.prompt}</Markdown>
-                  <section className="design-requirements">
-                    <h3>Functional</h3>
-                    <ul>
-                      {scenario.requirements.functional.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                    <h3>Non-functional</h3>
-                    <ul>
-                      {scenario.requirements.nonFunctional.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                    <h3>Scale</h3>
-                    <p className="muted">{formatScale(scenario.scale)}</p>
-                  </section>
-                </div>
-              </TabsContent>
+                    sceneJsonRef.current = sceneJson
+                    scheduleSave()
+                  }}
+                />
+              </div>
+            </section>
 
-              <TabsContent value="notes" className="pt-0">
-                <div className="design-notes" data-testid="design-notes">
-                  {designNoteSections.map((section) => (
-                    <label key={section.id} className="design-note-field">
-                      <span>{section.label}</span>
+            {drawer ? (
+              <aside className="pane design-drawer" aria-label="Design assistant">
+                {drawer === 'brief' ? (
+                  <div className="design-drawer-inner">
+                    <div className="design-drawer-heading">
+                      <div>
+                        <h3>Brief</h3>
+                        <p className="muted small">
+                          Keep the requirements and scale targets in view while you draw.
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDrawer(null)}
+                        aria-label="Close brief"
+                      >
+                        Close
+                      </Button>
+                    </div>
+                    <Markdown>{scenario.prompt}</Markdown>
+                    <section className="design-requirements">
+                      <h3>Functional</h3>
+                      <ul>
+                        {scenario.requirements.functional.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                      <h3>Non-functional</h3>
+                      <ul>
+                        {scenario.requirements.nonFunctional.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                      <h3>Scale</h3>
+                      <p className="muted">{formatScale(scenario.scale)}</p>
+                    </section>
+                  </div>
+                ) : drawer === 'notes' ? (
+                  <div className="design-drawer-inner">
+                    <div className="design-drawer-heading">
+                      <div>
+                        <h3>Notes</h3>
+                        <p className="muted small">
+                          Optional. Use this for assumptions, API details, or trade-offs that are
+                          hard to draw.
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDrawer(null)}
+                        aria-label="Close notes"
+                      >
+                        Close
+                      </Button>
+                    </div>
+                    <label className="design-drawer-field">
+                      <span>Assumptions and notes</span>
                       <textarea
-                        className="design-note-input"
-                        aria-label={section.label}
-                        value={notes[section.id]}
-                        placeholder={section.placeholder}
-                        rows={4}
-                        onChange={(event) => changeNote(section.id, event.target.value)}
+                        className="design-note-input design-notes-textarea"
+                        aria-label="Design notes"
+                        value={notes.text}
+                        placeholder="A couple of notes are enough. The canvas is the main design."
+                        rows={16}
+                        onChange={(event) => changeNote(event.target.value)}
                       />
                     </label>
-                  ))}
-                </div>
-              </TabsContent>
+                  </div>
+                ) : (
+                  <DesignInterviewer
+                    scenarioId={scenarioId}
+                    notes={notes}
+                    getSceneJson={getSceneJson}
+                    hasCanvasContent={hasCanvasContent}
+                    onClose={() => setDrawer(null)}
+                  />
+                )}
+              </aside>
+            ) : null}
+          </div>
+        </>
+      ) : selectedAttempt ? (
+        <div className="design-review-grid">
+          <div className="design-review-column">
+            <section className="pane design-review-canvas">
+              <div className="pane-header">
+                <span>Submitted canvas</span>
+                <span className="muted">
+                  {new Date(selectedAttempt.createdAt).toLocaleString()}
+                </span>
+              </div>
+              <DesignCanvasPreview sceneJson={selectedAttempt.sceneJson} />
+            </section>
 
-              <TabsContent value="ai" className="pt-0">
-                <AiPanel variant="design" design={{ scenarioId, notes, rubric }} />
-              </TabsContent>
+            <section className="pane design-review-notes">
+              <div className="pane-header">
+                <span>Notes</span>
+              </div>
+              <div className="design-review-notes-body">
+                {selectedAttempt.notes.text.trim() ? (
+                  <p className="design-review-note-text">{selectedAttempt.notes.text}</p>
+                ) : (
+                  <p className="muted small">No notes were added for this attempt.</p>
+                )}
+              </div>
+            </section>
+          </div>
 
-              <TabsContent value="rubric" className="pt-0">
-                <div className="design-rubric" data-testid="design-rubric">
-                  {scenario.rubric.map((dimension) => {
-                    const answer = rubric[dimension.id]
-                    const score = answer?.score ?? 0
+          <div className="design-review-column">
+            <DesignAiReview
+              key={selectedAttempt.id}
+              attempt={selectedAttempt}
+              onSaved={handleReviewSaved}
+            />
 
-                    return (
-                      <section
-                        key={dimension.id}
-                        className="rubric-dimension"
-                        data-testid={`rubric-${dimension.id}`}
-                      >
-                        <h3>{dimension.name}</h3>
-                        <p className="muted">{dimension.description}</p>
-                        <div
-                          className="rubric-scores"
-                          role="group"
-                          aria-label={`${dimension.name} score`}
-                        >
-                          {[1, 2, 3, 4].map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={score === value}
-                              onClick={() => setScore(dimension.id, value)}
-                            >
-                              {value}
-                            </button>
-                          ))}
-                        </div>
-                        {score >= 1 ? (
-                          <p className="rubric-descriptor">
-                            {
-                              dimension.levels[
-                                String(
-                                  score,
-                                ) as keyof DesignScenarioDetail['rubric'][number]['levels']
-                              ]
-                            }
-                          </p>
-                        ) : null}
-                        <textarea
-                          className="design-note-input"
-                          aria-label={`${dimension.name} evidence`}
-                          value={answer?.evidence ?? ''}
-                          placeholder="What did you cover? Point to your notes or canvas."
-                          rows={3}
-                          onChange={(event) => setEvidence(dimension.id, event.target.value)}
-                        />
-                      </section>
-                    )
-                  })}
-                </div>
-              </TabsContent>
+            <section className="pane design-reference-pane" aria-label="Reference design">
+              <div className="pane-header">
+                <span>Reference</span>
+                <Badge tone="success">Unlocked</Badge>
+              </div>
+              <div className="design-reference-body">
+                <section className="design-checklist">
+                  <h3>Expected topics</h3>
+                  <ul>
+                    {scenario.checklist.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
 
-              <TabsContent value="reference" className="pt-0">
-                <div className="p-3">
-                  {referenceUnlocked ? (
-                    <>
-                      <section className="design-checklist">
-                        <h3>Expected topics</h3>
-                        <ul>
-                          {scenario.checklist.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      </section>
-                      <section className="design-score-summary" data-testid="design-score-summary">
-                        <h3>Your self-assessment</h3>
-                        <ul>
-                          {scenario.rubric.map((dimension) => (
-                            <li key={dimension.id}>
-                              <span>{dimension.name}</span>
-                              <span>{rubric[dimension.id]?.score ?? '—'} / 4</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="muted">Average: {averageScore ?? '—'} / 4</p>
-                      </section>
-                      <Markdown>{scenario.reference.markdown}</Markdown>
-                      {scenario.followUps.length > 0 ? (
-                        <section className="statement-details">
-                          <h3>Follow-ups</h3>
-                          <ul>
-                            {scenario.followUps.map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                        </section>
-                      ) : null}
-                      {scenario.commonMistakes.length > 0 ? (
-                        <section className="statement-details">
-                          <h3>Common mistakes</h3>
-                          <ul>
-                            {scenario.commonMistakes.map((item) => (
-                              <li key={item}>{item}</li>
-                            ))}
-                          </ul>
-                        </section>
-                      ) : null}
-                    </>
-                  ) : (
-                    <div className="empty-state design-locked">
-                      <h2>Reference is locked</h2>
-                      <p>
-                        Complete the notes and rubric, then submit to reveal the reference design
-                        and the expected-topics checklist.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
+                <Markdown>{scenario.reference.markdown}</Markdown>
 
-              <TabsContent value="history" className="pt-0">
-                <div className="p-3">
-                  {attempts.length === 0 ? (
-                    <p className="muted">
-                      No submissions yet. Your first submission creates a design review card.
-                    </p>
-                  ) : (
-                    <ul className="attempt-list" data-testid="design-attempts">
-                      {attempts.map((attempt) => (
-                        <li key={attempt.id} className="attempt-list-row">
-                          <span className="muted">
-                            {new Date(attempt.createdAt).toLocaleString()}
-                          </span>
-                          <Badge tone={attempt.averageScore ? 'success' : 'neutral'}>
-                            {attempt.averageScore ?? '—'} / 4
-                          </Badge>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void exportAttempt(attempt.id)}
-                            disabled={exporting !== null}
-                            data-testid="export-design-attempt"
-                          >
-                            {exporting === attempt.id ? 'Exporting…' : 'Export'}
-                          </Button>
-                        </li>
+                {scenario.followUps.length > 0 ? (
+                  <section className="statement-details">
+                    <h3>Follow-ups</h3>
+                    <ul>
+                      {scenario.followUps.map((item) => (
+                        <li key={item}>{item}</li>
                       ))}
                     </ul>
-                  )}
-                </div>
-              </TabsContent>
-            </div>
-          </Tabs>
-        </aside>
-      </div>
+                  </section>
+                ) : null}
+
+                {scenario.commonMistakes.length > 0 ? (
+                  <section className="statement-details">
+                    <h3>Common mistakes</h3>
+                    <ul>
+                      {scenario.commonMistakes.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+              </div>
+            </section>
+          </div>
+        </div>
+      ) : (
+        <p className="muted">Loading attempt…</p>
+      )}
     </div>
   )
 }

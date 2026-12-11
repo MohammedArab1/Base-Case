@@ -67,8 +67,10 @@ gate:
 - [ ] High-contrast / forced-colors mode: focus indicators, badges, charts, and
       error callouts remain distinguishable on the target OS (forced-colors
       emulation is automated; verify the native mode manually).
-- [ ] Keyboard-only canvas fallback: confirm the design notes and rubric are
-      fully usable even if drawing is not.
+- [ ] Keyboard-only canvas fallback: confirm the design notes, interviewer, and
+      review controls are fully usable even if freehand drawing is not. A design
+      attempt currently needs at least one canvas element, so verify Excalidraw's
+      keyboard drawing path.
 - [ ] Color-blind simulation for status badges and progress charts.
 - [ ] Screen-reader announcement of judge progress and final results.
 

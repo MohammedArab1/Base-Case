@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import { emptyDesignNotes } from '../../shared/types'
+import { emptyDesignNotes, legacyDesignNoteSections } from '../../shared/types'
 import type {
+  AiDesignReviewResult,
+  AiProviderType,
   DesignAttemptDetail,
   DesignAttemptSummary,
   DesignDraft,
   DesignNotes,
-  DesignRubricAnswers,
   DesignScenePayload,
   SaveDesignDraftInput,
+  SaveDesignReviewInput,
+  StoredDesignReview,
   SubmitDesignInput,
 } from '../../shared/types'
 import type { AppDatabase } from '../database'
@@ -18,6 +21,7 @@ interface DesignAttemptRow {
   readonly scene_json: string
   readonly notes_json: string
   readonly rubric_json: string
+  readonly ai_review_json: string | null
   readonly status: string
   readonly created_at: string
   readonly updated_at: string
@@ -27,9 +31,98 @@ function draftId(scenarioId: string): string {
   return `draft:${scenarioId}`
 }
 
-function averageScore(rubric: DesignRubricAnswers): number | null {
-  const scores = Object.values(rubric)
-    .map((answer) => answer.score)
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parseNotes(raw: string): DesignNotes {
+  try {
+    const parsed: unknown = JSON.parse(raw)
+
+    if (typeof parsed === 'string') {
+      return { text: parsed }
+    }
+
+    if (!isRecord(parsed)) {
+      return { ...emptyDesignNotes }
+    }
+
+    if (typeof parsed.text === 'string') {
+      return { text: parsed.text }
+    }
+
+    // Older drafts stored seven separate note sections. Fold them into one
+    // readable text block so the canvas-first workspace can still open them.
+    const sections = legacyDesignNoteSections
+      .map((section) => {
+        const value = parsed[section.id]
+        return typeof value === 'string' && value.trim().length > 0
+          ? `## ${section.label}\n${value.trim()}`
+          : ''
+      })
+      .filter(Boolean)
+
+    return sections.length > 0 ? { text: sections.join('\n\n') } : { ...emptyDesignNotes }
+  } catch {
+    return { ...emptyDesignNotes }
+  }
+}
+
+function isProviderType(value: unknown): value is AiProviderType {
+  return value === 'none' || value === 'mock' || value === 'openai-compatible'
+}
+
+function isReviewResult(value: unknown): value is AiDesignReviewResult {
+  return (
+    isRecord(value) &&
+    (value.verdict === 'strong' ||
+      value.verdict === 'promising' ||
+      value.verdict === 'needs-work') &&
+    typeof value.summary === 'string' &&
+    Array.isArray(value.dimensions) &&
+    Array.isArray(value.strengths) &&
+    Array.isArray(value.gaps) &&
+    Array.isArray(value.followUpQuestions)
+  )
+}
+
+function parseReview(raw: string | null): StoredDesignReview | null {
+  if (!raw) {
+    return null
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(raw)
+
+    if (!isRecord(parsed)) {
+      return null
+    }
+
+    if (
+      typeof parsed.rawText !== 'string' ||
+      typeof parsed.model !== 'string' ||
+      typeof parsed.createdAt !== 'string' ||
+      !isProviderType(parsed.providerType)
+    ) {
+      return null
+    }
+
+    return {
+      ...(isReviewResult(parsed.review) ? { review: parsed.review } : {}),
+      rawText: parsed.rawText,
+      ...(typeof parsed.warning === 'string' ? { warning: parsed.warning } : {}),
+      providerType: parsed.providerType,
+      model: parsed.model,
+      createdAt: parsed.createdAt,
+    }
+  } catch {
+    return null
+  }
+}
+
+function reviewScore(review: StoredDesignReview | null): number | null {
+  const scores = (review?.review?.dimensions ?? [])
+    .map((dimension) => dimension.score)
     .filter((score) => Number.isFinite(score) && score >= 1)
 
   if (scores.length === 0) {
@@ -40,48 +133,17 @@ function averageScore(rubric: DesignRubricAnswers): number | null {
   return Math.round(average * 10) / 10
 }
 
-function parseNotes(raw: string): DesignNotes {
-  try {
-    const parsed = JSON.parse(raw) as Partial<DesignNotes>
-    const notes = { ...emptyDesignNotes }
+function toSummary(row: DesignAttemptRow): DesignAttemptSummary {
+  const review = parseReview(row.ai_review_json)
 
-    for (const key of Object.keys(emptyDesignNotes) as (keyof DesignNotes)[]) {
-      const value = parsed[key]
-      notes[key] = typeof value === 'string' ? value : ''
-    }
-
-    return notes
-  } catch {
-    return { ...emptyDesignNotes }
-  }
-}
-
-function parseRubric(raw: string): DesignRubricAnswers {
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>
-    const rubric: DesignRubricAnswers = {}
-
-    for (const [dimensionId, value] of Object.entries(parsed)) {
-      if (!value || typeof value !== 'object') {
-        continue
-      }
-
-      const answer = value as { score?: unknown; evidence?: unknown }
-      const score = Number(answer.score)
-
-      if (!Number.isInteger(score) || score < 1 || score > 4) {
-        continue
-      }
-
-      rubric[dimensionId] = {
-        score,
-        evidence: typeof answer.evidence === 'string' ? answer.evidence : '',
-      }
-    }
-
-    return rubric
-  } catch {
-    return {}
+  return {
+    id: row.id,
+    scenarioId: row.scenario_id,
+    status: row.status,
+    aiReviewed: review !== null,
+    aiScore: reviewScore(review),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   }
 }
 
@@ -121,7 +183,6 @@ export class DesignRepository {
         scenarioId,
         sceneJson: '',
         notes: { ...emptyDesignNotes },
-        rubric: {},
         updatedAt: null,
       }
     }
@@ -130,7 +191,6 @@ export class DesignRepository {
       scenarioId,
       sceneJson: row.scene_json,
       notes: parseNotes(row.notes_json),
-      rubric: parseRubric(row.rubric_json),
       updatedAt: row.updated_at,
     }
   }
@@ -140,34 +200,23 @@ export class DesignRepository {
     const now = new Date().toISOString()
     const sceneJson = input.sceneJson ?? existing.sceneJson
     const notes = input.notes ?? existing.notes
-    const rubric = input.rubric ?? existing.rubric
 
     this.database.connection
       .prepare(
         `INSERT INTO design_attempts
          (id, scenario_id, scene_json, notes_json, rubric_json, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 'draft', ?, ?)
+         VALUES (?, ?, ?, ?, '{}', 'draft', ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            scene_json = excluded.scene_json,
            notes_json = excluded.notes_json,
-           rubric_json = excluded.rubric_json,
            updated_at = excluded.updated_at`,
       )
-      .run(
-        draftId(input.scenarioId),
-        input.scenarioId,
-        sceneJson,
-        JSON.stringify(notes),
-        JSON.stringify(rubric),
-        now,
-        now,
-      )
+      .run(draftId(input.scenarioId), input.scenarioId, sceneJson, JSON.stringify(notes), now, now)
 
     return {
       scenarioId: input.scenarioId,
       sceneJson,
       notes,
-      rubric,
       updatedAt: now,
     }
   }
@@ -180,26 +229,35 @@ export class DesignRepository {
       .prepare(
         `INSERT INTO design_attempts
          (id, scenario_id, scene_json, notes_json, rubric_json, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 'submitted', ?, ?)`,
+         VALUES (?, ?, ?, ?, '{}', 'submitted', ?, ?)`,
       )
-      .run(
-        id,
-        input.scenarioId,
-        input.sceneJson,
-        JSON.stringify(input.notes),
-        JSON.stringify(input.rubric),
-        now,
-        now,
-      )
+      .run(id, input.scenarioId, input.sceneJson, JSON.stringify(input.notes), now, now)
 
     return {
       id,
       scenarioId: input.scenarioId,
       status: 'submitted',
-      averageScore: averageScore(input.rubric),
+      aiReviewed: false,
+      aiScore: null,
       createdAt: now,
       updatedAt: now,
     }
+  }
+
+  saveReview(input: SaveDesignReviewInput): DesignAttemptDetail {
+    const result = this.database.connection
+      .prepare(
+        `UPDATE design_attempts
+         SET ai_review_json = ?, updated_at = ?
+         WHERE id = ? AND status = 'submitted'`,
+      )
+      .run(JSON.stringify(input.review), new Date().toISOString(), input.attemptId)
+
+    if (result.changes === 0) {
+      throw new Error('Design attempt not found.')
+    }
+
+    return this.getAttempt(input.attemptId)
   }
 
   listAttempts(scenarioId: string): DesignAttemptSummary[] {
@@ -211,14 +269,7 @@ export class DesignRepository {
       )
       .all(scenarioId) as unknown as DesignAttemptRow[]
 
-    return rows.map((row) => ({
-      id: row.id,
-      scenarioId: row.scenario_id,
-      status: row.status,
-      averageScore: averageScore(parseRubric(row.rubric_json)),
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }))
+    return rows.map((row) => toSummary(row))
   }
 
   getAttempt(attemptId: string): DesignAttemptDetail {
@@ -230,18 +281,11 @@ export class DesignRepository {
       throw new Error('Design attempt not found.')
     }
 
-    const rubric = parseRubric(row.rubric_json)
-
     return {
-      id: row.id,
-      scenarioId: row.scenario_id,
-      status: row.status,
-      averageScore: averageScore(rubric),
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
+      ...toSummary(row),
       sceneJson: row.scene_json,
       notes: parseNotes(row.notes_json),
-      rubric,
+      aiReview: parseReview(row.ai_review_json),
     }
   }
 }

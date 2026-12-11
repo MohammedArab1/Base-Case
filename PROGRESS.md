@@ -1,6 +1,6 @@
 # Progress Log
 
-> Last updated: 2026-12-05
+> Last updated: 2026-12-11
 > Current phase: Phase 9 — MVP expansion (81 + 8 content, optional 88-problem extension, 60-lesson Learn library with a HelloInterview-structured system-design track, Grind 75 and 150 Essential Problems collection filters, importer, polish, platform, AI, Java and Go judges, an offline Reference library, performance, security, docs, and demo media complete; v0.3.1-alpha release preparation)
 > Overall status: On track — the expanded 81-problem coding pack, optional 88-problem extension for the 150 Essential Problems collection, 75-problem Grind 75 collection, 8 design scenarios, 60 offline lessons with linked practice and a 38-lesson system-design track organized into In a Hurry, Core Concepts, Key Technologies, Common Patterns, Question Breakdowns, Advanced Topics, and In the Wild, lesson completion, optional lesson clarification, dual-arch macOS packaging, AI mistake suggestions and explain-back, a real-model bug-zoo eval, a clean production dependency audit, packaged performance measurements, generated screenshots, and a 10-second GIF/MP4 walkthrough are in place. Java and Go are fully wired through the judge, runtime packs, editor, onboarding, settings, drafts, and attempts. The offline Reference library covers syntax, APIs, recipes, and errors across all four languages. The installer budget is now 500 MB. Next work is the `v0.3.1-alpha` tag and artifact verification. B1–B12 are closed or accepted by the owner; no blockers remain.
 > Next milestone: tag `v0.3.1-alpha` when the owner is ready.
@@ -53,6 +53,37 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 - **No open blockers.** B8 reference scenes are closed as not needed.
 
 ## Work log (newest first)
+
+### 2026-12-11 — Canvas-first system design and AI review
+
+- Status: done
+- Done:
+  - Replaced the six-tab design workspace with a canvas-first design phase and a
+    separate review phase.
+  - Removed the self-graded rubric UI. The rubric content is now used as the AI
+    review criteria.
+  - Added a deterministic Excalidraw scene adapter that turns canvas nodes,
+    edges, groups/frames, and free text into an AI-readable transcript.
+  - Added canvas-aware AI follow-ups while designing and an explicit, persisted
+    AI review after submission.
+  - Replaced the seven required note sections with one optional freeform notes
+    field and migrated old notes on read.
+  - Added a review phase with a read-only canvas preview, AI review, reference
+    comparison, attempt selector, and export.
+  - Persisted AI reviews with attempts and included them in Markdown exports.
+  - Updated docs, screenshots text, accessibility notes, and the authoring guide.
+- Tests run:
+  - `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`
+  - Full Playwright suite (19 tests), including the new design flow, layout, and
+    accessibility checks.
+- Files:
+  - `apps/desktop/src/main/design-scene.ts`
+  - `apps/desktop/src/main/ai-context.ts`
+  - `apps/desktop/src/main/repositories/design.ts`
+  - `apps/desktop/src/renderer/src/views/DesignView.tsx`
+  - `apps/desktop/src/renderer/src/components/Design*.tsx`
+  - `apps/desktop/e2e/app.spec.ts`
+  - `docs/quickstart.md`, `docs/privacy.md`, `docs/known-limitations.md`
 
 ### 2026-12-05 — Syntax reference expansion
 

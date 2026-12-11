@@ -18,23 +18,23 @@ rest of the workspace.
 
 ## Per view
 
-| View            | Loading                                       | Empty                                                           | Error                                                       |
-| --------------- | --------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| Today           | Metric placeholders and “Reading…” copy       | Explains the attempt → review loop and keeps Continue visible   | Page-level alert with the IPC error                         |
-| Learn library   | “Loading lessons…”                            | “No lessons yet” with pack guidance; “No matches” for filters   | Page-level alert with the content-load error                |
-| Lesson          | “Loading lesson…”                             | Missing lesson shows a back action and an explicit error        | Inline alert with a back action                             |
-| Lesson AI       | Provider check, then waiting/cancel states    | Off, not configured, and feature-off callouts explain the path  | Inline alert; the written lesson remains fully readable     |
-| Coding library  | Shell loading state                           | “No matches” plus filter/search context                         | Alert with the content-load error                           |
-| Problem         | “Loading problem…”                            | Draft/attempt empty states in the inspector                     | Alert with a retry path by reopening the problem            |
-| Judge results   | Per-test progress and a Cancel action         | Pre-run explanation of Run vs Submit                            | Status-specific alert; compile/runtime details stay visible |
-| AI panel        | “Waiting for the provider…”, Cancel available | Disabled/off/not-configured callouts explain how to enable it   | Inline alert; pre-authored hints remain available           |
-| History         | “Loading attempts…”                           | Explains how to create the first attempt                        | Inline alert; reopening the tab retries                     |
-| Design list     | “Loading scenarios…”                          | “No design scenarios yet” with pack guidance                    | Page-level alert                                            |
-| Design scenario | “Loading scenario…”                           | Locked-reference panel explains submission requirement          | Load, submit, and export errors shown separately            |
-| Review          | “Loading the review queue…”                   | “Nothing is due” with the next due date when known              | Page-level alert                                            |
-| Progress        | “Reading local progress…”                     | Empty pattern, mistake, and recent-attempt sections give action | Page-level alert                                            |
-| Settings        | “Loading environment…”                        | Each card describes its empty/default state                     | Top-level alert plus per-action toasts                      |
-| Diagnostics     | “Running checks…” with a disabled trigger     | Each check reports `ok`, warning, or failure                    | Report stays visible and copyable after a failed check      |
+| View            | Loading                                       | Empty                                                             | Error                                                       |
+| --------------- | --------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| Today           | Metric placeholders and “Reading…” copy       | Explains the attempt → review loop and keeps Continue visible     | Page-level alert with the IPC error                         |
+| Learn library   | “Loading lessons…”                            | “No lessons yet” with pack guidance; “No matches” for filters     | Page-level alert with the content-load error                |
+| Lesson          | “Loading lesson…”                             | Missing lesson shows a back action and an explicit error          | Inline alert with a back action                             |
+| Lesson AI       | Provider check, then waiting/cancel states    | Off, not configured, and feature-off callouts explain the path    | Inline alert; the written lesson remains fully readable     |
+| Coding library  | Shell loading state                           | “No matches” plus filter/search context                           | Alert with the content-load error                           |
+| Problem         | “Loading problem…”                            | Draft/attempt empty states in the inspector                       | Alert with a retry path by reopening the problem            |
+| Judge results   | Per-test progress and a Cancel action         | Pre-run explanation of Run vs Submit                              | Status-specific alert; compile/runtime details stay visible |
+| AI panel        | “Waiting for the provider…”, Cancel available | Disabled/off/not-configured callouts explain how to enable it     | Inline alert; pre-authored hints remain available           |
+| History         | “Loading attempts…”                           | Explains how to create the first attempt                          | Inline alert; reopening the tab retries                     |
+| Design list     | “Loading scenarios…”                          | “No design scenarios yet” with pack guidance                      | Page-level alert                                            |
+| Design scenario | “Loading scenario…”                           | Canvas-first workspace with Brief/Notes drawers and submit gating | Load, submit, export, and AI-review errors shown separately |
+| Review          | “Loading the review queue…”                   | “Nothing is due” with the next due date when known                | Page-level alert                                            |
+| Progress        | “Reading local progress…”                     | Empty pattern, mistake, and recent-attempt sections give action   | Page-level alert                                            |
+| Settings        | “Loading environment…”                        | Each card describes its empty/default state                       | Top-level alert plus per-action toasts                      |
+| Diagnostics     | “Running checks…” with a disabled trigger     | Each check reports `ok`, warning, or failure                      | Report stays visible and copyable after a failed check      |
 
 ## Deliberate gaps
 

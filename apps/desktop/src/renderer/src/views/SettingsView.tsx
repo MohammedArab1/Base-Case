@@ -83,7 +83,7 @@ const aiFeatureOptions: readonly {
   { id: 'complexity', label: 'Complexity review' },
   { id: 'mistakeTags', label: 'Mistake tag suggestions' },
   { id: 'explainBack', label: 'Explain-back check' },
-  { id: 'designNotes', label: 'Design notes review' },
+  { id: 'designNotes', label: 'Design review' },
   { id: 'followUp', label: 'Follow-up interviewer' },
   { id: 'concept', label: 'Lesson clarification' },
 ]

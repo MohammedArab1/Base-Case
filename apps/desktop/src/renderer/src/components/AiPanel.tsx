@@ -278,9 +278,7 @@ export function AiPanel({
     !loading &&
     !disabledReason
 
-  const hasNotes = design
-    ? Object.values(design.notes).some((value) => value.trim().length > 0)
-    : false
+  const hasNotes = design ? design.notes.text.trim().length > 0 : false
 
   const providerLabel = status
     ? status.enabled

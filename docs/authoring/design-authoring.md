@@ -28,7 +28,8 @@ Include:
 
 ## Rubric
 
-Use exactly seven dimensions:
+The rubric is the AI review criteria, not a form the learner fills out. Use
+exactly seven dimensions:
 
 1. Requirements clarification
 2. Back-of-envelope estimation

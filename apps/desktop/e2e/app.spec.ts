@@ -97,13 +97,14 @@ async function seriousAxeViolations(page: Page, view: string): Promise<unknown[]
 async function completeOnboarding(
   page: Page,
   language: 'python' | 'typescript' | 'java' | 'go',
+  ai: 'none' | 'mock' = 'none',
 ): Promise<void> {
   await page.getByTestId('onboarding-start').click()
   await page.getByTestId(`onboarding-language-${language}`).click()
   await page.getByTestId('onboarding-language-next').click()
   await page.getByTestId('onboarding-goal-30').click()
   await page.getByTestId('onboarding-goal-next').click()
-  await page.getByTestId('onboarding-ai-none').click()
+  await page.getByTestId(`onboarding-ai-${ai}`).click()
   await page.getByTestId('onboarding-finish').click()
   await page.getByTestId('onboarding-go-today').click()
 }
@@ -446,7 +447,7 @@ test('solves, submits, reviews, grades, and tags a mistake', async () => {
   }
 })
 
-test('draws, writes notes, scores the rubric, submits, and reveals the reference', async () => {
+test('draws, asks a follow-up, submits, and reviews the design', async () => {
   const userDataDirectory = mkdtempSync(join(tmpdir(), 'base-case-playwright-design-'))
   let launched: LaunchedApp | null = null
 
@@ -454,7 +455,7 @@ test('draws, writes notes, scores the rubric, submits, and reveals the reference
     launched = await launchApp(userDataDirectory)
     const page = launched.page
 
-    await completeOnboarding(page, 'python')
+    await completeOnboarding(page, 'python', 'mock')
 
     await page
       .getByRole('navigation', { name: 'Primary' })
@@ -545,50 +546,42 @@ test('draws, writes notes, scores the rubric, submits, and reveals the reference
       )
       .toEqual({ count: 1, restored: true })
 
-    await page.getByRole('tab', { name: 'Notes' }).click()
-    const noteValues: Record<string, string> = {
-      Requirements: '10M writes/day, 1B reads/day, 5-year retention.',
-      API: 'POST /v1/links, GET /:code, DELETE /v1/links/:code.',
-      'Data model': 'Links keyed by code; clicks in an append-only store.',
-      'High-level architecture': 'Redirect service, cache, links store, async analytics.',
-      'Deep dives': 'Key generation and the hot read path.',
-      'Trade-offs': 'Random codes vs sequential ids; cache-aside vs write-through.',
-      'Failure modes and monitoring': 'Cache outage falls back to the store; monitor p99.',
-    }
+    await page.getByRole('button', { name: 'Notes', exact: true }).click()
+    await page
+      .getByLabel('Design notes')
+      .fill('Assumption: analytics can be eventually consistent.')
 
-    for (const [label, value] of Object.entries(noteValues)) {
-      await page.getByLabel(label, { exact: true }).fill(value)
-    }
-
-    await page.getByRole('tab', { name: 'Rubric' }).click()
-    const dimensions = [
-      'Requirements and scope',
-      'API design',
-      'Data model and storage',
-      'High-level architecture',
-      'Scale and performance',
-      'Trade-offs',
-      'Failure modes and operations',
-    ]
-
-    for (const dimension of dimensions) {
-      await page
-        .getByRole('group', { name: `${dimension} score` })
-        .getByRole('button', { name: '3', exact: true })
-        .click()
-      await page
-        .getByLabel(`${dimension} evidence`, { exact: true })
-        .fill('Covered in the notes and on the canvas.')
-    }
+    await page.getByRole('button', { name: 'Ask interviewer', exact: true }).click()
+    await expect(page.getByTestId('design-interviewer')).toBeVisible()
+    await page.getByTestId('design-ask-interviewer').click()
+    await expect(page.getByTestId('ai-preview')).toBeVisible()
+    await page.getByTestId('ai-send').click()
+    await expect(page.getByTestId('design-interviewer')).toContainText(
+      'What happens to redirects if the cache is unavailable?',
+    )
+    await page.getByRole('button', { name: 'Close interviewer' }).click()
 
     await page.getByTestId('submit-design').click()
+    await expect(page.getByText('Submitted canvas')).toBeVisible()
     await expect(page.getByText('Expected topics')).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Reference design: URL shortener' }),
     ).toBeVisible()
+    await expect(
+      page.getByText('Assumption: analytics can be eventually consistent.'),
+    ).toBeVisible()
 
-    await page.getByRole('tab', { name: 'History' }).click()
-    await expect(page.getByTestId('design-attempts')).toContainText('3 / 4')
+    await page.getByTestId('design-ai-review-start').click()
+    await expect(page.getByTestId('ai-preview')).toBeVisible()
+    await page.getByTestId('ai-send').click()
+    await expect(page.getByTestId('design-ai-review-result')).toBeVisible()
+    await expect(page.getByTestId('design-ai-review-result')).toContainText('promising')
+
+    const attempts = (await page.evaluate(
+      "window.baseCase.design.listAttempts('core/url-shortener')",
+    )) as Array<{ aiReviewed: boolean; aiScore: number | null }>
+    expect(attempts[0]?.aiReviewed).toBe(true)
+    expect(attempts[0]?.aiScore).toBeGreaterThan(0)
 
     // The submission creates a design review card that can be graded manually.
     await page
@@ -599,7 +592,7 @@ test('draws, writes notes, scores the rubric, submits, and reveals the reference
     await page.getByTestId('grade-good').first().click()
     await expect(page.getByTestId('review-message')).toBeVisible()
 
-    // Restart: the draft, notes, and submitted attempts survive.
+    // Restart: the draft, notes, submitted attempt, and AI review survive.
     await launched.app.close()
     launched = null
     launched = await launchApp(userDataDirectory)
@@ -612,10 +605,14 @@ test('draws, writes notes, scores the rubric, submits, and reveals the reference
     await reopened.getByTestId('design-scenario').first().click()
     await expect(reopened.getByRole('heading', { name: 'URL Shortener', level: 2 })).toBeVisible()
     await expect(reopened.getByText('Expected topics')).toBeVisible()
-    await reopened.getByRole('tab', { name: 'Notes' }).click()
-    await expect(reopened.getByLabel('Requirements', { exact: true })).toHaveValue(
-      noteValues.Requirements ?? '',
-    )
+    await expect(reopened.getByTestId('design-ai-review-result')).toBeVisible()
+    await expect(
+      reopened.getByText('Assumption: analytics can be eventually consistent.'),
+    ).toBeVisible()
+    await launched.app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setSize(1200, 900)
+    })
+    await reopened.waitForTimeout(300)
     await capture(reopened, 'design-reference')
   } finally {
     await launched?.app.close().catch(() => undefined)

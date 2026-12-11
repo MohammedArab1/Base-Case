@@ -7,7 +7,7 @@ const outputLimits: Record<AiFeature, number> = {
   complexity: 1400,
   mistakeTags: 1200,
   explainBack: 1600,
-  designNotes: 6000,
+  designNotes: 7000,
   followUp: 900,
   concept: 3200,
 }

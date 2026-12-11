@@ -60,10 +60,13 @@ automatically. Runs from Review mode never auto-grade.
 ## 5. Try a system design scenario
 
 1. Open **System Design** and select **URL Shortener**.
-2. Read the prompt, requirements, and scale targets.
+2. Read the brief, requirements, and scale targets.
 3. Draw the design on the canvas. The scene saves locally after a short pause.
-4. Fill in the notes for each rubric dimension and submit the attempt.
-5. Compare with the reference design and the expected-topic checklist.
+4. Optionally add assumptions or API details under **Notes**, and use **Ask
+   interviewer** for a follow-up while you design.
+5. Submit the attempt. The reference design and expected-topic checklist unlock.
+6. If AI is configured, request an evidence-based AI review and compare the
+   feedback with the reference.
 
 ## 6. Review what you learned
 

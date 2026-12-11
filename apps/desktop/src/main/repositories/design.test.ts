@@ -3,16 +3,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { emptyDesignNotes } from '../../shared/types'
-import type { DesignNotes, DesignRubricAnswers } from '../../shared/types'
+import type { DesignNotes, StoredDesignReview } from '../../shared/types'
 import { AppDatabase } from '../database'
 import { DesignRepository } from './design'
 
-function withDesign(run: (design: DesignRepository) => void): void {
+function withDesign(run: (design: DesignRepository, database: AppDatabase) => void): void {
   const directory = mkdtempSync(join(tmpdir(), 'base-case-design-'))
   const database = new AppDatabase(directory)
 
   try {
-    run(new DesignRepository(database))
+    run(new DesignRepository(database), database)
   } finally {
     database.close()
     rmSync(directory, { recursive: true, force: true })
@@ -22,14 +22,35 @@ function withDesign(run: (design: DesignRepository) => void): void {
 const scenarioId = 'core/url-shortener'
 
 const notes: DesignNotes = {
-  ...emptyDesignNotes,
-  requirements: '10M writes/day, 1B reads/day, 5-year retention.',
-  api: 'POST /v1/links and GET /:code.',
+  text: 'Assumption: redirects are anonymous, and analytics can be eventually consistent.',
 }
 
-const rubric: DesignRubricAnswers = {
-  requirements: { score: 3, evidence: 'Separated functional and non-functional requirements.' },
-  api: { score: 4, evidence: 'Covered idempotency and expiry.' },
+const review: StoredDesignReview = {
+  review: {
+    verdict: 'promising',
+    summary: 'The read path is visible, but failure handling is missing.',
+    dimensions: [
+      {
+        name: 'High-level architecture',
+        score: 3,
+        evidence: 'The canvas shows a client, API gateway, and cache.',
+        nextStep: 'Show the cache fallback.',
+      },
+      {
+        name: 'Failure modes',
+        score: 2,
+        evidence: 'No fallback is drawn for a cache outage.',
+        nextStep: 'Add a store fallback path.',
+      },
+    ],
+    strengths: ['Clear read path'],
+    gaps: ['Missing failure fallback'],
+    followUpQuestions: ['What happens when Redis is unavailable?'],
+  },
+  rawText: '{}',
+  providerType: 'mock',
+  model: 'mock',
+  createdAt: '2026-12-11T10:00:00.000Z',
 }
 
 describe('DesignRepository', () => {
@@ -39,7 +60,6 @@ describe('DesignRepository', () => {
         scenarioId,
         sceneJson: '',
         notes: emptyDesignNotes,
-        rubric: {},
         updatedAt: null,
       })
     })
@@ -53,40 +73,96 @@ describe('DesignRepository', () => {
       expect(afterScene.sceneJson).toBe('{"elements":[]}')
       expect(afterScene.notes).toEqual(emptyDesignNotes)
 
-      design.saveDraft({ scenarioId, notes, rubric })
+      design.saveDraft({ scenarioId, notes })
 
       const merged = design.getDraft(scenarioId)
       expect(merged.sceneJson).toBe('{"elements":[]}')
       expect(merged.notes).toEqual(notes)
-      expect(merged.rubric).toEqual(rubric)
       expect(merged.updatedAt).toEqual(expect.any(String))
+    })
+  })
+
+  it('reads notes from the old seven-section draft format', () => {
+    withDesign((design, database) => {
+      const now = new Date().toISOString()
+      database.connection
+        .prepare(
+          `INSERT INTO design_attempts
+           (id, scenario_id, scene_json, notes_json, rubric_json, status, created_at, updated_at)
+           VALUES (?, ?, '{"elements":[]}', ?, '{}', 'draft', ?, ?)`,
+        )
+        .run(
+          `draft:${scenarioId}`,
+          scenarioId,
+          JSON.stringify({
+            requirements: 'Reads: 1B/day.',
+            api: 'GET /:code',
+            dataModel: '',
+            architecture: 'Cache and store.',
+            deepDives: '',
+            tradeoffs: '',
+            failureModes: 'Cache outage.',
+          }),
+          now,
+          now,
+        )
+
+      expect(design.getDraft(scenarioId).notes.text).toContain('## Requirements\nReads: 1B/day.')
+      expect(design.getDraft(scenarioId).notes.text).toContain('## API\nGET /:code')
     })
   })
 
   it('submits snapshots and lists them newest first', () => {
     withDesign((design) => {
-      const first = design.submit({ scenarioId, sceneJson: '', notes, rubric })
+      const first = design.submit({ scenarioId, sceneJson: '', notes })
 
-      expect(first.averageScore).toBe(3.5)
+      expect(first.aiReviewed).toBe(false)
+      expect(first.aiScore).toBeNull()
       expect(design.listAttempts(scenarioId)).toHaveLength(1)
 
       const second = design.submit({
         scenarioId,
         sceneJson: '{"elements":[]}',
-        notes,
-        rubric: { requirements: { score: 4, evidence: 'Better.' } },
+        notes: { text: 'Second attempt.' },
       })
 
       const attempts = design.listAttempts(scenarioId)
       expect(attempts).toHaveLength(2)
       expect(attempts[0]?.id).toBe(second.id)
       expect(attempts[1]?.id).toBe(first.id)
-      expect(attempts[0]?.averageScore).toBe(4)
 
       const detail = design.getAttempt(second.id)
       expect(detail.sceneJson).toBe('{"elements":[]}')
-      expect(detail.notes).toEqual(notes)
-      expect(detail.rubric).toEqual({ requirements: { score: 4, evidence: 'Better.' } })
+      expect(detail.notes).toEqual({ text: 'Second attempt.' })
+      expect(detail.aiReview).toBeNull()
+    })
+  })
+
+  it('stores an AI review and exposes its average estimate', () => {
+    withDesign((design) => {
+      const attempt = design.submit({ scenarioId, sceneJson: '{"elements":[]}', notes })
+      const updated = design.saveReview({ attemptId: attempt.id, review })
+
+      expect(updated.aiReviewed).toBe(true)
+      expect(updated.aiScore).toBe(2.5)
+      expect(updated.aiReview).toEqual(review)
+
+      const summary = design.listAttempts(scenarioId)[0]
+      expect(summary?.aiReviewed).toBe(true)
+      expect(summary?.aiScore).toBe(2.5)
+    })
+  })
+
+  it('does not attach a review to a draft', () => {
+    withDesign((design) => {
+      design.saveDraft({ scenarioId, sceneJson: '{"elements":[]}' })
+
+      expect(() =>
+        design.saveReview({
+          attemptId: '00000000-0000-4000-8000-000000000001',
+          review,
+        }),
+      ).toThrow(/not found/)
     })
   })
 

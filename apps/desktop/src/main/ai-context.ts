@@ -1,4 +1,3 @@
-import { designNoteSections } from '../shared/types'
 import type {
   AiChatMessage,
   AiConceptContext,
@@ -13,6 +12,7 @@ import type {
 } from '../shared/types'
 import { systemPrompt } from './ai-prompts'
 import type { ContentRepository } from './content'
+import { renderDesignSceneText, summarizeDesignScene } from './design-scene'
 
 const outputBudget: Record<AiFeature, number> = {
   explain: 400,
@@ -21,8 +21,8 @@ const outputBudget: Record<AiFeature, number> = {
   complexity: 300,
   mistakeTags: 250,
   explainBack: 350,
-  designNotes: 1100,
-  followUp: 250,
+  designNotes: 1400,
+  followUp: 300,
   concept: 500,
 }
 
@@ -34,8 +34,9 @@ const sectionLabels: Record<string, string> = {
   prior_hints: 'Prior hints',
   learner_question: 'Your question',
   scenario_brief: 'Scenario brief',
+  rubric_criteria: 'Evaluation criteria',
+  canvas_design: 'Canvas transcript',
   learner_notes: 'Your design notes',
-  learner_rubric: 'Your rubric self-assessment',
   conversation: 'Conversation',
   lesson_brief: 'Lesson brief',
   lesson_excerpt: 'Lesson excerpt',
@@ -52,7 +53,7 @@ const secretPatterns: readonly RegExp[] = [
 ]
 
 const closingTagPattern =
-  /<\/(problem_statement|user_code|failing_test|learner_plan|learner_notes|learner_rubric|learner_question|lesson_brief|lesson_excerpt|conversation)>/gi
+  /<\/(problem_statement|user_code|failing_test|learner_plan|learner_notes|learner_question|scenario_brief|rubric_criteria|canvas_design|lesson_brief|lesson_excerpt|conversation)>/gi
 
 interface RawSection {
   readonly id: string
@@ -377,32 +378,26 @@ function designSections(
 
   sections.push(section('scenario_brief', brief, counter))
 
-  const notes = designNoteSections
-    .map((entry) => {
-      const value = context.notes[entry.id]?.trim()
-      return value ? `${entry.label}:\n${value}` : ''
-    })
-    .filter(Boolean)
-    .join('\n\n')
+  const criteria = scenario.rubric
+    .map((dimension) =>
+      [
+        `- ${dimension.name}: ${dimension.description}`,
+        `  1: ${dimension.levels['1']}`,
+        `  2: ${dimension.levels['2']}`,
+        `  3: ${dimension.levels['3']}`,
+        `  4: ${dimension.levels['4']}`,
+      ].join('\n'),
+    )
+    .join('\n')
+  sections.push(section('rubric_criteria', criteria || '(No rubric criteria provided.)', counter))
 
+  const canvas = context.sceneJson
+    ? renderDesignSceneText(summarizeDesignScene(context.sceneJson))
+    : 'The canvas is empty. The learner has not drawn any elements yet.'
+  sections.push(section('canvas_design', canvas, counter))
+
+  const notes = context.notes.text.trim()
   sections.push(section('learner_notes', notes || '(No design notes written yet.)', counter))
-
-  if (context.rubric && Object.keys(context.rubric).length > 0) {
-    const answers = scenario.rubric
-      .map((dimension) => {
-        const answer = context.rubric?.[dimension.id]
-        if (!answer || answer.score < 1) {
-          return ''
-        }
-        return `${dimension.name} — self score ${answer.score}/4\nEvidence: ${answer.evidence || '(none)'}`
-      })
-      .filter(Boolean)
-      .join('\n\n')
-
-    if (answers) {
-      sections.push(section('learner_rubric', answers, counter))
-    }
-  }
 
   if (context.history && context.history.length > 0) {
     sections.push(
@@ -485,7 +480,7 @@ function fitSections(sections: RawSection[], budget: number, failureLine: number
     }
   }
 
-  // 5. Trim the question, then drop optional plan and rubric context.
+  // 5. Trim the question, then drop optional plan context.
   const question = sections.find((candidate) => candidate.id === 'learner_question')
   if (question && !question.dropped) {
     truncateSection(question, 1200)
@@ -494,7 +489,7 @@ function fitSections(sections: RawSection[], budget: number, failureLine: number
     }
   }
 
-  for (const id of ['learner_plan', 'learner_rubric']) {
+  for (const id of ['learner_plan']) {
     const entry = sections.find((candidate) => candidate.id === id)
     if (entry && !entry.dropped) {
       entry.dropped = true
@@ -504,9 +499,13 @@ function fitSections(sections: RawSection[], budget: number, failureLine: number
     }
   }
 
-  // 6. Trim notes, then hard-cap the remaining sections from the end.
+  // 6. Trim notes and the canvas transcript, then hard-cap the remaining
+  // sections from the end. The canvas and scenario brief are essential, so the
+  // final pass truncates them rather than dropping them entirely.
   for (const id of [
     'learner_notes',
+    'canvas_design',
+    'rubric_criteria',
     'user_code',
     'problem_statement',
     'scenario_brief',
@@ -523,8 +522,12 @@ function fitSections(sections: RawSection[], budget: number, failureLine: number
     }
   }
 
+  const essential = new Set(['canvas_design', 'scenario_brief', 'learner_notes'])
+
   while (usedTokens(sections) > budget) {
-    const droppable = [...sections].reverse().find((entry) => !entry.dropped)
+    const droppable = [...sections]
+      .reverse()
+      .find((entry) => !entry.dropped && !essential.has(entry.id))
     if (!droppable) {
       return
     }

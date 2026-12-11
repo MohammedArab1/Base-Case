@@ -231,4 +231,12 @@ export const migrations: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 10,
+    sql: `
+      -- Persist the AI review with the design attempt so revisiting an attempt
+      -- shows the same feedback instead of regenerating it.
+      ALTER TABLE design_attempts ADD COLUMN ai_review_json TEXT;
+    `,
+  },
 ]

@@ -51,6 +51,7 @@ export const channels = {
   designGetDraft: 'design:get-draft',
   designSaveDraft: 'design:save-draft',
   designSubmit: 'design:submit',
+  designSaveReview: 'design:save-review',
   designListAttempts: 'design:list-attempts',
   designGetAttempt: 'design:get-attempt',
   designExportAttempt: 'design:export-attempt',

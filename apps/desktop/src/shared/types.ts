@@ -589,7 +589,7 @@ export interface DesignScenarioDetail extends DesignScenarioSummary {
   readonly commonMistakes: readonly string[]
 }
 
-export const designNoteSections = [
+export const legacyDesignNoteSections = [
   {
     id: 'requirements',
     label: 'Requirements',
@@ -627,32 +627,23 @@ export const designNoteSections = [
   },
 ] as const
 
-export type DesignNoteSectionId = (typeof designNoteSections)[number]['id']
+export type LegacyDesignNoteSectionId = (typeof legacyDesignNoteSections)[number]['id']
 
-export type DesignNotes = Record<DesignNoteSectionId, string>
+export type LegacyDesignNotes = Record<LegacyDesignNoteSectionId, string>
+
+/** Freeform design notes. The canvas is the primary design artifact. */
+export interface DesignNotes {
+  readonly text: string
+}
 
 export const emptyDesignNotes: DesignNotes = {
-  requirements: '',
-  api: '',
-  dataModel: '',
-  architecture: '',
-  deepDives: '',
-  tradeoffs: '',
-  failureModes: '',
+  text: '',
 }
-
-export interface DesignRubricAnswer {
-  readonly score: number
-  readonly evidence: string
-}
-
-export type DesignRubricAnswers = Record<string, DesignRubricAnswer>
 
 export interface DesignDraft {
   readonly scenarioId: string
   readonly sceneJson: string
   readonly notes: DesignNotes
-  readonly rubric: DesignRubricAnswers
   readonly updatedAt: string | null
 }
 
@@ -660,21 +651,20 @@ export interface SaveDesignDraftInput {
   readonly scenarioId: string
   readonly sceneJson?: string
   readonly notes?: DesignNotes
-  readonly rubric?: DesignRubricAnswers
 }
 
 export interface SubmitDesignInput {
   readonly scenarioId: string
   readonly sceneJson: string
   readonly notes: DesignNotes
-  readonly rubric: DesignRubricAnswers
 }
 
 export interface DesignAttemptSummary {
   readonly id: string
   readonly scenarioId: string
   readonly status: string
-  readonly averageScore: number | null
+  readonly aiReviewed: boolean
+  readonly aiScore: number | null
   readonly createdAt: string
   readonly updatedAt: string
 }
@@ -682,7 +672,21 @@ export interface DesignAttemptSummary {
 export interface DesignAttemptDetail extends DesignAttemptSummary {
   readonly sceneJson: string
   readonly notes: DesignNotes
-  readonly rubric: DesignRubricAnswers
+  readonly aiReview: StoredDesignReview | null
+}
+
+export interface SaveDesignReviewInput {
+  readonly attemptId: string
+  readonly review: StoredDesignReview
+}
+
+export interface StoredDesignReview {
+  readonly review?: AiDesignReviewResult
+  readonly rawText: string
+  readonly warning?: string
+  readonly providerType: AiProviderType
+  readonly model: string
+  readonly createdAt: string
 }
 
 export interface ExportDesignAttemptInput {
@@ -822,8 +826,8 @@ export interface AiConceptContext {
 /** Design context. The reference design and checklist are never included. */
 export interface AiDesignContext {
   readonly scenarioId: string
+  readonly sceneJson?: string
   readonly notes: DesignNotes
-  readonly rubric?: DesignRubricAnswers
   readonly question?: string
   readonly history?: readonly AiConversationTurn[]
 }
@@ -908,6 +912,8 @@ export interface AiExplainBackResult {
   readonly nextQuestion: string
 }
 
+export type AiDesignVerdict = 'strong' | 'promising' | 'needs-work'
+
 export interface AiDesignDimensionReview {
   readonly name: string
   readonly score: number
@@ -915,7 +921,9 @@ export interface AiDesignDimensionReview {
   readonly nextStep: string
 }
 
-export interface AiDesignNotesResult {
+export interface AiDesignReviewResult {
+  readonly verdict: AiDesignVerdict
+  readonly summary: string
   readonly dimensions: readonly AiDesignDimensionReview[]
   readonly strengths: readonly string[]
   readonly gaps: readonly string[]
@@ -941,7 +949,7 @@ export type AiStructuredResult =
   | AiComplexityResult
   | AiMistakeTagsResult
   | AiExplainBackResult
-  | AiDesignNotesResult
+  | AiDesignReviewResult
   | AiFollowUpResult
   | AiConceptResult
 
@@ -1065,6 +1073,7 @@ export interface BaseCaseApi {
     submit(input: SubmitDesignInput): Promise<DesignAttemptSummary>
     listAttempts(scenarioId: string): Promise<DesignAttemptSummary[]>
     getAttempt(attemptId: string): Promise<DesignAttemptDetail>
+    saveReview(input: SaveDesignReviewInput): Promise<DesignAttemptDetail>
     exportAttempt(input: ExportDesignAttemptInput): Promise<ExportDesignAttemptResult>
     getScene(): Promise<DesignScenePayload>
     saveScene(sceneJson: string): Promise<void>

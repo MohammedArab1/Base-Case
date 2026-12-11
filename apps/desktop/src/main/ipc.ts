@@ -45,6 +45,7 @@ import {
   requestIdSchema,
   runInputSchema,
   saveDesignDraftSchema,
+  saveDesignReviewSchema,
   saveDraftSchema,
   sceneJsonSchema,
   searchQuerySchema,
@@ -527,6 +528,7 @@ export function registerIpc({
 
     return attempt
   })
+  register(channels.designSaveReview, saveDesignReviewSchema, (input) => design.saveReview(input))
   register(channels.designListAttempts, designScenarioIdSchema, (scenarioId) =>
     design.listAttempts(scenarioId),
   )

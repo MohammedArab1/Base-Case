@@ -118,19 +118,17 @@ Panes are resizable; layout is remembered. Keyboard-first.
 ```text
 ┌──────────────┬────────────────────┬─────────────────────────┬───────────┐
 │ Navigation   │ Prompt             │ Canvas                  │ Notes /   │
-│              │                    │                         │ Rubric    │
+│              │                    │                         │ Ask AI    │
 │              │ Design a URL       │   [ Excalidraw ]        │           │
-│              │ shortener          │                         │ Require-  │
-│              │                    │                         │ ments     │
-│              │ Functional         │                         │ Est.      │
-│              │ Non-functional     │                         │ API       │
-│              │ Scale              │                         │ ...       │
-│              │ [Timer] [Submit]   │                         │           │
+│              │ shortener          │                         │ Brief     │
+│              │                    │                         │ Notes     │
+│              │ [Brief] [Notes]    │                         │ Follow-up │
+│              │ [Ask AI] [Submit]  │                         │           │
 └──────────────┴────────────────────┴─────────────────────────┴───────────┘
 ```
 
-Canvas autosaves every 1–2 seconds and on blur. Submit reveals the reference
-design and rubric comparison.
+Canvas autosaves every 1–2 seconds and on blur. Submitting unlocks the
+reference design and the AI review/reference comparison view.
 
 ## Review
 

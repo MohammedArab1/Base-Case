@@ -34,7 +34,7 @@ Start here:
 - `authoring/content-policy.md` — legal rules and review process.
 - `authoring/problem-authoring.md` — problem schema, tests, hints, solutions.
 - `authoring/design-authoring.md` — design scenarios and the seven-dimension
-  rubric.
+  AI review criteria.
 - `authoring/lesson-authoring.md` — offline lesson schema, tone, diagrams,
   complexity tables, and linked exercises.
 - `authoring/pack-import.md` — folder/ZIP structure and a complete example pack.

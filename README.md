@@ -150,9 +150,10 @@ archive layout, hosting, and installation steps.
   and common errors. Press `F1` while coding to open the in-workspace lookup.
   Optional documentation packs can be installed from a trusted ZIP URL.
 - Eight system design scenarios (URL Shortener, Rate Limiter, Chat System, News
-  Feed, Seat Reservation, Search Autocomplete, File Sync, Payment Ledger) with
-  prompts, requirements, scale targets, seven-dimension rubrics, reference
-  designs, expected-topic checklists, and Markdown/PNG export.
+  Feed, Seat Reservation, Search Autocomplete, File Sync, Payment Ledger) with a
+  canvas-first workspace, optional notes, AI follow-ups while designing, an AI
+  review after submission, seven-dimension review criteria, reference designs,
+  expected-topic checklists, and Markdown/PNG export.
 - Bundled pinned Python 3.12, Node 24, Temurin 25, and Go 1.27 runtimes, a macOS
   Seatbelt sandbox, Windows Job Object limits, and arm64/x64 macOS installers
   with matching runtimes and judge binaries.
@@ -170,9 +171,9 @@ archive layout, hosting, and installation steps.
   progress, settings, AI feedback, and verified startup backups.
 - Optional AI: mock and OpenAI-compatible providers with model discovery from
   `GET /models`, token-budgeted context, structured outputs, guardrails,
-  per-feature toggles, design-note review, explain-back checks, lesson
-  clarification, user-confirmed mistake-tag suggestions, and a local bug-zoo
-  eval harness. AI is off by default.
+  per-feature toggles, canvas-based design review, design follow-ups, explain-back
+  checks, lesson clarification, user-confirmed mistake-tag suggestions, and a
+  local bug-zoo eval harness. AI is off by default.
 - Diagnostics self-test for the database, storage, logs, content, search index,
   judge, runtimes, and AI configuration, with a copyable report that never leaves
   the machine unless you copy it.

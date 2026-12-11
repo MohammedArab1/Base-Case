@@ -1,4 +1,3 @@
-import { designNoteSections } from '../shared/types'
 import type { DesignAttemptDetail, DesignScenarioDetail } from '../shared/types'
 
 function escapeCell(value: string): string {
@@ -16,37 +15,61 @@ export function renderDesignAttemptMarkdown(
     `- Date: ${new Date(attempt.createdAt).toLocaleString()}`,
     `- Difficulty: ${scenario.difficulty}`,
     `- Tags: ${scenario.tags.join(', ') || '—'}`,
-    `- Self-assessment: ${attempt.averageScore ?? '—'} / 4`,
     '',
     '## Prompt',
     '',
     scenario.prompt.trim(),
     '',
     '## Notes',
+    '',
+    attempt.notes.text.trim() || '_Not filled in._',
   ]
 
-  for (const section of designNoteSections) {
+  const review = attempt.aiReview?.review
+
+  if (review) {
     lines.push(
       '',
-      `### ${section.label}`,
+      '## AI review',
       '',
-      attempt.notes[section.id].trim() || '_Not filled in._',
+      `- Verdict: ${review.verdict}`,
+      '',
+      review.summary,
+      '',
+      '| Dimension | AI estimate | Evidence | Next step |',
+      '| --- | --- | --- | --- |',
     )
-  }
 
-  lines.push(
-    '',
-    '## Self-assessment',
-    '',
-    '| Dimension | Score | Evidence |',
-    '| --- | --- | --- |',
-  )
+    for (const dimension of review.dimensions) {
+      lines.push(
+        `| ${escapeCell(dimension.name)} | ${dimension.score} / 4 | ${escapeCell(
+          dimension.evidence,
+        )} | ${escapeCell(dimension.nextStep)} |`,
+      )
+    }
 
-  for (const dimension of scenario.rubric) {
-    const answer = attempt.rubric[dimension.id]
-    lines.push(
-      `| ${escapeCell(dimension.name)} | ${answer?.score ?? '—'} | ${escapeCell(answer?.evidence ?? '')} |`,
-    )
+    if (review.strengths.length > 0) {
+      lines.push('', '### Strengths', '', ...review.strengths.map((item) => `- ${item}`))
+    }
+
+    if (review.gaps.length > 0) {
+      lines.push('', '### Gaps', '', ...review.gaps.map((item) => `- ${item}`))
+    }
+
+    if (review.followUpQuestions.length > 0) {
+      lines.push(
+        '',
+        '### Follow-up questions',
+        '',
+        ...review.followUpQuestions.map((item) => `- ${item}`),
+      )
+    }
+  } else if (attempt.aiReview) {
+    lines.push('', '## AI review', '', '_The AI response could not be parsed into a review._')
+
+    if (attempt.aiReview.warning) {
+      lines.push('', attempt.aiReview.warning)
+    }
   }
 
   lines.push('', '## Reference', '', scenario.reference.markdown.trim(), '')

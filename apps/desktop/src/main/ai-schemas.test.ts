@@ -102,6 +102,30 @@ describe('parseStructuredOutput', () => {
     expect(parsed.result).toMatchObject({ checkQuestion: expect.stringContaining('hash') })
   })
 
+  it('parses a canvas-based design review', () => {
+    const parsed = parseStructuredOutput(
+      'designNotes',
+      JSON.stringify({
+        verdict: 'promising',
+        summary: 'The read path is visible, but failure handling is missing.',
+        dimensions: [
+          {
+            name: 'Failure modes',
+            score: 2,
+            evidence: 'No cache fallback is drawn.',
+            nextStep: 'Add the store fallback.',
+          },
+        ],
+        strengths: ['Clear read path'],
+        gaps: ['No fallback'],
+        followUpQuestions: ['What happens when Redis is down?'],
+      }),
+    )
+
+    expect(parsed.ok).toBe(true)
+    expect(parsed.result).toMatchObject({ verdict: 'promising' })
+  })
+
   it('returns the raw text when there is no JSON', () => {
     const parsed = parseStructuredOutput('followUp', 'Ask about caching.')
     expect(parsed.ok).toBe(false)

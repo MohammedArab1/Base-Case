@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDesignNotes } from '../shared/types'
-import type { DesignAttemptDetail, DesignScenarioDetail } from '../shared/types'
+import type { DesignAttemptDetail, DesignScenarioDetail, StoredDesignReview } from '../shared/types'
 import { renderDesignAttemptMarkdown } from './design-export'
 
 const scenario: DesignScenarioDetail = {
@@ -35,41 +35,89 @@ const scenario: DesignScenarioDetail = {
   commonMistakes: [],
 }
 
+const aiReview: StoredDesignReview = {
+  review: {
+    verdict: 'promising',
+    summary: 'The read path is clear, but failure handling is missing.',
+    dimensions: [
+      {
+        name: 'Requirements',
+        score: 3,
+        evidence: 'Covers the main scope.',
+        nextStep: 'Add measurable latency targets.',
+      },
+      {
+        name: 'API',
+        score: 4,
+        evidence: 'Endpoints are visible on the canvas.',
+        nextStep: 'Add error cases.',
+      },
+    ],
+    strengths: ['Clear read path'],
+    gaps: ['No cache fallback'],
+    followUpQuestions: ['What happens when the cache is unavailable?'],
+  },
+  rawText: '{}',
+  providerType: 'mock',
+  model: 'mock',
+  createdAt: '2026-12-11T10:00:00.000Z',
+}
+
 const attempt: DesignAttemptDetail = {
   id: '00000000-0000-4000-8000-000000000001',
   scenarioId: scenario.id,
   status: 'submitted',
-  averageScore: 3.5,
+  aiReviewed: true,
+  aiScore: 3.5,
   createdAt: '2026-10-25T10:00:00.000Z',
   updatedAt: '2026-10-25T10:00:00.000Z',
   sceneJson: '{"elements":[]}',
-  notes: { ...emptyDesignNotes, requirements: 'Writes: 10M/day.', api: 'POST /links' },
-  rubric: {
-    requirements: { score: 3, evidence: 'Covered | scope' },
-    api: { score: 4, evidence: 'Idempotent' },
-  },
+  notes: { text: 'Writes: 10M/day. | API: POST /links.' },
+  aiReview,
 }
 
 describe('renderDesignAttemptMarkdown', () => {
-  it('renders the prompt, notes, scores, and reference', () => {
+  it('renders the prompt, freeform notes, AI review, and reference', () => {
     const markdown = renderDesignAttemptMarkdown(scenario, attempt)
 
     expect(markdown).toContain('# URL Shortener — design attempt')
-    expect(markdown).toContain('Self-assessment: 3.5 / 4')
-    expect(markdown).toContain('### Requirements')
-    expect(markdown).toContain('Writes: 10M/day.')
-    expect(markdown).toContain('| Requirements | 3 | Covered \\| scope |')
-    expect(markdown).toContain('| API | 4 | Idempotent |')
+    expect(markdown).toContain('## Notes')
+    expect(markdown).toContain('Writes: 10M/day. | API: POST /links.')
+    expect(markdown).toContain('## AI review')
+    expect(markdown).toContain('Verdict: promising')
+    expect(markdown).toContain('| Requirements | 3 / 4 | Covers the main scope.')
+    expect(markdown).toContain('| API | 4 / 4 | Endpoints are visible on the canvas.')
+    expect(markdown).toContain('### Strengths')
+    expect(markdown).toContain('### Gaps')
+    expect(markdown).toContain('### Follow-up questions')
     expect(markdown).toContain('# Reference design')
     expect(markdown).toContain('Use a cache.')
   })
 
-  it('marks empty note sections explicitly', () => {
+  it('marks empty notes explicitly', () => {
     const markdown = renderDesignAttemptMarkdown(scenario, {
       ...attempt,
       notes: { ...emptyDesignNotes },
     })
 
     expect(markdown).toContain('_Not filled in._')
+  })
+
+  it('handles an unparsed AI response', () => {
+    const markdown = renderDesignAttemptMarkdown(scenario, {
+      ...attempt,
+      aiReviewed: true,
+      aiScore: null,
+      aiReview: {
+        rawText: 'not json',
+        warning: 'The model returned text instead of a JSON object.',
+        providerType: 'mock',
+        model: 'mock',
+        createdAt: '2026-12-11T10:00:00.000Z',
+      },
+    })
+
+    expect(markdown).toContain('could not be parsed')
+    expect(markdown).toContain('The model returned text instead of a JSON object.')
   })
 })

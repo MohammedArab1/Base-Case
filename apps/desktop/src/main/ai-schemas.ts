@@ -72,7 +72,9 @@ const designDimensionSchema = z.object({
   nextStep: z.string().min(1).max(1000),
 })
 
-const designNotesSchema = z.object({
+const designReviewSchema = z.object({
+  verdict: z.enum(['strong', 'promising', 'needs-work']),
+  summary: paragraph,
   dimensions: z.array(designDimensionSchema).min(1).max(12),
   strengths: z.array(z.string().max(1000)).max(10),
   gaps: z.array(z.string().max(1000)).max(10),
@@ -98,7 +100,7 @@ export const aiOutputSchemas = {
   complexity: complexitySchema,
   mistakeTags: mistakeTagsSchema,
   explainBack: explainBackSchema,
-  designNotes: designNotesSchema,
+  designNotes: designReviewSchema,
   followUp: followUpSchema,
   concept: conceptSchema,
 } satisfies Record<AiFeature, z.ZodTypeAny>

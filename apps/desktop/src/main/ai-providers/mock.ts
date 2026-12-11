@@ -49,20 +49,62 @@ const cannedResponses: Record<AiFeature, string> = {
     nextQuestion: 'What would happen if you inserted the current value before checking it?',
   }),
   designNotes: JSON.stringify({
+    verdict: 'promising',
+    summary:
+      'The canvas captures the main read and write path, but the failure and scale story is thinner than the rest of the design.',
     dimensions: [
       {
-        name: 'requirements',
+        name: 'Requirements and scope',
         score: 3,
-        evidence: 'Functional requirements are listed, but non-functional targets are vague.',
-        nextStep: 'Add explicit latency, availability, and retention targets.',
+        evidence: 'The canvas labels the client, API, redirect path, and analytics flow.',
+        nextStep: 'Call out the explicit latency and availability targets on the canvas.',
+      },
+      {
+        name: 'API design',
+        score: 3,
+        evidence: 'The redirect and create paths are visible, though error cases are not drawn.',
+        nextStep: 'Add the important 4xx cases and an idempotency note.',
+      },
+      {
+        name: 'Data model and storage',
+        score: 3,
+        evidence: 'The links store and analytics store are separated on the canvas.',
+        nextStep: 'Show the key and index used by the redirect lookup.',
+      },
+      {
+        name: 'High-level architecture',
+        score: 3,
+        evidence: 'The read path goes through a cache to the links store.',
+        nextStep: 'Show cache invalidation on create and delete.',
+      },
+      {
+        name: 'Scale and performance',
+        score: 2,
+        evidence: 'The canvas shows a cache, but not how the write path scales.',
+        nextStep: 'Add a queue or partitioning note for click events.',
+      },
+      {
+        name: 'Trade-offs',
+        score: 2,
+        evidence: 'The notes mention caching, but the canvas does not show the alternative.',
+        nextStep: 'Add one rejected alternative and why it was rejected.',
+      },
+      {
+        name: 'Failure modes and operations',
+        score: 2,
+        evidence: 'There is no visible fallback when Redis is unavailable.',
+        nextStep: 'Draw the store fallback and the alert you would page on.',
       },
     ],
-    strengths: ['Clear functional scope'],
-    gaps: ['No capacity estimate'],
-    followUpQuestions: ['What is the read-to-write ratio?'],
+    strengths: ['Clear read path', 'Storage split between links and analytics'],
+    gaps: ['Missing failure fallback', 'No capacity estimate on the canvas'],
+    followUpQuestions: [
+      'What happens to redirects if Redis is unavailable?',
+      'How would you partition the links store as it grows?',
+    ],
   }),
   followUp: JSON.stringify({
-    question: 'What happens when two writers update the same key at once?',
+    question: 'What happens to redirects if the cache is unavailable?',
   }),
   concept: JSON.stringify({
     explanation:

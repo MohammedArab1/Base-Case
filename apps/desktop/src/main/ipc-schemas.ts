@@ -3,12 +3,12 @@ import type {
   AiConceptContext,
   AiContext,
   AiDesignContext,
+  AiDesignReviewResult,
   AiFeedbackInput,
   AiModelsInput,
   AiRequest,
   AppSettings,
   DesignNotes,
-  DesignRubricAnswers,
   DraftInput,
   EditorSettings,
   Failure,
@@ -16,6 +16,7 @@ import type {
   RunInput,
   SaveAiConfigInput,
   SaveDesignDraftInput,
+  SaveDesignReviewInput,
   SaveDraftInput,
   SetLessonCompleteInput,
   SettingsPatch,
@@ -192,37 +193,29 @@ export const designScenarioIdSchema = z.string().min(1).max(200)
 export const designAttemptIdSchema = z.string().uuid()
 
 const designNotesSchema: z.ZodType<DesignNotes> = z.object({
-  requirements: z.string().max(20_000),
-  api: z.string().max(20_000),
-  dataModel: z.string().max(20_000),
-  architecture: z.string().max(20_000),
-  deepDives: z.string().max(20_000),
-  tradeoffs: z.string().max(20_000),
-  failureModes: z.string().max(20_000),
+  text: z.string().max(50_000),
 }) as z.ZodType<DesignNotes>
 
-const designRubricAnswersSchema: z.ZodType<DesignRubricAnswers> = z.record(
-  z.string().min(1).max(100),
-  z.object({
-    score: z.number().int().min(1).max(4),
-    evidence: z.string().max(20_000),
-  }),
-) as z.ZodType<DesignRubricAnswers>
+const designDimensionReviewSchema = z.object({
+  name: z.string().min(1).max(200),
+  score: z.number().int().min(1).max(4),
+  evidence: z.string().max(20_000),
+  nextStep: z.string().min(1).max(4_000),
+})
+
+export const designReviewResultSchema: z.ZodType<AiDesignReviewResult> = z.object({
+  verdict: z.enum(['strong', 'promising', 'needs-work']),
+  summary: z.string().min(1).max(4_000),
+  dimensions: z.array(designDimensionReviewSchema).min(1).max(12),
+  strengths: z.array(z.string().max(4_000)).max(10),
+  gaps: z.array(z.string().max(4_000)).max(10),
+  followUpQuestions: z.array(z.string().max(4_000)).max(8),
+}) as z.ZodType<AiDesignReviewResult>
 
 const aiConversationTurnSchema = z.object({
   role: z.enum(['user', 'assistant']),
   content: z.string().max(4_000),
 })
-
-// Self-assessment may be incomplete while the learner is still writing notes,
-// so 0 is allowed here; the context builder only sends scored dimensions.
-const aiRubricAnswersSchema = z.record(
-  z.string().min(1).max(100),
-  z.object({
-    score: z.number().int().min(0).max(4),
-    evidence: z.string().max(20_000),
-  }),
-)
 
 export const aiConceptContextSchema: z.ZodType<AiConceptContext> = z.object({
   lessonId: lessonIdSchema,
@@ -232,8 +225,8 @@ export const aiConceptContextSchema: z.ZodType<AiConceptContext> = z.object({
 
 export const aiDesignContextSchema: z.ZodType<AiDesignContext> = z.object({
   scenarioId: designScenarioIdSchema,
+  sceneJson: sceneJsonSchema.optional(),
   notes: designNotesSchema,
-  rubric: aiRubricAnswersSchema.optional(),
   question: z.string().max(2_000).optional(),
   history: z.array(aiConversationTurnSchema).max(20).optional(),
 }) as z.ZodType<AiDesignContext>
@@ -275,15 +268,25 @@ export const saveDesignDraftSchema: z.ZodType<SaveDesignDraftInput> = z.object({
   scenarioId: designScenarioIdSchema,
   sceneJson: sceneJsonSchema.optional(),
   notes: designNotesSchema.optional(),
-  rubric: designRubricAnswersSchema.optional(),
 }) as z.ZodType<SaveDesignDraftInput>
 
 export const submitDesignSchema: z.ZodType<SubmitDesignInput> = z.object({
   scenarioId: designScenarioIdSchema,
   sceneJson: sceneJsonSchema,
   notes: designNotesSchema,
-  rubric: designRubricAnswersSchema,
 }) as z.ZodType<SubmitDesignInput>
+
+export const saveDesignReviewSchema: z.ZodType<SaveDesignReviewInput> = z.object({
+  attemptId: designAttemptIdSchema,
+  review: z.object({
+    review: designReviewResultSchema.optional(),
+    rawText: z.string().max(100_000),
+    warning: z.string().max(10_000).optional(),
+    providerType: z.enum(['none', 'mock', 'openai-compatible']),
+    model: z.string().max(200),
+    createdAt: z.string().max(64),
+  }),
+}) as z.ZodType<SaveDesignReviewInput>
 
 export const exportDesignAttemptSchema = z.object({
   attemptId: designAttemptIdSchema,

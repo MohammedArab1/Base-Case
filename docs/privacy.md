@@ -26,8 +26,11 @@ Only two actions can send data off the machine:
    app builds a context from the current problem, code, failing test, and recent
    attempt metadata. Lesson clarification sends only the lesson title, summary,
    key points, complexity rows, the selected section excerpt, and your question.
-   The context preview shows the exact text before the request is sent. You can
-   copy the preview, cancel, or disable AI entirely.
+   Design follow-ups and design reviews send the scenario brief, a deterministic
+   text transcript of the Excalidraw canvas, optional notes, and the relevant
+   rubric criteria; the reference design and expected-topics checklist are never
+   included. The context preview shows the exact text before the request is sent.
+   You can copy the preview, cancel, or disable AI entirely.
 2. **Opening an external link.** Links open in the system browser. No app data is
    attached.
 
@@ -53,8 +56,8 @@ the machine.
 
 - AI is disabled by default. Nine per-feature toggles let you turn off
   explanations, hints, approach review, complexity review, mistake-tag
-  suggestions, explain-back checks, design-note review, the follow-up
-  interviewer, or lesson clarification independently.
+  suggestions, explain-back checks, design review, the follow-up interviewer, or
+  lesson clarification independently.
 - Requests are rate-limited to eight per minute.
 - The context builder enforces a token budget (75% of the configured window) and
   redacts obvious secrets before sending.

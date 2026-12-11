@@ -42,7 +42,7 @@ const featureLabels: Record<AiFeature, string> = {
   complexity: 'Complexity review',
   mistakeTags: 'Mistake tag suggestions',
   explainBack: 'Explain-back check',
-  designNotes: 'Design notes review',
+  designNotes: 'Design review',
   followUp: 'Follow-up interviewer',
   concept: 'Lesson clarification',
 }

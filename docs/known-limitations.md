@@ -81,8 +81,10 @@ need work outside this repository are tracked in `project/open-blockers.md`.
 - The eight design scenarios do not ship reference Excalidraw scenes. The
   reference design is Markdown and the canvas starts empty; reference scenes were
   closed as not needed (B8).
-- Design feedback is a self-assessed rubric. There is no automatic diagram
-  grading.
+- Design feedback is an optional AI review of the canvas transcript and notes.
+  It is formative, not a formal grade, and it can miss unlabeled or free-drawn
+  elements. The reference design and checklist remain the offline source of
+  truth.
 - Imported packs are shown as **Unverified** unless they come from the bundled
   pack. Removal preserves attempts, but there is no pack update flow yet.
 

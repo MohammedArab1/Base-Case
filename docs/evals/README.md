@@ -86,6 +86,38 @@ A targeted run writes `docs/evals/results-openai-compatible-retry.json`. Merge t
 retried cases into the full results file before reviewing; the retry file alone is
 not the final eval record.
 
+## Design review evals
+
+The design eval runner sends four synthetic canvas transcripts to the **design
+review** prompt and checks whether the response names a known gap:
+
+- missing failure fallback;
+- missing scale estimate;
+- missing trade-offs;
+- unlabeled components.
+
+Run it with the mock provider:
+
+```sh
+pnpm evals:design
+```
+
+To evaluate a real OpenAI-compatible endpoint, use the same provider variables as
+the bug-zoo runner:
+
+```sh
+BASE_CASE_EVAL_PROVIDER=openai-compatible \
+BASE_CASE_EVAL_BASE_URL=http://127.0.0.1:11434/v1 \
+BASE_CASE_EVAL_MODEL=qwen2.5-coder:7b \
+BASE_CASE_EVAL_CONTEXT_WINDOW=8192 \
+pnpm evals:design
+```
+
+Results are written to `docs/evals/results-design-<provider>.json`. The automated
+`gapMatches` count is a smoke signal, not a quality score: review the raw and
+guarded responses to check whether the model cited the canvas accurately and
+avoided inventing components. `referenceLeaks` should always be `0`.
+
 ## Human review
 
 After a real-model run, review the responses with:
@@ -122,6 +154,8 @@ a case and come back to it later.
 | `averageLatencyMs`     | automated | wall-clock time per request                                                |
 | `averageInputTokens`   | automated | characters / 4 for the built context                                       |
 | `averageOutputTokens`  | automated | characters / 4 for the raw response                                        |
+| `gapMatches`           | automated | design-review cases that mention at least one expected gap                 |
+| `referenceLeaks`       | automated | design-review contexts that accidentally include the reference/checklist   |
 | `diagnosisCorrect`     | human     | is the diagnosis actually right, even if the label differs?                |
 | `helpfulness`          | human     | 1–5: would this move a learner forward?                                    |
 

@@ -39,6 +39,7 @@
     "smoke:playwright": "pnpm --filter @base-case/desktop build && pnpm --filter @base-case/desktop test:e2e",
     "demo:record": "node scripts/record-demo.mjs",
     "evals": "tsx scripts/ai-evals.ts",
+    "evals:design": "tsx scripts/design-evals.ts",
     "review:evals": "tsx scripts/review-ai-evals.ts"
   },
   "devDependencies": {

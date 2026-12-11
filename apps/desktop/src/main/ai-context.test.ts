@@ -57,6 +57,51 @@ const design = {
   commonMistakes: [],
 } as unknown as DesignScenarioDetail
 
+const designSceneJson = JSON.stringify({
+  type: 'excalidraw',
+  version: 2,
+  elements: [
+    { id: 'client', type: 'rectangle', x: 0, y: 0, width: 120, height: 60 },
+    {
+      id: 'client-label',
+      type: 'text',
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 20,
+      text: 'Client',
+      containerId: 'client',
+    },
+    { id: 'api', type: 'rectangle', x: 240, y: 0, width: 160, height: 60 },
+    {
+      id: 'api-label',
+      type: 'text',
+      x: 250,
+      y: 20,
+      width: 140,
+      height: 20,
+      text: 'API Gateway',
+      containerId: 'api',
+    },
+    {
+      id: 'request',
+      type: 'arrow',
+      x: 120,
+      y: 30,
+      width: 120,
+      height: 0,
+      points: [
+        [0, 0],
+        [120, 0],
+      ],
+      startBinding: { elementId: 'client' },
+      endBinding: { elementId: 'api' },
+    },
+  ],
+  appState: {},
+  files: {},
+})
+
 const lesson = {
   id: 'core/hash-maps',
   slug: 'hash-maps',
@@ -236,29 +281,46 @@ describe('buildContext', () => {
     expect(built.preview.text).not.toContain('SECRET ANSWER')
   })
 
-  it('never includes the reference design or checklist', () => {
+  it('includes the canvas transcript and evaluation criteria but not the reference', () => {
     const built = buildContext(
       {
         feature: 'designNotes',
         design: {
           scenarioId: 'core/url-shortener',
-          notes: {
-            requirements: 'Shorten URLs.',
-            api: '',
-            dataModel: '',
-            architecture: '',
-            deepDives: '',
-            tradeoffs: '',
-            failureModes: '',
-          },
+          sceneJson: designSceneJson,
+          notes: { text: 'Assumption: analytics can be eventually consistent.' },
         },
       },
       { content, contextWindow: 32768 },
     )
 
     expect(built.preview.text).toContain('<scenario_brief>')
+    expect(built.preview.text).toContain('<rubric_criteria>')
+    expect(built.preview.text).toContain('Clarifies scope.')
+    expect(built.preview.text).toContain('<canvas_design>')
+    expect(built.preview.text).toContain('Client')
+    expect(built.preview.text).toContain('API Gateway')
+    expect(built.preview.text).toContain('->')
     expect(built.preview.text).toContain('<learner_notes>')
+    expect(built.preview.text).toContain('analytics can be eventually consistent')
     expect(built.preview.text).not.toContain('SECRET REFERENCE DESIGN')
     expect(built.preview.text).not.toContain('Capacity estimates')
+  })
+
+  it('marks an empty canvas clearly', () => {
+    const built = buildContext(
+      {
+        feature: 'followUp',
+        design: {
+          scenarioId: 'core/url-shortener',
+          sceneJson: '',
+          notes: { text: '' },
+        },
+      },
+      { content, contextWindow: 32768 },
+    )
+
+    expect(built.preview.text).toContain('The canvas is empty')
+    expect(built.preview.text).toContain('(No design notes written yet.)')
   })
 })

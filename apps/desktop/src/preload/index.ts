@@ -50,6 +50,7 @@ import type {
   RunResult,
   SaveAiConfigInput,
   SaveDesignDraftInput,
+  SaveDesignReviewInput,
   SaveDraftInput,
   SaveProblemNoteInput,
   ContentCollectionSummary,
@@ -183,6 +184,8 @@ const api: BaseCaseApi = {
       invoke<DesignDraft>(channels.designSaveDraft, input),
     submit: (input: SubmitDesignInput) =>
       invoke<DesignAttemptSummary>(channels.designSubmit, input),
+    saveReview: (input: SaveDesignReviewInput) =>
+      invoke<DesignAttemptDetail>(channels.designSaveReview, input),
     listAttempts: (scenarioId: string) =>
       invoke<DesignAttemptSummary[]>(channels.designListAttempts, scenarioId),
     getAttempt: (attemptId: string) =>

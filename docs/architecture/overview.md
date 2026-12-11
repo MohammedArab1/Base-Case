@@ -93,11 +93,15 @@ no application backend, no accounts, and no telemetry.
 
 ### Design attempt
 
-1. User reads the prompt and starts a canvas.
-2. Canvas JSON and notes autosave to SQLite.
-3. User completes a rubric self-assessment.
-4. App reveals the reference design and comparison checklist.
-5. Main updates the design review card.
+1. User reads the brief and draws the design on the canvas.
+2. Canvas JSON and optional notes autosave to SQLite.
+3. The user can ask the AI interviewer for follow-ups while designing.
+4. Submitting saves an attempt snapshot, unlocks the reference design, and
+   creates or updates the design review card.
+5. If AI is configured, the user can request an explicit, previewed review of
+   the canvas transcript and notes.
+6. The reference design, checklist, follow-ups, and common mistakes remain
+   available for comparison.
 
 ### Lesson
 

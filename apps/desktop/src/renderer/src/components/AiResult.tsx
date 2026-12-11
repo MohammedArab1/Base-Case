@@ -3,7 +3,7 @@ import type {
   AiApproachResult,
   AiComplexityResult,
   AiConceptResult,
-  AiDesignNotesResult,
+  AiDesignReviewResult,
   AiExplainBackResult,
   AiExplainResult,
   AiFeature,
@@ -179,10 +179,24 @@ export function AiResult({ feature, result, rawText }: AiResultProps): JSX.Eleme
   }
 
   if (feature === 'designNotes') {
-    const data = result as AiDesignNotesResult
+    const data = result as AiDesignReviewResult
     return (
       <div className="mt-3" data-testid="ai-result-design">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            tone={
+              data.verdict === 'strong'
+                ? 'success'
+                : data.verdict === 'needs-work'
+                  ? 'danger'
+                  : 'accent'
+            }
+          >
+            {data.verdict}
+          </Badge>
+          <span className="text-sm leading-relaxed text-bc-text">{data.summary}</span>
+        </div>
+        <div className="mt-3 flex flex-col gap-2">
           {data.dimensions.map((dimension) => (
             <div
               key={dimension.name}
@@ -191,7 +205,7 @@ export function AiResult({ feature, result, rawText }: AiResultProps): JSX.Eleme
               <div className="flex items-center justify-between gap-2">
                 <strong className="text-sm text-bc-text">{dimension.name}</strong>
                 <Badge tone={dimension.score >= 3 ? 'success' : 'neutral'}>
-                  {dimension.score} / 4
+                  AI estimate {dimension.score} / 4
                 </Badge>
               </div>
               <p className="m-0 mt-1 text-xs leading-relaxed text-bc-muted">{dimension.evidence}</p>

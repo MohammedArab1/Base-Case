@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDesignNotes } from '../shared/types'
-import { aiModelsInputSchema, aiRequestSchema, setLessonCompleteSchema } from './ipc-schemas'
+import {
+  aiModelsInputSchema,
+  aiRequestSchema,
+  saveDesignReviewSchema,
+  setLessonCompleteSchema,
+  submitDesignSchema,
+} from './ipc-schemas'
 
 const design = {
   scenarioId: 'core/url-shortener',
@@ -93,6 +99,62 @@ describe('aiRequestSchema', () => {
     expect(aiModelsInputSchema.safeParse({ type: 'openai-compatible', baseUrl: 42 }).success).toBe(
       false,
     )
+  })
+
+  it('accepts freeform design notes and a canvas transcript request', () => {
+    expect(
+      submitDesignSchema.safeParse({
+        scenarioId: 'core/url-shortener',
+        sceneJson: '{"elements":[]}',
+        notes: { ...emptyDesignNotes },
+      }).success,
+    ).toBe(true)
+
+    expect(
+      aiRequestSchema.safeParse({
+        feature: 'designNotes',
+        design: {
+          scenarioId: 'core/url-shortener',
+          sceneJson: '{"elements":[]}',
+          notes: { text: 'Analytics is eventually consistent.' },
+        },
+      }).success,
+    ).toBe(true)
+  })
+
+  it('validates a persisted AI design review', () => {
+    const review = {
+      attemptId: '00000000-0000-4000-8000-000000000001',
+      review: {
+        review: {
+          verdict: 'promising',
+          summary: 'The read path is visible.',
+          dimensions: [
+            {
+              name: 'Failure modes',
+              score: 2,
+              evidence: 'No fallback is drawn.',
+              nextStep: 'Add the fallback.',
+            },
+          ],
+          strengths: ['Clear read path'],
+          gaps: ['No fallback'],
+          followUpQuestions: ['What happens when Redis is down?'],
+        },
+        rawText: '{}',
+        providerType: 'mock',
+        model: 'mock',
+        createdAt: '2026-12-11T10:00:00.000Z',
+      },
+    }
+
+    expect(saveDesignReviewSchema.safeParse(review).success).toBe(true)
+    expect(
+      saveDesignReviewSchema.safeParse({
+        ...review,
+        review: { ...review.review, providerType: 'not-a-provider' },
+      }).success,
+    ).toBe(false)
   })
 
   it('rejects a design feature carrying a coding context', () => {

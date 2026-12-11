@@ -48,8 +48,9 @@ reviews and new cards are in Settings.
 
 ## Can I use the app for system design without a drawing tablet?
 
-Yes. The canvas works with a mouse or trackpad. Notes and the rubric are separate
-from the drawing, so you can complete an attempt with text only.
+Yes. The canvas works with a mouse or trackpad. Notes are optional and
+supplementary; a design attempt needs at least one canvas element, but the
+canvas can be simple and the notes can carry the details that are hard to draw.
 
 ## Do the lessons need AI or a network connection?
 

@@ -52,8 +52,8 @@ local SQLite views.
 
 ## System design
 
-The design workspace keeps the canvas, structured notes, rubric, and reference
-together.
+The design workspace is canvas-first: optional notes and an AI interviewer sit
+beside the drawing, and submitting opens the AI review and reference comparison.
 
 ![System design workspace with a revealed reference](assets/screenshots/design-reference.png)
 
