@@ -117,18 +117,53 @@ export interface ParsedAiOutput {
   readonly error?: string
 }
 
-function extractJsonObject(raw: string): string | null {
+interface JsonCandidate {
+  readonly text: string
+  readonly complete: boolean
+}
+
+function extractJsonObject(raw: string): JsonCandidate | null {
   const trimmed = raw.trim()
-  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed)
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(trimmed)
   const body = fenced?.[1] ?? trimmed
   const start = body.indexOf('{')
-  const end = body.lastIndexOf('}')
 
-  if (start === -1 || end === -1 || end <= start) {
+  if (start === -1) {
     return null
   }
 
-  return body.slice(start, end + 1)
+  let depth = 0
+  let inString = false
+  let escaped = false
+
+  for (let index = start; index < body.length; index += 1) {
+    const character = body[index]
+
+    if (inString) {
+      if (escaped) {
+        escaped = false
+      } else if (character === '\\') {
+        escaped = true
+      } else if (character === '"') {
+        inString = false
+      }
+      continue
+    }
+
+    if (character === '"') {
+      inString = true
+    } else if (character === '{') {
+      depth += 1
+    } else if (character === '}') {
+      depth -= 1
+
+      if (depth === 0) {
+        return { text: body.slice(start, index + 1), complete: true }
+      }
+    }
+  }
+
+  return { text: body.slice(start), complete: false }
 }
 
 /**
@@ -151,15 +186,25 @@ export function parseStructuredOutput(feature: AiFeature, raw: string): ParsedAi
     }
   }
 
+  if (!candidate.complete) {
+    return {
+      ok: false,
+      text: raw,
+      error:
+        'The model response stopped before the JSON object was complete. The provider may have hit its output-token limit; try again, raise the model output budget, or choose a model with a larger response limit.',
+    }
+  }
+
   let parsed: unknown
 
   try {
-    parsed = JSON.parse(candidate)
+    parsed = JSON.parse(candidate.text)
   } catch {
     return {
       ok: false,
       text: raw,
-      error: 'The model returned JSON that could not be parsed.',
+      error:
+        'The model returned malformed JSON. The raw response is shown below; try again or choose a model that follows JSON output more reliably.',
     }
   }
 

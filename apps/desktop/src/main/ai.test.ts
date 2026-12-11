@@ -9,6 +9,9 @@ import type { SettingsRepository } from './repositories/settings'
 import type { SettingsStore } from './settings'
 
 vi.mock('electron', () => ({
+  app: {
+    getVersion: () => '0.0.0-test',
+  },
   safeStorage: {
     isAsyncEncryptionAvailable: async () => true,
     encryptStringAsync: async (value: string) => Buffer.from(value),
@@ -203,6 +206,21 @@ describe('AiService', () => {
     expect(providers.saveConfig).toHaveBeenCalledWith(
       expect.objectContaining({
         headers: { 'x-opencode-session': 'session-1' },
+      }),
+    )
+  })
+
+  it('removes a hardcoded OpenCode session before saving', async () => {
+    await service.saveConfig({
+      type: 'openai-compatible',
+      baseUrl: 'https://opencode.ai/zen/go/v1',
+      model: 'deepseek-v4.1-flash',
+      headers: { 'X-OpenCode-Session': 'global', 'x-custom': '1' },
+    })
+
+    expect(providers.saveConfig).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: { 'x-custom': '1' },
       }),
     )
   })

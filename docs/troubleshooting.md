@@ -57,23 +57,27 @@ the UI.
   - `provider.http_error` / `provider.test_failed`: HTTP status and redacted
     provider detail.
 
-## The model returned text instead of JSON
+## The model returned text instead of JSON or an incomplete response
 
 The app asks for a structured JSON object and shows the raw model response when
-parsing fails. If you see “The model returned text instead of a JSON object”,
-the raw response is displayed below the warning; copy it to see what the model
-actually sent.
+parsing fails. The warning distinguishes between prose, malformed JSON, and a
+response that stopped before the JSON object was complete.
 
 Check:
 
 1. The model supports JSON/structured output or follows the prompt. Some
-   reasoning or chat-tuned models wrap answers in prose.
-2. The provider honors `stream: true`. Use **Test connection** and then check
-   `provider.stream_complete` in the logs. `provider.empty_stream` with zero
-   characters usually means the endpoint does not stream in OpenAI SSE format.
-3. The base URL points at an OpenAI-compatible `/chat/completions` endpoint, not
-   a dashboard or proxy landing page.
-4. The model name is the provider's exact model ID. Use **Load models** in
+   reasoning or chat-tuned models wrap answers in prose or put the answer in a
+   separate reasoning channel.
+2. The provider honors `stream: true`. The app now retries once in non-streaming
+   mode if a stream returns no content. Check `provider.stream_complete`,
+   `provider.empty_stream`, and `provider.empty_stream_retry` in the logs.
+3. If the warning says the JSON was incomplete, the provider may have hit its
+   output-token limit. The design review uses a larger budget, but a verbose
+   model can still truncate. Try a model with a larger completion limit, or retry
+   with a shorter design review.
+4. The base URL points at an OpenAI-compatible `/chat/completions` endpoint, not a
+   dashboard or proxy landing page.
+5. The model name is the provider's exact model ID. Use **Load models** in
    Settings to fetch the provider's list from `GET /models` when that endpoint is
    supported.
 
@@ -88,11 +92,9 @@ Check:
    OS credential store and sent as `Authorization: Bearer <key>`; it is never
    displayed or logged.
 4. If the provider needs routing metadata, add it under **Custom headers
-   (JSON)**. OpenCode Go commonly needs:
-
-   ```json
-   { "x-opencode-session": "your-session-id" }
-   ```
+   (JSON)**. OpenCode endpoints do not need a manual `x-opencode-session`; Base
+   Case sets a stable per-conversation session automatically and ignores a
+   manually supplied value for OpenCode hosts.
 
 5. Open the logs folder and search for `provider.test_failed`,
    `provider.http_error`, or `ai.request_failed`. The log includes the HTTP
@@ -103,7 +105,7 @@ Check:
      "event": "provider.test_failed",
      "status": 401,
      "model": "your-model",
-     "detail": "{\"type\":\"error\",\"error\":{\"type\":\"MissingSessionID\",\"message\":\"Request is missing x-opencode-session...\"}}"
+     "detail": "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"Invalid credential\"}}"
    }
    ```
 

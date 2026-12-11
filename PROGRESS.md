@@ -54,6 +54,35 @@ See `docs/project/open-blockers.md` for the canonical, owner-ready list. Current
 
 ## Work log (newest first)
 
+### 2026-12-11 — AI stream parsing and OpenCode session handling
+
+- Status: done
+- Done:
+  - Reworked the OpenAI-compatible stream reader to handle SSE and NDJSON with
+    missing blank-line separators or final newlines, and to retry once in
+    non-streaming mode when a provider returns an empty stream.
+  - Improved structured-output extraction with balanced JSON scanning and clearer
+    messages for incomplete or malformed responses.
+  - Increased the design review output budget and asked the model for more
+    concise evidence and next steps.
+  - Added automatic stable per-conversation `x-opencode-session` and `User-Agent`
+    headers for OpenCode endpoints. Manually hardcoded session headers are
+    stripped/ignored for OpenCode hosts; custom headers still work for other
+    gateways.
+  - Updated the design and bug-zoo eval runners to use the automatic session
+    headers, plus tests and troubleshooting/privacy/FAQ docs.
+- Tests run:
+  - `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm format:check`
+  - Full Playwright suite
+  - `pnpm evals:design`
+- Files:
+  - `apps/desktop/src/main/ai-providers/openai-compatible.ts`
+  - `apps/desktop/src/main/ai-providers/opencode.ts`
+  - `apps/desktop/src/main/ai-schemas.ts`
+  - `apps/desktop/src/main/ai.ts`
+  - `apps/desktop/src/renderer/src/views/SettingsView.tsx`
+  - `docs/troubleshooting.md`, `docs/faq.md`, `docs/privacy.md`
+
 ### 2026-12-11 — Canvas-first system design and AI review
 
 - Status: done

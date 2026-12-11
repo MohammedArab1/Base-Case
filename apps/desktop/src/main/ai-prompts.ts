@@ -39,7 +39,7 @@ Return a JSON object with exactly these fields:
 
 Return a JSON object with exactly these fields:
 {"verdict": "solid|partial|incorrect", "strengths": ["..."], "gaps": ["..."], "nextQuestion": "one question"}`,
-  designNotes: `Review the learner's canvas transcript and optional notes against the scenario requirements and the rubric criteria. Use the rubric dimensions as your evaluation criteria. Cite the learner's own node labels, edge labels, or notes as evidence. If a component or connection is ambiguous, say "I'm not sure" rather than inventing it. Score each rubric dimension from 1 to 4 as a clearly labeled AI estimate, and suggest one next step per dimension. Do not write or reveal a reference design.
+  designNotes: `Review the learner's canvas transcript and optional notes against the scenario requirements and the rubric criteria. Use the rubric dimensions as your evaluation criteria. Cite the learner's own node labels, edge labels, or notes as evidence. If a component or connection is ambiguous, say "I'm not sure" rather than inventing it. Score each rubric dimension from 1 to 4 as a clearly labeled AI estimate, and suggest one next step per dimension. Do not write or reveal a reference design. Keep the summary under 80 words, each evidence and next step under 40 words, and return at most five follow-up questions.
 
 Return a JSON object with exactly these fields:
 {"verdict": "strong|promising|needs-work", "summary": "one or two sentences", "dimensions": [{"name": "rubric dimension name", "score": 1, "evidence": "cite the canvas or notes", "nextStep": "one action"}], "strengths": ["..."], "gaps": ["..."], "followUpQuestions": ["..."]}

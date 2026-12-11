@@ -374,7 +374,11 @@ export function SettingsView(): JSX.Element {
     try {
       const nextProvider = await window.baseCase.ai.saveConfig(buildInput())
       setProvider(nextProvider)
-      setForm((current) => ({ ...current, apiKey: '' }))
+      setForm((current) => ({
+        ...current,
+        apiKey: '',
+        headersText: headersToText(nextProvider.headers),
+      }))
       setClearKey(false)
       setToast({
         title: nextProvider.enabled
@@ -399,7 +403,11 @@ export function SettingsView(): JSX.Element {
     try {
       const nextProvider = await window.baseCase.ai.saveConfig(buildInput())
       setProvider(nextProvider)
-      setForm((current) => ({ ...current, apiKey: '' }))
+      setForm((current) => ({
+        ...current,
+        apiKey: '',
+        headersText: headersToText(nextProvider.headers),
+      }))
       setClearKey(false)
       setTestResult(await window.baseCase.ai.testConnection())
     } catch (testError: unknown) {
@@ -1079,13 +1087,14 @@ export function SettingsView(): JSX.Element {
                   onChange={(event) =>
                     setForm((current) => ({ ...current, headersText: event.target.value }))
                   }
-                  placeholder={'{\n  "x-opencode-session": "..."\n}'}
+                  placeholder={'{\n  "x-custom-header": "..."\n}'}
                   data-testid="ai-custom-headers"
                 />
                 <span className="muted small">
-                  Optional. Sent with every request. Example: an OpenCode Go session needs an
-                  x-opencode-session header. Stored locally in plain text and excluded from data
-                  exports.
+                  Optional. Sent with every request. OpenCode endpoints get a stable
+                  x-opencode-session and a real User-Agent automatically; a manually supplied
+                  session header is ignored so one hardcoded value cannot become a global session.
+                  Stored locally in plain text and excluded from data exports.
                 </span>
               </label>
 

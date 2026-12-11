@@ -4,6 +4,7 @@ import { buildContext, estimateTokens } from '../apps/desktop/src/main/ai-contex
 import { applyGuardrails } from '../apps/desktop/src/main/ai-guardrails'
 import { MockProvider } from '../apps/desktop/src/main/ai-providers/mock'
 import { OpenAiCompatibleProvider } from '../apps/desktop/src/main/ai-providers/openai-compatible'
+import { openCodeSessionId } from '../apps/desktop/src/main/ai-providers/opencode'
 import type { AiProvider } from '../apps/desktop/src/main/ai-providers/types'
 import { aiJsonSchema, parseStructuredOutput } from '../apps/desktop/src/main/ai-schemas'
 import type { ContentRepository } from '../apps/desktop/src/main/content'
@@ -86,6 +87,8 @@ function providerFromEnvironment(): AiProvider {
       apiKey: process.env.BASE_CASE_EVAL_API_KEY ?? '',
       contextWindow: Number(process.env.BASE_CASE_EVAL_CONTEXT_WINDOW ?? 32768),
       headers: headersFromEnvironment(),
+      sessionId: openCodeSessionId(`design-eval:${model}`),
+      userAgent: 'BaseCase-evals/1.0',
     })
   }
 

@@ -77,12 +77,11 @@ provider's `GET /models` endpoint and offers the results as suggestions; you can
 still type a model ID manually when the endpoint is unavailable.
 
 Some gateways also require routing headers. Settings → AI provider → **Custom
-headers (JSON)** accepts a JSON object sent with every request. For example,
-OpenCode Go can need a session header:
-
-```json
-{ "x-opencode-session": "your-session-id" }
-```
+headers (JSON)** accepts a JSON object sent with every request. OpenCode
+endpoints are handled automatically: the app sends a stable
+`x-opencode-session` per conversation and a real `User-Agent`, so there is
+nothing to hardcode. A manually supplied `x-opencode-session` is ignored for
+OpenCode endpoints; custom headers remain available for other gateways.
 
 Header values are stored locally in plain text, are not exported, and are only
 sent to the configured provider.

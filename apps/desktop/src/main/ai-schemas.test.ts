@@ -22,6 +22,40 @@ describe('parseStructuredOutput', () => {
     expect(parsed.ok).toBe(true)
   })
 
+  it('extracts a fenced JSON object with prose around it', () => {
+    const parsed = parseStructuredOutput(
+      'explain',
+      `Here is the review:\n\n\`\`\`json\n${validExplain}\n\`\`\`\n\nDone.`,
+    )
+    expect(parsed.ok).toBe(true)
+  })
+
+  it('handles braces inside strings and ignores trailing text', () => {
+    const parsed = parseStructuredOutput(
+      'explain',
+      `${JSON.stringify({
+        summary: 'The string contains { braces } and an escaped quote: \\".',
+        bugType: 'boundary',
+        evidence: 'The check is on line 4.',
+        line: 4,
+        nextQuestion: 'What is the boundary?',
+        confidence: 'medium',
+      })}\nExtra prose after the object.`,
+    )
+    expect(parsed.ok).toBe(true)
+    expect(parsed.result).toMatchObject({ bugType: 'boundary' })
+  })
+
+  it('reports an incomplete JSON object as a likely output-limit truncation', () => {
+    const parsed = parseStructuredOutput(
+      'designNotes',
+      '{"verdict":"promising","summary":"The design is","dimensions":[{"name":"API","score":3',
+    )
+
+    expect(parsed.ok).toBe(false)
+    expect(parsed.error).toContain('stopped before the JSON object was complete')
+  })
+
   it('extracts JSON surrounded by prose', () => {
     const parsed = parseStructuredOutput(
       'explain',

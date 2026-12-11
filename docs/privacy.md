@@ -50,7 +50,9 @@ the machine.
 - Optional custom request headers are stored in the local database as plain
   text, sent only to the configured provider, and excluded from data export and
   diagnostics. Use the API key field for secrets when possible; headers are for
-  routing or session metadata such as OpenCode's `x-opencode-session`.
+  routing metadata. OpenCode endpoints receive an app-generated stable
+  `x-opencode-session` per conversation and a real `User-Agent`; a manually
+  supplied `x-opencode-session` is ignored for OpenCode hosts.
 
 ## AI guardrails
 

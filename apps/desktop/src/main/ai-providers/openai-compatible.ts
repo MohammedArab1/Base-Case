@@ -1,5 +1,6 @@
 import type { AiModelSummary, AiTestConnectionResult } from '../../shared/types'
 import { getLogger } from '../logger'
+import { applyOpenCodeHeaders } from './opencode'
 import { abortError, AiProviderError } from './types'
 import type { AiProvider, AiProviderRequest } from './types'
 
@@ -98,6 +99,9 @@ export interface OpenAiCompatibleOptions {
   readonly apiKey: string
   readonly contextWindow: number
   readonly headers?: Readonly<Record<string, string>>
+  /** Stable per-conversation id used by OpenCode endpoints. */
+  readonly sessionId?: string
+  readonly userAgent?: string
   readonly timeoutMs?: number
 }
 
@@ -106,7 +110,15 @@ interface ChatCompletionPayload {
     readonly delta?: { readonly content?: unknown }
     readonly message?: { readonly content?: unknown }
     readonly text?: string
+    readonly finish_reason?: string | null
   }[]
+}
+
+interface StreamSummary {
+  characters: number
+  events: number
+  chunks: number
+  finishReason: string | null
 }
 
 function contentText(content: unknown): string {
@@ -142,6 +154,11 @@ function choiceText(payload: ChatCompletionPayload): string {
     choice?.text ||
     ''
   )
+}
+
+function choiceFinishReason(payload: ChatCompletionPayload): string | null {
+  const reason = payload.choices?.[0]?.finish_reason
+  return typeof reason === 'string' && reason.length > 0 ? reason : null
 }
 
 function truncate(value: string, limit: number): string {
@@ -182,29 +199,32 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
     try {
       const response = await this.sendWithFormatFallback(request, controller.signal)
+      const first = await this.consumeResponse(response, onChunk)
+      let finishReason = first.finishReason
 
-      const contentType = response.headers.get('content-type') ?? ''
-
-      if (contentType.includes('application/json')) {
-        const payload = (await response.json()) as ChatCompletionPayload
-        const text = choiceText(payload)
-
-        getLogger('ai.provider').info('provider.json_response', {
+      if (first.characters === 0) {
+        // Some gateways return an empty SSE stream even though they can answer
+        // the same request in non-streaming mode.
+        getLogger('ai.provider').warn('provider.empty_stream_retry', {
           model: this.options.model,
-          characters: text.length,
         })
+        const fallback = await this.sendWithFormatFallback(request, controller.signal, false)
+        const second = await this.consumeResponse(fallback, onChunk)
+        finishReason = second.finishReason
 
-        if (text) {
-          onChunk(text)
+        if (second.characters === 0) {
+          throw new AiProviderError(
+            'provider',
+            'The provider returned an empty response. Check that the selected model supports chat completions and try a different model.',
+          )
         }
-        return
       }
 
-      if (!response.body) {
-        throw new AiProviderError('provider', 'The provider returned an empty response.')
+      if (finishReason === 'length') {
+        getLogger('ai.provider').warn('provider.output_truncated', {
+          model: this.options.model,
+        })
       }
-
-      await this.readStream(response.body, onChunk)
     } catch (error) {
       if (controller.signal.aborted) {
         const reason = controller.signal.reason
@@ -239,7 +259,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     try {
       const response = await fetch(this.endpoint(), {
         method: 'POST',
-        headers: this.headers(),
+        headers: this.headers('application/json'),
         body: JSON.stringify({
           model: this.options.model,
           messages: [{ role: 'user', content: 'Reply with the single word: ready' }],
@@ -348,17 +368,23 @@ export class OpenAiCompatibleProvider implements AiProvider {
   }
 
   private headers(accept = 'text/event-stream'): Record<string, string> {
-    return {
-      'Content-Type': 'application/json',
-      Accept: accept,
-      ...(this.options.apiKey ? { Authorization: `Bearer ${this.options.apiKey}` } : {}),
-      ...this.options.headers,
-    }
+    return applyOpenCodeHeaders(
+      {
+        'Content-Type': 'application/json',
+        Accept: accept,
+        ...(this.options.apiKey ? { Authorization: `Bearer ${this.options.apiKey}` } : {}),
+        ...this.options.headers,
+      },
+      this.options.baseUrl,
+      this.options.sessionId ?? 'ses_basecase',
+      this.options.userAgent ?? 'BaseCase',
+    )
   }
 
   private async sendWithFormatFallback(
     request: AiProviderRequest,
     signal: AbortSignal,
+    stream = true,
   ): Promise<Response> {
     const modes: readonly JsonMode[] = request.jsonSchema ? ['schema', 'object', 'none'] : ['none']
     const log = getLogger('ai.provider')
@@ -366,7 +392,7 @@ export class OpenAiCompatibleProvider implements AiProvider {
     let lastDetail = ''
 
     for (const mode of modes) {
-      const response = await this.post(request, signal, mode)
+      const response = await this.post(request, signal, mode, stream)
 
       if (response.ok) {
         return response
@@ -383,7 +409,9 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
       // Not every OpenAI-compatible endpoint implements `response_format`.
       // Fall back from a strict schema to JSON mode to no format at all.
-      if (lastStatus !== 400 || !request.jsonSchema) {
+      const formatRejected = lastStatus === 400 || lastStatus === 415 || lastStatus === 422
+
+      if (!formatRejected || !request.jsonSchema) {
         throw new AiProviderError('provider', describeStatus(lastStatus, lastDetail))
       }
     }
@@ -395,11 +423,12 @@ export class OpenAiCompatibleProvider implements AiProvider {
     request: AiProviderRequest,
     signal: AbortSignal,
     jsonMode: JsonMode,
+    stream: boolean,
   ): Promise<Response> {
     const body: Record<string, unknown> = {
       model: this.options.model,
       messages: [{ role: 'system', content: request.system }, ...request.messages],
-      stream: true,
+      stream,
       temperature: request.temperature,
       max_tokens: request.maxOutputTokens,
     }
@@ -419,80 +448,171 @@ export class OpenAiCompatibleProvider implements AiProvider {
 
     return fetch(this.endpoint(), {
       method: 'POST',
-      headers: this.headers(),
+      headers: this.headers(stream ? 'text/event-stream' : 'application/json'),
       body: JSON.stringify(body),
       signal,
     })
   }
 
+  private async consumeResponse(
+    response: Response,
+    onChunk: (text: string) => void,
+  ): Promise<StreamSummary> {
+    const contentType = response.headers.get('content-type') ?? ''
+
+    if (contentType.includes('application/json')) {
+      const payload = (await response.json()) as ChatCompletionPayload
+      const text = choiceText(payload)
+
+      getLogger('ai.provider').info('provider.json_response', {
+        model: this.options.model,
+        characters: text.length,
+      })
+
+      if (text) {
+        onChunk(text)
+      }
+
+      return {
+        characters: text.length,
+        events: 1,
+        chunks: text ? 1 : 0,
+        finishReason: choiceFinishReason(payload),
+      }
+    }
+
+    if (!response.body) {
+      throw new AiProviderError('provider', 'The provider returned an empty response.')
+    }
+
+    return this.readStream(response.body, onChunk)
+  }
+
   private async readStream(
     body: ReadableStream<Uint8Array>,
     onChunk: (text: string) => void,
-  ): Promise<void> {
+  ): Promise<StreamSummary> {
     const reader = body.getReader()
     const decoder = new TextDecoder()
     const log = getLogger('ai.provider')
     let buffer = ''
+    let raw = ''
     let events = 0
     let chunks = 0
     let characters = 0
+    let finishReason: string | null = null
+    let done = false
+
+    const summary = (): StreamSummary => ({
+      characters,
+      events,
+      chunks,
+      finishReason,
+    })
+
+    const emitPayload = (payload: ChatCompletionPayload): void => {
+      events += 1
+      finishReason = choiceFinishReason(payload) ?? finishReason
+      const text = choiceText(payload)
+
+      if (text) {
+        chunks += 1
+        characters += text.length
+        onChunk(text)
+      }
+    }
+
+    const handleData = (data: string): boolean => {
+      if (!data) {
+        return false
+      }
+
+      if (data === '[DONE]') {
+        done = true
+        return true
+      }
+
+      try {
+        emitPayload(JSON.parse(data) as ChatCompletionPayload)
+      } catch {
+        // Ignore keep-alive or provider-specific non-JSON events.
+      }
+
+      return false
+    }
+
+    const processLine = (line: string): boolean => {
+      const trimmed = line.trim()
+
+      if (!trimmed || trimmed.startsWith(':')) {
+        return false
+      }
+
+      const data = trimmed.startsWith('data:')
+        ? trimmed.slice(5).trim()
+        : trimmed.startsWith('{') || trimmed.startsWith('[')
+          ? trimmed
+          : ''
+
+      return handleData(data)
+    }
 
     try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) {
+      while (!done) {
+        const { done: streamDone, value } = await reader.read()
+
+        if (streamDone) {
           break
         }
 
-        buffer += decoder.decode(value, { stream: true }).replaceAll('\r\n', '\n')
+        const chunk = decoder.decode(value, { stream: true })
+        raw += chunk
+        buffer += chunk.replaceAll('\r\n', '\n')
 
-        let boundary = buffer.indexOf('\n\n')
-        while (boundary !== -1) {
-          const event = buffer.slice(0, boundary)
-          buffer = buffer.slice(boundary + 2)
-          boundary = buffer.indexOf('\n\n')
+        let newline = buffer.indexOf('\n')
+        while (newline !== -1) {
+          const line = buffer.slice(0, newline)
+          buffer = buffer.slice(newline + 1)
 
-          for (const line of event.split('\n')) {
-            const trimmed = line.trim()
-
-            // Standard SSE uses `data:`; some local gateways stream bare JSON
-            // objects, one per line. Accept both.
-            const data = trimmed.startsWith('data:')
-              ? trimmed.slice(5).trim()
-              : trimmed.startsWith('{')
-                ? trimmed
-                : ''
-
-            if (!data) {
-              continue
-            }
-
-            if (data === '[DONE]') {
-              return
-            }
-
-            try {
-              const payload = JSON.parse(data) as ChatCompletionPayload
-              events += 1
-              const text = choiceText(payload)
-
-              if (text) {
-                chunks += 1
-                characters += text.length
-                onChunk(text)
-              }
-            } catch {
-              // Ignore keep-alive or provider-specific non-JSON events.
-            }
+          if (processLine(line)) {
+            break
           }
+
+          newline = buffer.indexOf('\n')
         }
       }
+
+      if (!done) {
+        raw += decoder.decode()
+
+        // SSE may omit the final newline; NDJSON may be a single line.
+        if (buffer.trim()) {
+          processLine(buffer)
+        }
+      }
+
+      if (!done && characters === 0 && raw.trim()) {
+        // A provider may return one pretty-printed JSON object with a missing
+        // or non-standard content type. Try the whole body as a fallback.
+        try {
+          emitPayload(JSON.parse(raw) as ChatCompletionPayload)
+        } catch {
+          // The body was not a single JSON object; the stream had no content.
+        }
+      }
+
+      if (done) {
+        await reader.cancel().catch(() => undefined)
+      }
+
+      return summary()
     } finally {
       log.info('provider.stream_complete', {
         model: this.options.model,
         events,
         chunks,
         characters,
+        finishReason,
       })
 
       if (characters === 0) {

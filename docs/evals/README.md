@@ -52,12 +52,16 @@ If the endpoint requires custom headers, pass them as a JSON object of string
 values:
 
 ```sh
-BASE_CASE_EVAL_HEADERS='{"x-opencode-session":"your-session-id"}' \
+BASE_CASE_EVAL_HEADERS='{"x-custom-header":"value"}' \
 BASE_CASE_EVAL_PROVIDER=openai-compatible \
 BASE_CASE_EVAL_BASE_URL=https://your-endpoint/v1 \
 BASE_CASE_EVAL_MODEL=your-model \
 pnpm evals
 ```
+
+OpenCode endpoints receive an automatic stable eval session ID and a real
+`User-Agent` from the runner. A manually supplied `x-opencode-session` is ignored
+for OpenCode hosts.
 
 Header values are not written to the results file; only
 `summary.customHeaders: true` is recorded. Do not commit the header value or put it

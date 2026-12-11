@@ -11,6 +11,8 @@ export interface CreateProviderOptions {
   readonly apiKey: string
   readonly contextWindow: number
   readonly headers?: Readonly<Record<string, string>>
+  readonly sessionId?: string
+  readonly userAgent?: string
 }
 
 export function createProvider(options: CreateProviderOptions): AiProvider {
@@ -25,6 +27,8 @@ export function createProvider(options: CreateProviderOptions): AiProvider {
       apiKey: options.apiKey,
       contextWindow: options.contextWindow,
       headers: options.headers ?? {},
+      sessionId: options.sessionId,
+      userAgent: options.userAgent,
     })
   }
 

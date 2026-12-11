@@ -21,7 +21,7 @@ const outputBudget: Record<AiFeature, number> = {
   complexity: 300,
   mistakeTags: 250,
   explainBack: 350,
-  designNotes: 1400,
+  designNotes: 2200,
   followUp: 300,
   concept: 500,
 }

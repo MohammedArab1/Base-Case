@@ -1,4 +1,4 @@
-import { safeStorage } from 'electron'
+import { app, safeStorage } from 'electron'
 import type {
   AiEvent,
   AiFeature,
@@ -17,6 +17,11 @@ import type {
 import { buildContext } from './ai-context'
 import { applyGuardrails } from './ai-guardrails'
 import { createProvider } from './ai-providers'
+import {
+  conversationKeyFor,
+  openCodeSessionId,
+  stripOpenCodeSessionHeader,
+} from './ai-providers/opencode'
 import { AiProviderError } from './ai-providers/types'
 import type { AiProvider } from './ai-providers/types'
 import { RateLimiter } from './ai-rate-limit'
@@ -145,6 +150,7 @@ function toProviderError(error: unknown): AiProviderError {
 export class AiService {
   private readonly active = new Map<string, AiProvider>()
   private readonly limiter = new RateLimiter(8, 60_000)
+  private readonly userAgent = `BaseCase/${app.getVersion()}`
 
   constructor(
     private readonly providers: AiProviderRepository,
@@ -176,7 +182,7 @@ export class AiService {
       baseUrl: stored.base_url,
       model: stored.model,
       contextWindow: this.getContextWindow(type),
-      headers: parseHeaders(stored.headers_json),
+      headers: stripOpenCodeSessionHeader(parseHeaders(stored.headers_json), stored.base_url),
       enabled: stored.enabled === 1,
       hasKey: Boolean(this.settings.get(KEY_SETTING)),
     }
@@ -209,10 +215,12 @@ export class AiService {
         input.baseUrl.trim().length > 0 &&
         input.model.trim().length > 0)
     const stored = this.providers.getConfig()
-    const headers =
+    const headers = stripOpenCodeSessionHeader(
       input.headers === undefined
         ? parseHeaders(stored?.headers_json)
-        : sanitizeHeaders(input.headers)
+        : sanitizeHeaders(input.headers),
+      input.baseUrl,
+    )
 
     this.providers.saveConfig({
       type: input.type,
@@ -248,7 +256,7 @@ export class AiService {
     }
 
     try {
-      const provider = await this.createProvider(status)
+      const provider = await this.createProvider(status, openCodeSessionId('connection-test'))
       return await provider.testConnection()
     } catch (error) {
       const failure = toProviderError(error)
@@ -298,7 +306,10 @@ export class AiService {
     }
 
     const status = this.getStatus()
-    const headers = input.headers === undefined ? status.headers : sanitizeHeaders(input.headers)
+    const headers = stripOpenCodeSessionHeader(
+      input.headers === undefined ? status.headers : sanitizeHeaders(input.headers),
+      baseUrl,
+    )
     const log = getLogger('ai')
 
     try {
@@ -318,6 +329,8 @@ export class AiService {
               apiKey: input.apiKey?.trim() || (await this.getApiKey()),
               contextWindow: status.contextWindow,
               headers,
+              sessionId: openCodeSessionId(`models:${baseUrl}`),
+              userAgent: this.userAgent,
             })
       const models = await provider.listModels()
 
@@ -394,7 +407,10 @@ export class AiService {
       )
     }
 
-    const provider = await this.createProvider(status)
+    const provider = await this.createProvider(
+      status,
+      openCodeSessionId(conversationKeyFor(request)),
+    )
     const liveStream = request.feature === 'designNotes'
     const log = getLogger('ai')
     let raw = ''
@@ -525,7 +541,7 @@ export class AiService {
     return type === 'mock' ? MOCK_CONTEXT_WINDOW : DEFAULT_CONTEXT_WINDOW
   }
 
-  private async createProvider(status: AiProviderStatus): Promise<AiProvider> {
+  private async createProvider(status: AiProviderStatus, sessionId: string): Promise<AiProvider> {
     const provider = createProvider({
       type: status.type,
       baseUrl: status.baseUrl,
@@ -533,6 +549,8 @@ export class AiService {
       apiKey: await this.getApiKey(),
       contextWindow: status.contextWindow,
       headers: status.headers,
+      sessionId,
+      userAgent: this.userAgent,
     })
 
     if (!provider.available()) {
