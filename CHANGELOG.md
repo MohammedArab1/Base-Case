@@ -6,6 +6,34 @@ semantic versioning once releases begin.
 
 ## [Unreleased]
 
+## [0.3.2-alpha] — 2026-12-13
+
+### Added
+
+- Canvas-first system design workspace with optional freeform notes, an AI
+  interviewer while designing, and a separate review phase with an
+  evidence-based AI review plus reference comparison.
+- Model discovery from an OpenAI-compatible provider's `GET /models` endpoint.
+- Automatic stable per-conversation `x-opencode-session` and `User-Agent`
+  headers for OpenCode endpoints.
+- Design-review eval runner and mock results.
+
+### Changed
+
+- Removed the user-facing self-graded design rubric. The existing rubric content
+  is now used as AI review criteria.
+- Design attempts persist their AI review, and Markdown exports include it.
+- Increased the design review output budget and tightened response guidance.
+
+### Fixed
+
+- Hardened OpenAI-compatible streaming for SSE and NDJSON responses, final
+  events without trailing newlines, and empty streams with a non-streaming
+  retry.
+- Improved structured-output extraction and error messages for incomplete or
+  malformed model JSON.
+- Updated the Electron smoke test for the canvas-first design flow.
+
 ## [0.3.1-alpha] — 2026-12-05
 
 ### Added
